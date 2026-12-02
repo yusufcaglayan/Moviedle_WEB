@@ -1,0 +1,21 @@
+import { describe, expect, it } from 'vitest';
+import { createLocalMovieRepository } from './local-movie-repository';
+import { parseMovie } from './movie';
+import { syntheticMovie } from '../../games/moviedle/test-fixtures';
+
+describe('popular-first search', () => {
+  it('ranks popularity before synthetic test ratings and uses rating only to break a popularity tie', async () => {
+    const movies = [
+      { ...syntheticMovie, id: 'low-pop', title: 'TEST FILM A', popularity: { wikimediaSitelinks: 10 }, imdbRating: 9.9 },
+      { ...syntheticMovie, id: 'popular', title: 'TEST FILM B', popularity: { wikimediaSitelinks: 100 }, imdbRating: 5 },
+      { ...syntheticMovie, id: 'popular-high-score', title: 'TEST FILM C', popularity: { wikimediaSitelinks: 100 }, imdbRating: 8 },
+    ].map(parseMovie);
+    expect((await createLocalMovieRepository(movies).searchByTitle('TEST FILM')).map((movie) => movie.id)).toEqual(['popular-high-score', 'popular', 'low-pop']);
+  });
+  it('displays the English title and keeps native and localized names searchable', async () => {
+    const movie = parseMovie({ ...syntheticMovie, title: 'TEST ONLY: Yerel ad', originalTitle: 'TEST ONLY: Özgün ad', englishTitle: 'TEST ONLY: English title', aliases: ['TEST ONLY: Yerel ad'] });
+    expect(movie.title).toBe('TEST ONLY: English title');
+    expect((await createLocalMovieRepository([movie]).searchByTitle('yerel ad'))[0]?.id).toBe(movie.id);
+    expect((await createLocalMovieRepository([movie]).searchByTitle('ozgun ad'))[0]?.id).toBe(movie.id);
+  });
+});

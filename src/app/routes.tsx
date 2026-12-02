@@ -1,0 +1,31 @@
+import type { RouteObject } from 'react-router';
+import { App } from './App';
+import { NotFound } from './NotFound';
+
+export const routes: RouteObject[] = [
+  { path: '/', element: <App /> },
+  { path: '/moviedle', element: <App /> },
+  ...(import.meta.env.DEV ? [
+    {
+      path: '/dev/moviedle',
+      hydrateFallbackElement: <p role="status">Test playground loading…</p>,
+      lazy: async () => ({ Component: (await import('../design-preview/MoviedlePlayground')).MoviedlePlayground }),
+    },
+    {
+      path: '/design-preview/ticket-animations',
+      hydrateFallbackElement: <p role="status">Animasyon prototipi hazırlanıyor…</p>,
+      lazy: async () => ({ Component: (await import('../design-preview/TicketAnimationPreview')).TicketAnimationPreview }),
+    },
+    {
+      path: '/design-preview/ticket-stack',
+      hydrateFallbackElement: <p role="status">Tasarım önizlemesi hazırlanıyor…</p>,
+      lazy: async () => ({ Component: (await import('../design-preview/TicketPreview')).TicketStackPreview }),
+    },
+    {
+      path: '/design-preview/ticket-ledger',
+      hydrateFallbackElement: <p role="status">Tasarım önizlemesi hazırlanıyor…</p>,
+      lazy: async () => ({ Component: (await import('../design-preview/TicketPreview')).TicketLedgerPreview }),
+    },
+  ] : []),
+  { path: '*', element: <NotFound /> },
+];

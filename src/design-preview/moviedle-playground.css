@@ -1,0 +1,5 @@
+.playground-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 24px; padding: 16px max(18px, calc((100vw - 1200px) / 2)); background: #2b3026; color: #f0e8d7; border-bottom: 1px solid #bd9a56; font: 12px/1.6 'Courier New', monospace; }
+.playground-toolbar p { margin-top: 6px; }
+.playground-toolbar button { min-height: 44px; padding: 10px 16px; background: #e5c07d; color: #252b27; border: 1px solid #f3dca6; font: inherit; cursor: pointer; }
+.playground-toolbar a { color: #f0e8d7; text-decoration: underline; padding-block: 12px; }
+.playground-toolbar :focus-visible { outline: 2px solid #fff1cb; outline-offset: 3px; }

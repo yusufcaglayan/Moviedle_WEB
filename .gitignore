@@ -1,0 +1,15 @@
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+.env
+.env.*
+.DS_Store
+*.log
+.idea/
+.vscode/
+scripts/.wikidata-cache/
+database.db
+*.db
+*.sqlite
+Thumbs.db

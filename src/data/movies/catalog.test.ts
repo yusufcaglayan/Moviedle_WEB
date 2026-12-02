@@ -1,0 +1,65 @@
+import { describe, expect, it } from 'vitest';
+import rawMovies from './catalog/movies.json';
+import { dailyAnswerPool, movieCatalog } from './catalog';
+import { createLocalMovieRepository } from './local-movie-repository';
+import { parseMovie } from './movie';
+
+describe('kaynaklı yerel katalog', () => {
+  it('en az 2000 benzersiz gerçek film kaydı ve doğrulanabilir revizyon bağlantısı içerir', () => {
+    expect(movieCatalog.length).toBeGreaterThanOrEqual(2000);
+    expect(new Set(movieCatalog.map((movie) => movie.id)).size).toBe(movieCatalog.length);
+    for (const movie of rawMovies) {
+      expect(movie.id).toMatch(/^Q\d+$/);
+      expect(movie.title.trim()).not.toBe('');
+      expect(movie.source.url).toBe(`https://www.wikidata.org/wiki/${movie.id}`);
+      expect(movie.source.revision).toBeGreaterThan(0);
+    }
+  });
+
+  it('keeps major popular films despite multilingual labels or incomplete comparison metadata', () => {
+    for (const id of ['Q44578', 'Q24871', 'Q163872', 'Q25188', 'Q13417189']) {
+      expect(movieCatalog.find((movie) => movie.id === id)?.title).toBeTruthy();
+    }
+    expect(dailyAnswerPool.every((movie) => !!movie.castHints?.length)).toBe(true);
+    for (const movie of movieCatalog) {
+      expect(movie.englishTitle).toBeTruthy();
+      expect(movie.title).toBe(movie.englishTitle?.normalize('NFKC').trim());
+    }
+    expect(movieCatalog.find((movie) => movie.id === 'Q61448040')?.title).toBe('Parasite');
+  });
+
+  it('normalizes aliases and IDs while keeping remakes distinct', async () => {
+    const repository = createLocalMovieRepository(movieCatalog);
+    const example = movieCatalog.find((movie) => movie.id === 'Q1367548')!;
+    expect((await repository.searchByTitle(' SEKS YALANLARI ')).map((movie) => movie.id)).toContain(example.id);
+    expect(await repository.findById(' q1367548 ')).toBe(example);
+    for (const key of ['imdb', 'tmdb'] as const) {
+      const ids = movieCatalog.map((movie) => movie.externalIds?.[key]).filter(Boolean);
+      expect(new Set(ids).size).toBe(ids.length);
+    }
+    const aliases = await repository.searchByTitle('sex lies and videotape');
+    expect(aliases.filter((movie) => movie.id === example.id)).toHaveLength(1);
+  });
+
+  it('doğrulanmamış puanları gerçek veri olarak sunmaz', () => {
+    expect(movieCatalog.every((movie) => movie.imdbRating === null && movie.letterboxdRating === null)).toBe(true);
+  });
+
+  it('sağlayıcı sınırında eksik/geçersiz alanları reddeder', () => {
+    const first = movieCatalog[0];
+    if (!first) throw new Error('Katalog eksik');
+    expect(() => parseMovie({ ...first, runtimeMinutes: -1 })).toThrow();
+    expect(() => parseMovie({ ...first, genres: ['Drama', 42] })).toThrow();
+    expect(() => parseMovie({ ...first, imdbRating: undefined })).toThrow();
+    expect(() => parseMovie({ ...first, title: '' })).toThrow();
+    expect(() => parseMovie({ ...first, releaseYear: NaN })).toThrow();
+  });
+
+  it('arama boşluğu ve harf büyüklüğünden bağımsız çalışır; bulunamayan ID null verir', async () => {
+    const repository = createLocalMovieRepository(movieCatalog);
+    const results = await repository.searchByTitle('  PULP FICTION  ');
+    expect(results.map((movie) => movie.id)).toContain('Q104123');
+    await expect(repository.searchByTitle('')).resolves.toEqual([]);
+    await expect(repository.findById('not-real')).resolves.toBeNull();
+  });
+});
