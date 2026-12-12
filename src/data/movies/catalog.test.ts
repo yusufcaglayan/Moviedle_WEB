@@ -3,6 +3,10 @@ import rawMovies from './catalog/movies.json';
 import { dailyAnswerPool, movieCatalog } from './catalog';
 import { createLocalMovieRepository } from './local-movie-repository';
 import { parseMovie } from './movie';
+import dailyPool from './catalog/daily-answer-pool.json';
+import runtimeOverrides from './catalog/runtime-overrides.json';
+import curation from '../../../scripts/data/daily-pool-curation.json';
+import { isDailyAnswer } from './pools';
 
 describe('kaynaklı yerel katalog', () => {
   it('en az 2000 benzersiz gerçek film kaydı ve doğrulanabilir revizyon bağlantısı içerir', () => {
@@ -61,5 +65,28 @@ describe('kaynaklı yerel katalog', () => {
     expect(results.map((movie) => movie.id)).toContain('Q104123');
     await expect(repository.searchByTitle('')).resolves.toEqual([]);
     await expect(repository.findById('not-real')).resolves.toBeNull();
+  });
+
+  it('keeps the full guess catalog while the daily pool holds about 500 recognisable films', () => {
+    expect(movieCatalog).toHaveLength(2846);
+    expect(dailyAnswerPool.length).toBeGreaterThanOrEqual(480);
+    expect(dailyAnswerPool.length).toBeLessThanOrEqual(520);
+    expect(dailyAnswerPool.every((movie) => isDailyAnswer(movie))).toBe(true);
+    expect(dailyPool.films.map((film) => film.id).sort()).toEqual(dailyAnswerPool.map((movie) => movie.id).sort());
+    for (const id of Object.keys(curation.include)) expect(dailyAnswerPool.some((movie) => movie.id === id)).toBe(true);
+    for (const id of Object.keys(curation.exclude)) {
+      expect(dailyAnswerPool.some((movie) => movie.id === id)).toBe(false);
+      expect(movieCatalog.some((movie) => movie.id === id)).toBe(true);
+    }
+  });
+
+  it('fills conflicting runtimes from the sourced override list without replacing Wikidata values', () => {
+    const raw = new Map(rawMovies.map((movie) => [movie.id, movie]));
+    for (const [id, minutes] of Object.entries(runtimeOverrides.runtimeMinutes)) {
+      expect(raw.get(id)?.runtimeMinutes).toBeNull();
+      expect(movieCatalog.find((movie) => movie.id === id)?.runtimeMinutes).toBe(minutes);
+    }
+    expect(movieCatalog.find((movie) => movie.id === 'Q127367')?.runtimeMinutes).toBe(178);
+    expect(movieCatalog.find((movie) => movie.id === 'Q134773')?.runtimeMinutes).toBe(142);
   });
 });

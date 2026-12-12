@@ -33,7 +33,7 @@ export function MoviedlePage({ repository, manifest, progressStorage }: Moviedle
   const puzzle = getDailyPuzzle(now, manifest);
   return (
     <div className="ticket-preview ta-page moviedle" lang={language}><div className="tp-shell">
-      <header className="tp-header"><a className="tp-brand" href="/moviedle">guess<span>it</span><span className="tp-brand-period">.</span></a><nav className="tp-language" aria-label={t('Language', 'Dil')}><button aria-pressed={language === 'en'} onClick={() => setLanguage('en')}>EN</button><button aria-pressed={language === 'tr'} onClick={() => setLanguage('tr')}>TR</button></nav></header>
+      <header className="tp-header"><a className="tp-brand" href="/moviedle">guess<span>it</span><span className="tp-brand-period">.</span></a><a className="md-game-link" href="/filmtactoe" aria-label={t('Play FilmTacToe', 'FilmTacToe oyna')} title="FilmTacToe"><FilmTacToeIcon /><span>FilmTacToe</span></a><nav className="tp-language" aria-label={t('Language', 'Dil')}><button aria-pressed={language === 'en'} onClick={() => setLanguage('en')}>EN</button><button aria-pressed={language === 'tr'} onClick={() => setLanguage('tr')}>TR</button></nav></header>
       <main><section className="tp-intro"><div><span className="tp-eyebrow">{t('THE DAILY FILM PUZZLE', 'GÜNLÜK FİLM BULMACASI')} · {puzzle?.date ?? dayKey(now)}</span><h1>{t('Daily ', 'Günlük ')}<em>Moviedle</em></h1><p className="tp-intro-copy">{t('One film in mind. The clues are on your ticket.', 'Bir film aklımızda. İpuçları biletinde.')}<br />{t('Trust your cinema memory. Take a guess.', 'Sinema hafızana güven. Bir tahmin yap.')}</p></div>
       <div className="tp-session"><span>{t('NEXT SCREENING IN', 'YENİ SEANSA')}</span><strong><time aria-label={t('Time remaining', 'Kalan süre')}>{formatCountdown(millisecondsToNextPuzzle(now))}</time></strong><span>00:00 UTC</span></div></section>
       <p className="live-rating-note">{t('IMDb & Letterboxd: licensed ratings are not available yet. These clues are marked unavailable.', 'IMDb ve Letterboxd: henüz lisanslı puan kaynağı yok. Bu ipuçları veri eksik olarak işaretlenir.')}</p>
@@ -123,5 +123,20 @@ function PuzzleGame({ puzzle, repository, refreshDay, language, storage }: { puz
       </section>
       <GiveUpControl completed={completed} language={language} onReveal={handleReveal} />
     </>
+  );
+}
+
+/** Navbar icon for FilmTacToe: a 3×3 board on a strip of film, with a film-strip X and a reel O. */
+function FilmTacToeIcon() {
+  return (
+    <svg className="md-game-icon" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+      <rect x="1" y="1" width="30" height="30" rx="5" fill="#16121a" stroke="currentColor" strokeWidth="1.5" />
+      {[5, 11, 17, 23].map((y) => <rect key={`l${y}`} x="3" y={y} width="2" height="3" rx=".5" fill="currentColor" />)}
+      {[5, 11, 17, 23].map((y) => <rect key={`r${y}`} x="27" y={y} width="2" height="3" rx=".5" fill="currentColor" />)}
+      <path d="M13 7v18M19 7v18M8 13h16M8 19h16" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" opacity=".7" />
+      <path d="M8.6 8.6l3 3M11.6 8.6l-3 3" stroke="#ff4f8b" strokeWidth="2" strokeLinecap="round" />
+      <circle cx="22" cy="22" r="2.2" fill="none" stroke="#ff9f1c" strokeWidth="1.6" />
+      <circle cx="22" cy="22" r=".6" fill="#ff9f1c" />
+    </svg>
   );
 }

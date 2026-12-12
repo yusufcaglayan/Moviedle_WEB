@@ -65,3 +65,15 @@
   .moviedle .tp-session { display: block; transform: none; width: 100%; padding: 16px; }
   .moviedle .tp-session > span { font-size: 11px; letter-spacing: .3px; }
 }
+
+/* Navbar link to FilmTacToe */
+.moviedle .md-game-link { margin-left: auto; display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 14px 6px 8px; border: 1px solid #737764; border-radius: 999px; color: #e8c478; font: 700 14px/1 Arial, Helvetica, sans-serif; letter-spacing: .2px; transition: background .2s, border-color .2s, box-shadow .2s, transform .2s; }
+.moviedle .md-game-link:hover, .moviedle .md-game-link:focus-visible { background: #2a2620; border-color: #e8c478; box-shadow: 0 0 18px #e8c47833; transform: translateY(-1px); }
+.moviedle .md-game-icon { width: 30px; height: 30px; flex: none; }
+.moviedle .md-game-link:hover .md-game-icon { animation: md-icon-wiggle .5s ease-in-out; }
+@keyframes md-icon-wiggle { 30% { transform: rotate(-8deg); } 70% { transform: rotate(6deg); } }
+@media (prefers-reduced-motion: reduce) { .moviedle .md-game-link:hover .md-game-icon { animation: none; } }
+@media (max-width: 760px) {
+  .moviedle .md-game-link { padding: 6px; min-width: 44px; justify-content: center; }
+  .moviedle .md-game-link span { display: none; }
+}

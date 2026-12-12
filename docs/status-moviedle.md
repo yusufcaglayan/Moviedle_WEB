@@ -23,12 +23,16 @@ kullanıldığında o oturum yeni tahmin kabul etmez. Aynı film ikinci kez seç
 ## Film sayısı ve veri durumu
 
 - Tahmin kataloğu: 2.846 gerçek film; 80 üretim ülkesi etiketi.
-- Günlük cevap havuzu: 347 film. Yıl, süre, tür, yönetmen, ülke ve stüdyo doludur.
-  Süre 40–300 dakika ve Wikimedia sitelink sayısı en az 60 olmalıdır.
+- Günlük cevap havuzu (3 Aralık 2026): 500 film (src/data/movies/catalog/daily-answer-pool.json). Sıralama iki kaynaklı
+  sayının ortalamasıdır: son 60 günün İngilizce + Türkçe Wikipedia görüntülenmesi ve
+  Wikimedia sitelink sayısı; son iki yılın filmleri yalnız görüntülenmeyle sıralanır.
+  Yıl, 40–300 dk süre, tür, yönetmen, ülke ve oyuncu ipucu zorunludur; stüdyo değildir.
+  Elle ekleme/çıkarma: scripts/data/daily-pool-curation.json. Yenilemek için
+  node scripts/build-daily-pool.mjs, sonra prepare-catalog.mjs --replace-future.
 - İngilizce film başlığı: 2.846 / 2.846, %100.
   Arayüz TR seçilse bile film adları İngilizcedir. Örneğin Parasite.
   Orijinal/yerel isimler arama takma adı olarak korunur; Parazit ile bulunabilir.
-- Oyuncu ipucu: 2.841 filmde var; günlük havuzdaki 347 filmin hepsinde var.
+- Oyuncu ipucu: 2.841 filmde var; günlük havuzdaki 500 filmin hepsinde var.
 - Karşılaştırılabilir süre: 2.665 film, %93,64.
 - Sürüm çelişkisi olan süre: 180 film. Kaynaklı süre aralığı gösterilir;
   karşılaştırma unknown olur. The Secret Life of Pets 2 süresi hâlâ eksiktir.
@@ -52,10 +56,8 @@ TMDB adaptörü hazırdır; gerçek anahtarla kullanılmadı. Scraping yapılmad
 ## Oyun mantığı
 
 Gün sınırı 00:00 UTC'dir. Sabit tarih–film manifesti 2026-11-01–2029-12-31
-arasındaki 1.157 günü kapsar. Geçmiş günler havuz sırasına göre yeniden
-hesaplanmaz. Gelecek cevaplarda 180 gün içinde tekrar yoktur. Bu güncellemede
-manifestin SHA-256 değeri değişmedi:
-fdfe560c1d2150fa79f4bebfe146ed457ab86c89bf67dddf26bf6aa11eacbd60
+arasındaki 1.157 günü kapsar. 3 Aralık 2026 dahil geçmiş günler değişmedi;
+2026-12-04 sonrası deste mantığıyla yeniden dağıtıldı (README, Günlük cevaplar).
 
 Her tahmin bugünün filmiyle karşılaştırılır:
 - Yıl, süre ve mevcutsa puanlar: eşit yeşil; farklı kırmızı ve gizli değere yönelen ok.
