@@ -10,7 +10,7 @@ Hiçbir sağlayıcıya kullanıcı tahminleri gönderilmez; oyun sırasında API
 2.824 film, popülerlik sırasıyla resmî SPARQL’den seçildi (güvenlik sınırı 3.500).
 Mevcut katalog ID’leri de korunarak birleşim alındı. Tahmin kataloğunda doğrulanmış
 başlık ve yıl yeterlidir; diğer alanların eksikliği popüler bir filmi dışlamaz.
-Günlük cevap havuzunun daha sıkı metadata koşulları ayrı uygulanır: 347 film.
+Günlük cevap havuzu ayrıca seçilir: 500 film (Wikipedia görüntülenmesi + sitelink; bkz. README).
 
 Önceki veri kaybının bir nedeni Wikidata’nın ortak dil (mul) etiketleriydi.
 wbgetentities çağrıları languagefallback=1 kullanır; önbellek birleştirmesi dil
@@ -62,7 +62,7 @@ arayüz dilinden etkilenmez. P1476/P364/P218 ile özgün ad ayrıca metadata ve
 arama aliası olarak korunur (2.844 kayıt). Yerel adlarla arama yapılabilir.
 P161 (ve animasyonlarda P725) üzerinden, P1545 sıra bilgisi varsa ilk sıradaki
 oyuncu ilk ipucu için alınır. castHints tam oyuncu listesi değildir. 2.841 kayıtta
-oyuncu ipucu vardır; mevcut 347 günlük adayın hepsinde bulunur.
+oyuncu ipucu vardır; 500 günlük cevabın hepsinde bulunur.
 
 Türler Wikidata'nın ayrıntılı alt türlerini içerir; tek bir ortak tür bile
 motorun mevcut kısmi eşleşme kuralına tabidir.

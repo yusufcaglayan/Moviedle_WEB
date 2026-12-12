@@ -1,6 +1,6 @@
 {
   "catalogCount": 2846,
-  "dailyAnswerCount": 347,
+  "dailyAnswerCount": 500,
   "coverage": {
     "id": {
       "filled": 2846,
@@ -33,9 +33,9 @@
       "percent": 100
     },
     "runtimeMinutes": {
-      "filled": 2665,
+      "filled": 2710,
       "total": 2846,
-      "percent": 93.64
+      "percent": 95.22
     },
     "genres": {
       "filled": 2846,
@@ -70,7 +70,7 @@
   },
   "policy": {
     "latestReleaseYear": 2026,
-    "minimumDailySitelinks": 60,
+    "poolSelection": "average of two ranks: 60-day English + Turkish Wikipedia views, and Wikimedia sitelinks (films from the last two years: views rank only)",
     "runtimeRangeMinutes": [
       40,
       300
@@ -81,10 +81,11 @@
       "genres",
       "directors",
       "productionCountries",
-      "productionStudios"
+      "castHints"
     ],
     "ratingsRequired": false,
-    "repeatWindowDays": 180
+    "schedule": "deck: every pool film once per cycle",
+    "minimumRepeatGapDays": 180
   },
   "titleYearCollisions": [],
   "countries": {
@@ -465,51 +466,63 @@
     "60–99": 371,
     "under 60 / legacy": 2460
   },
+  "runtimeOverrides": 45,
   "dailyCountries": {
-    "Australia": 10,
-    "Austria": 1,
-    "Belgium": 1,
+    "Australia": 13,
+    "Austria": 2,
+    "Belgium": 3,
     "Brazil": 2,
-    "British Hong Kong": 1,
-    "Canada": 6,
-    "Czech Republic": 2,
-    "France": 17,
-    "Germany": 22,
+    "Canada": 11,
+    "Czech Republic": 3,
+    "Denmark": 4,
+    "Finland": 1,
+    "France": 30,
+    "Germany": 34,
     "Hong Kong": 2,
-    "Hungary": 2,
-    "India": 1,
+    "Hungary": 3,
+    "India": 5,
+    "Iran": 1,
+    "Ireland": 6,
     "Italy": 14,
-    "Japan": 8,
-    "Jordan": 1,
+    "Japan": 6,
+    "Jordan": 2,
+    "Lebanon": 1,
+    "Malta": 1,
     "Mexico": 3,
     "Netherlands": 2,
-    "New Zealand": 2,
-    "Norway": 1,
-    "People's Republic of China": 3,
+    "New Zealand": 9,
+    "Norway": 3,
+    "People's Republic of China": 2,
+    "Philippines": 1,
     "Poland": 1,
-    "South Korea": 1,
-    "Soviet Union": 1,
-    "Spain": 4,
-    "Taiwan": 2,
+    "Romania": 1,
+    "South Korea": 4,
+    "Soviet Union": 2,
+    "Spain": 7,
+    "Sweden": 6,
+    "Switzerland": 1,
+    "Taiwan": 1,
     "The Bahamas": 1,
-    "United Arab Emirates": 1,
-    "United Kingdom": 75,
-    "United States": 319,
+    "The Gambia": 1,
+    "Turkey": 1,
+    "United Arab Emirates": 2,
+    "United Kingdom": 118,
+    "United States": 459,
     "Weimar Republic": 1,
-    "West Germany": 2
+    "West Germany": 1
   },
   "dailyDecades": {
-    "1920s": 3,
-    "1930s": 5,
-    "1940s": 10,
-    "1950s": 15,
-    "1960s": 20,
-    "1970s": 11,
-    "1980s": 22,
-    "1990s": 55,
-    "2000s": 95,
-    "2010s": 99,
-    "2020s": 12
+    "1920s": 2,
+    "1930s": 2,
+    "1940s": 4,
+    "1950s": 6,
+    "1960s": 15,
+    "1970s": 20,
+    "1980s": 32,
+    "1990s": 71,
+    "2000s": 138,
+    "2010s": 147,
+    "2020s": 63
   },
   "sourceVerification": "Official Wikidata entity revisions; automated structural and identity checks, not independent editorial verification of every statement."
 }

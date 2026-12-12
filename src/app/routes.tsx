@@ -5,6 +5,17 @@ import { NotFound } from './NotFound';
 export const routes: RouteObject[] = [
   { path: '/', element: <App /> },
   { path: '/moviedle', element: <App /> },
+  {
+    path: '/filmtactoe',
+    hydrateFallbackElement: <p role="status">FilmTacToe…</p>,
+    lazy: async () => ({ Component: (await import('./CinemaGridRoute')).CinemaGridRoute }),
+  },
+  // Old name of FilmTacToe; kept so earlier links still work.
+  {
+    path: '/cinema-grid',
+    hydrateFallbackElement: <p role="status">FilmTacToe…</p>,
+    lazy: async () => ({ Component: (await import('./CinemaGridRoute')).CinemaGridRoute }),
+  },
   ...(import.meta.env.DEV ? [
     {
       path: '/dev/moviedle',

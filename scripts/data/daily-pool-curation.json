@@ -1,0 +1,14 @@
+{
+  "description": "Manual decisions for the Moviedle daily answer pool. include: always a daily answer. exclude: never a daily answer, but stays guessable in the catalog.",
+  "size": 500,
+  "include": {
+    "Q131547207": "The Odyssey (2026): product owner decision, 2026-12-03",
+    "Q107105860": "Project Hail Mary (2026): product owner decision, 2026-12-03",
+    "Q136163067": "Obsession (2025): product owner decision, 2026-12-03"
+  },
+  "exclude": {
+    "Q300552": "A Serbian Film: views come from its notoriety as extreme shock content, unsuitable as a daily answer",
+    "Q506013": "Deep Throat: pornographic film",
+    "Q217685": "Caligula: sexually explicit film"
+  }
+}
