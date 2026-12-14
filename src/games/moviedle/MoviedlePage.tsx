@@ -94,12 +94,14 @@ function PuzzleGame({ puzzle, repository, refreshDay, language, storage }: { puz
     return () => window.removeEventListener('resize', measure);
   }, [guessTotal, language]);
   const [docked, setDocked] = useState(false);
+  const quietUntil = useRef(0);
   // Once the guess box scrolls away under the header it docks there, so a new
   // guess never needs a scroll back up. The slot keeps its height meanwhile.
   useEffect(() => {
     const element = slot.current;
     if (!loaded || completedNow || !element) { setDocked(false); return; }
     let height = 0;
+    let lastY = window.scrollY;
     const update = () => {
       // On phones the header scrolls away; the box then docks at the very top.
       const headerBottom = Math.max(0, document.querySelector('.game-header')?.getBoundingClientRect().bottom ?? 0);
@@ -109,6 +111,13 @@ function PuzzleGame({ puzzle, repository, refreshDay, language, storage }: { puz
       element.style.minHeight = past ? `${height}px` : '';
       element.style.setProperty('--md-dock-top', `${headerBottom + 10}px`);
       element.classList.toggle('is-docked', past);
+      // Phones: while scrolling down through the tickets the docked box tucks away;
+      // scrolling up, focusing it, or a fresh guess brings it back.
+      const y = window.scrollY;
+      const phone = window.matchMedia?.('(max-width: 760px)').matches ?? false;
+      if (!past || !phone || element.contains(document.activeElement) || performance.now() < quietUntil.current || y < lastY - 8) element.classList.remove('is-tucked');
+      else if (y > lastY + 8) element.classList.add('is-tucked');
+      if (Math.abs(y - lastY) > 8) lastY = y;
       setDocked(past);
     };
     update();
@@ -117,7 +126,7 @@ function PuzzleGame({ puzzle, repository, refreshDay, language, storage }: { puz
     return () => {
       window.removeEventListener('scroll', update);
       window.removeEventListener('resize', update);
-      element.classList.remove('is-docked');
+      element.classList.remove('is-docked', 'is-tucked');
       element.style.minHeight = '';
     };
   }, [loaded, completedNow]);
@@ -161,32 +170,31 @@ function PuzzleGame({ puzzle, repository, refreshDay, language, storage }: { puz
       setMessage(result.reason === 'duplicate' ? t('You already guessed this film.', 'Bu filmi zaten tahmin ettiniz.') : t('This game is complete.', 'Bu oyun tamamlandı.'));
       return;
     }
+    quietUntil.current = event.timeStamp + 1500;
     setSession({ ...session, progress: result.progress, guesses: [...session.guesses, selected] });
     setStorageFailed(!saveProgress(storage, puzzle, result.progress));
     setRuns((previous) => new Map(previous).set(selected.id, { id: result.progress.guessIds.length, reducedMotion: false }));
     setSelected(null);
     setMessage(t(`Ticket added: ${selected.title}.`, `${selected.title} tahmini eklendi.`));
   }
-  // Phones: typing opens the keyboard over the lower half of the screen. Bring the
-  // newest ticket up right under the (docked) guess box so its clues stay in view.
-  function showFrontTicket() {
-    if (!window.matchMedia?.('(max-width: 760px)').matches) return;
-    const front = document.querySelector('.md-deck > li.is-front');
+  // Phones: the keyboard covers the lower half of the screen. Typing happens in the
+  // docked box at the top, whose clue strip repeats the newest ticket, so dock it first.
+  function dockForTyping() {
     const element = slot.current;
-    if (!front || !element) return;
-    const form = element.querySelector('form');
+    if (!element || !window.matchMedia?.('(max-width: 760px)').matches) return;
+    element.classList.remove('is-tucked');
+    if (element.classList.contains('is-docked')) return;
     const header = document.querySelector('.game-header');
     const headerBottom = header && getComputedStyle(header).position === 'sticky' ? header.getBoundingClientRect().bottom : 0;
-    const dockBottom = (element.classList.contains('is-docked') && form ? form.getBoundingClientRect().bottom : headerBottom + 10 + 66) + 10;
-    const top = front.getBoundingClientRect().top;
-    if (Math.abs(top - dockBottom) > 24) window.scrollBy({ top: top - dockBottom, behavior: 'smooth' });
+    const rect = element.getBoundingClientRect();
+    window.scrollBy({ top: rect.bottom - headerBottom + 4, behavior: 'instant' });
   }
   const hintsUsed = Math.min(session.progress.hintKeys?.length ?? 0, MAX_HINTS);
   const guessCount = session.progress.guessIds.length;
   return (
     <div className={`md-layout${won ? ' is-won' : completed ? ' is-revealed' : ''}`}>
       <section className="md-play" aria-label={t('Your guess', 'Tahminin')}>
-        <div className="md-guess-slot" ref={slot} onFocus={(event) => { if (event.target instanceof HTMLInputElement) showFrontTicket(); }}><form className={`md-guess live-search-form${docked ? ' is-docked' : ''}`} onSubmit={handleSubmit}>
+        <div className="md-guess-slot" ref={slot} onFocus={(event) => { if (event.target instanceof HTMLInputElement) dockForTyping(); }}><form className={`md-guess live-search-form${docked ? ' is-docked' : ''}`} onSubmit={handleSubmit}>
           {docked && session.guesses.length > 0 && <ClueStrip language={language}
             ticket={movieTicketData(session.guesses.at(-1)!, session.target, session.guesses.length, language)} />}
           <MovieSearch key={session.progress.guessIds.length}
