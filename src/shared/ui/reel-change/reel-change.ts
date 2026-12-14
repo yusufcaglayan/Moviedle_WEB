@@ -152,7 +152,7 @@ function burnField(width: number, height: number) {
       max = Math.max(max, value);
     }
   }
-  return { field, max };
+  return { field, max, blisters };
 }
 
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -236,7 +236,25 @@ function filmBurn(overlay: HTMLElement, duration: number) {
   const maskContext = maskCanvas.getContext('2d');
   const still = paintLeader(overlay, viewWidth, viewHeight, ratio);
   if (!filmContext || !context || !bloomContext || !maskContext || !still) return wait(duration);
-  const { field, max } = burnField(width, height);
+  const { field, max, blisters } = burnField(width, height);
+  // Melting plastic: a vertex grid over the frame. Film near the burn front swells,
+  // then shrinks back from the hole and stretches; the whole strip sags in the heat.
+  const cols = Math.max(24, Math.round(viewWidth / 15)), rows = Math.max(16, Math.round(viewHeight / 15));
+  // The warp follows a blurred copy of the burn field, so the film bends smoothly.
+  const smooth = new Float32Array((cols + 1) * (rows + 1));
+  const radius = 4;
+  for (let j = 0; j <= rows; j += 1) {
+    for (let i = 0; i <= cols; i += 1) {
+      const cx = Math.round(i / cols * (width - 1)), cy = Math.round(j / rows * (height - 1));
+      let sum = 0, count = 0;
+      for (let y = Math.max(0, cy - radius); y <= Math.min(height - 1, cy + radius); y += 2) {
+        for (let x = Math.max(0, cx - radius); x <= Math.min(width - 1, cx + radius); x += 2) { sum += field[y * width + x]!; count += 1; }
+      }
+      smooth[j * (cols + 1) + i] = sum / count;
+    }
+  }
+  const shiftX = new Float32Array((cols + 1) * (rows + 1)), shiftY = new Float32Array((cols + 1) * (rows + 1));
+  const reach = Math.max(viewWidth, viewHeight) * 0.045;
   const glow = context.createImageData(width, height);
   const mask = maskContext.createImageData(width, height);
   const start = performance.now();
@@ -261,8 +279,47 @@ function filmBurn(overlay: HTMLElement, duration: number) {
       bloomContext.clearRect(0, 0, width, height);
       bloomContext.drawImage(canvas, 0, 0);
       maskContext.putImageData(mask, 0, 0);
-      filmContext.globalCompositeOperation = 'copy';
-      filmContext.drawImage(still, 0, 0);
+      for (let j = 0; j <= rows; j += 1) {
+        for (let i = 0; i <= cols; i += 1) {
+          const x = i / cols, y = j / rows;
+          const d = smooth[j * (cols + 1) + i]! - front;
+          let nearest = blisters[0]!, best = Infinity;
+          for (const blister of blisters) {
+            const gap = Math.hypot(x - blister.x, (y - blister.y) * viewHeight / viewWidth) + blister.delay;
+            if (gap < best) { best = gap; nearest = blister; }
+          }
+          let dx = (x - nearest.x) * viewWidth, dy = (y - nearest.y) * viewHeight;
+          const length = Math.hypot(dx, dy) || 1;
+          dx /= length; dy /= length;
+          // Pull: the softened film retracts from the hole (strongest right at the rim).
+          let push = 0;
+          if (d > -0.02 && d < 0.2) push = Math.pow(1 - Math.max(0, d) / 0.2, 2.2) * reach * (0.55 + progress * 0.9);
+          // Blister: a swell a little ahead of the front before it bursts.
+          if (d > 0.04 && d < 0.26) push -= Math.sin(Math.PI * (d - 0.04) / 0.22) * reach * 0.35 * (1 - progress);
+          const wobble = 1 + Math.sin(now / 60 + x * 5 + y * 4) * 0.08;
+          const sag = Math.pow(progress, 2) * viewHeight * 0.05 * y;
+          const v = j * (cols + 1) + i;
+          shiftX[v] = dx * push * wobble;
+          shiftY[v] = dy * push * wobble + sag;
+        }
+      }
+      filmContext.globalCompositeOperation = 'source-over';
+      filmContext.clearRect(0, 0, film.width, film.height);
+      const tileW = viewWidth / cols, tileH = viewHeight / rows;
+      for (let j = 0; j < rows; j += 1) {
+        for (let i = 0; i < cols; i += 1) {
+          const a = j * (cols + 1) + i, b = a + 1, c = a + cols + 1, e = c + 1;
+          // Each tile shows the film from where it was pushed from; edges shared with
+          // neighbours keep the picture continuous, so it stretches instead of breaking.
+          const left = i * tileW - (shiftX[a]! + shiftX[c]!) / 2, right = (i + 1) * tileW - (shiftX[b]! + shiftX[e]!) / 2;
+          const top = j * tileH - (shiftY[a]! + shiftY[b]!) / 2, bottom = (j + 1) * tileH - (shiftY[c]! + shiftY[e]!) / 2;
+          const sx = Math.max(0, left), sy = Math.max(0, top);
+          const sw = Math.min(viewWidth, right) - sx, sh = Math.min(viewHeight, bottom) - sy;
+          if (sw <= 0.5 || sh <= 0.5) continue;
+          filmContext.drawImage(still, sx * ratio, sy * ratio, sw * ratio, sh * ratio,
+            Math.floor(i * tileW * ratio), Math.floor(j * tileH * ratio), Math.ceil((tileW + 1) * ratio), Math.ceil((tileH + 1) * ratio));
+        }
+      }
       filmContext.globalCompositeOperation = 'destination-in';
       filmContext.imageSmoothingEnabled = true;
       filmContext.drawImage(maskCanvas, 0, 0, film.width, film.height);
