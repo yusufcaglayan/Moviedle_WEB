@@ -23,7 +23,10 @@ html.rc-cueing #root { animation: rc-flicker .56s steps(1, end) both; }
 }
 
 /* 2 · Academy-style countdown leader */
-.rc-leader { inset: 0; opacity: 0; visibility: hidden;
+.rc-leader { inset: 0; opacity: 0; visibility: hidden; }
+/* The burn hole only exists while burning: before that the leader is fully opaque
+   (a soft mask edge at radius 0 used to leave a see-through spot beside the number). */
+.rc-overlay.is-burn .rc-leader {
   -webkit-mask-image: radial-gradient(circle at 58% 46%, #0000 var(--rc-r), #000 calc(var(--rc-r) + 5vmax));
   mask-image: radial-gradient(circle at 58% 46%, #0000 var(--rc-r), #000 calc(var(--rc-r) + 5vmax)); }
 .rc-overlay.is-leader .rc-leader { opacity: 1; visibility: visible; animation: rc-pull .2s cubic-bezier(.2, .8, .3, 1) both; }
