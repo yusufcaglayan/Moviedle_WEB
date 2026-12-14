@@ -324,3 +324,22 @@
   .cg-result { font-size: 24px; }
   .cg-footer { padding: 18px 14px; font-size: 14px; }
 }
+
+/* ── Phones: docked answer box ─────────────────────────────
+   With a square picked, the box sits fixed at the top with the board right under it,
+   so the categories and the field stay visible above the on-screen keyboard. */
+.cg-form-slot.is-docked .cg-form { position: fixed; z-index: 35; top: var(--cg-dock-top, 8px); left: 50%; width: min(760px, calc(100vw - 16px)); padding: 10px 10px 10px; transform: translateX(-50%); border: 1px solid #6b5a40; border-radius: 8px; background: #1f1c18; box-shadow: 0 18px 50px #000c, 0 0 0 1px #00000080; animation: cg-dock .28s cubic-bezier(.2, .9, .3, 1) both; }
+@keyframes cg-dock { from { opacity: 0; transform: translate(-50%, -14px); } }
+.cg-form-slot.is-docked .cg-search > label { margin: 0 40px 8px 2px; font-size: 14px; line-height: 1.35; }
+.cg-form-slot.is-docked .cg-search-row { grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+.cg-form-slot.is-docked .cg-search-actions { flex-wrap: nowrap; gap: 0; }
+.cg-form-slot.is-docked .cg-secondary-actions, .cg-form-slot.is-docked .cg-search-help { display: none; }
+.cg-form-slot.is-docked .cg-search input { height: 50px; padding: 0 46px 0 42px; font-size: 17px; }
+.cg-form-slot.is-docked .cg-search-icon { left: 14px; top: 15px; }
+.cinema-grid .cg-form-slot.is-docked .cg-search-clear { top: 3px; right: 2px; }
+.cinema-grid .cg-form-slot.is-docked .cg-submit { flex: 0 0 auto; height: 50px; padding: 0 14px; font-size: 14px !important; letter-spacing: .04em; }
+.cg-form-slot.is-docked .cg-search-options { max-height: min(15rem, 32dvh); }
+.cinema-grid .cg-dock-close { position: absolute; top: 4px; right: 4px; display: grid; place-items: center; width: 36px; height: 36px; padding: 10px; border: 0; border-radius: 4px; background: transparent; color: #d7cbb9; cursor: pointer; }
+.cg-dock-close svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+.cg-dock-close:hover { background: #ffffff0d; color: #fffaf0; }
+@media (prefers-reduced-motion: reduce) { .cg-form-slot.is-docked .cg-form { animation: none; } }

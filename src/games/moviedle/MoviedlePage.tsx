@@ -100,12 +100,13 @@ function PuzzleGame({ puzzle, repository, refreshDay, language, storage }: { puz
     if (!loaded || completedNow || !element) { setDocked(false); return; }
     let height = 0;
     const update = () => {
-      const headerBottom = document.querySelector('.game-header')?.getBoundingClientRect().bottom ?? 0;
+      // On phones the header scrolls away; the box then docks at the very top.
+      const headerBottom = Math.max(0, document.querySelector('.game-header')?.getBoundingClientRect().bottom ?? 0);
       const rect = element.getBoundingClientRect();
       if (!element.classList.contains('is-docked')) height = rect.height;
       const past = rect.top + height < headerBottom + 8;
       element.style.minHeight = past ? `${height}px` : '';
-      element.style.setProperty('--md-dock-top', `${Math.max(0, headerBottom) + 10}px`);
+      element.style.setProperty('--md-dock-top', `${headerBottom + 10}px`);
       element.classList.toggle('is-docked', past);
       setDocked(past);
     };
@@ -165,12 +166,26 @@ function PuzzleGame({ puzzle, repository, refreshDay, language, storage }: { puz
     setSelected(null);
     setMessage(t(`Ticket added: ${selected.title}.`, `${selected.title} tahmini eklendi.`));
   }
+  // Phones: typing opens the keyboard over the lower half of the screen. Bring the
+  // newest ticket up right under the (docked) guess box so its clues stay in view.
+  function showFrontTicket() {
+    if (!window.matchMedia?.('(max-width: 760px)').matches) return;
+    const front = document.querySelector('.md-deck > li.is-front');
+    const element = slot.current;
+    if (!front || !element) return;
+    const form = element.querySelector('form');
+    const header = document.querySelector('.game-header');
+    const headerBottom = header && getComputedStyle(header).position === 'sticky' ? header.getBoundingClientRect().bottom : 0;
+    const dockBottom = (element.classList.contains('is-docked') && form ? form.getBoundingClientRect().bottom : headerBottom + 10 + 66) + 10;
+    const top = front.getBoundingClientRect().top;
+    if (Math.abs(top - dockBottom) > 24) window.scrollBy({ top: top - dockBottom, behavior: 'smooth' });
+  }
   const hintsUsed = Math.min(session.progress.hintKeys?.length ?? 0, MAX_HINTS);
   const guessCount = session.progress.guessIds.length;
   return (
     <div className={`md-layout${won ? ' is-won' : completed ? ' is-revealed' : ''}`}>
       <section className="md-play" aria-label={t('Your guess', 'Tahminin')}>
-        <div className="md-guess-slot" ref={slot}><form className={`md-guess live-search-form${docked ? ' is-docked' : ''}`} onSubmit={handleSubmit}>
+        <div className="md-guess-slot" ref={slot} onFocus={(event) => { if (event.target instanceof HTMLInputElement) showFrontTicket(); }}><form className={`md-guess live-search-form${docked ? ' is-docked' : ''}`} onSubmit={handleSubmit}>
           <MovieSearch key={session.progress.guessIds.length}
             repository={repository} language={language} guessedIds={session.progress.guessIds} disabled={completed} onSelect={setSelected} />
           <button className={`md-submit${selected ? ' is-ready' : ''}`} type="submit" disabled={completed || !selected}>{t('Guess', 'Tahmin et')}</button>
