@@ -61,10 +61,9 @@ html.rc-cueing #root { animation: rc-flicker .56s steps(1, end) both; }
 .rc-flash { inset: 0; background: #fffdf4; opacity: 0; pointer-events: none; }
 .rc-overlay.is-pop .rc-flash { opacity: .95; }
 .rc-overlay.is-burn .rc-flash { opacity: 0; transition: opacity .3s ease-out; }
-.rc-film, .rc-burn, .rc-bloom { inset: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; }
-.rc-bloom { filter: blur(18px) brightness(1.6) saturate(1.3); mix-blend-mode: screen; }
+.rc-film { inset: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; }
 .rc-overlay.is-burn { pointer-events: none; }
-.rc-overlay.is-burn .rc-film, .rc-overlay.is-burn .rc-burn, .rc-overlay.is-burn .rc-bloom { opacity: 1; }
+.rc-overlay.is-burn .rc-film { opacity: 1; }
 /* The film stalls in the gate the moment it starts to burn. */
 .rc-overlay.is-burn .rc-leader, .rc-overlay.is-burn .rc-leader * { animation-play-state: paused !important; }
 html.rc-arriving #root { animation: rc-warm .95s ease-out both; }
