@@ -146,15 +146,23 @@
    show their heading strip and come to the front on hover or focus. */
 .moviedle .usher-notes { display: grid; gap: 0; max-width: none; margin: 20px 0 4px; padding: 0 4px; }
 .moviedle .usher-notes > li { grid-area: 1 / 1; align-self: start; }
-.moviedle .usher-notes > li:nth-child(2) { margin-top: 46px; }
-.moviedle .usher-notes > li:nth-child(3) { margin-top: 92px; }
-.moviedle .usher-notes > li:nth-child(n+4) { margin-top: 138px; }
+.moviedle .usher-notes > li:nth-child(2) { margin-top: 46px; margin-left: 18px; }
+.moviedle .usher-notes > li:nth-child(3) { margin-top: 92px; margin-left: 36px; }
+.moviedle .usher-notes > li:nth-child(n+4) { margin-top: 138px; margin-left: 54px; }
 .moviedle .usher-notes:empty { display: none; }
 .moviedle .usher-note { z-index: 1; padding: 16px 18px; border: 0; border-radius: 3px; background: var(--paper); color: var(--ink); box-shadow: 0 -2px 10px #0006, 0 8px 18px #0008; cursor: default; transition: transform .25s cubic-bezier(.2, .9, .3, 1.2), box-shadow .25s; animation: md-land .45s cubic-bezier(.2, .9, .3, 1.2) both; }
-.moviedle .usher-note:nth-child(even) { margin-inline: 8px 0; }
-.moviedle .usher-note:nth-child(odd):not(:first-child) { margin-inline: 0 6px; }
+.moviedle .usher-note:nth-child(even) { margin-inline-end: 0; }
+
 .moviedle .usher-note:not(:last-child) { background: #e9dfc7; }
 .moviedle .usher-note:hover, .moviedle .usher-note:focus-visible { z-index: 5; background: var(--paper); transform: rotate(0deg) translateY(-3px) scale(1.02); box-shadow: 0 16px 30px #000a; outline: none; }
+/* Hovering an older note pulls it out to the left from under the pile, then lays it on top. */
+.moviedle .usher-note:not(:last-child):hover, .moviedle .usher-note:not(:last-child):focus-visible { animation: md-note-pull .5s cubic-bezier(.3, .7, .3, 1) both; }
+@keyframes md-note-pull {
+  0% { z-index: 1; transform: rotate(-1deg); }
+  40% { z-index: 1; transform: translate(-26px, 4px) rotate(-4deg); }
+  41% { z-index: 5; }
+  100% { z-index: 5; transform: rotate(0deg) translateY(-3px) scale(1.02); }
+}
 .moviedle .usher-note:focus-visible { box-shadow: 0 0 0 2px var(--gold), 0 16px 30px #000a; }
 .moviedle .usher-note::after { background: linear-gradient(225deg, var(--panel) 0 49%, #d9ccb0 51%); }
 .moviedle .usher-note-heading { padding-bottom: 10px; font: 700 13px/1.4 var(--mono); letter-spacing: .08em; color: #7a5a24; }
@@ -190,13 +198,25 @@
 /* Ticket deck: the newest ticket sits on top; each older one lies a step lower
    underneath, showing a tab with its number and film. Hovering (or focusing) a
    ticket brings it to the front in place, so the pointer never loses it. */
-.moviedle .md-deck { --step: 58px; position: relative; z-index: 0; isolation: isolate; display: grid; margin: 26px 0 0; padding: 0 0 calc((var(--count) - 1) * var(--step)); list-style: none; }
-.moviedle .md-deck > li { position: relative; grid-area: 1 / 1; align-self: stretch; min-width: 0; z-index: calc(100 - var(--depth)); transform: translateY(calc(var(--depth) * var(--step))); transition: transform .5s cubic-bezier(.2, .8, .3, 1), filter .25s; outline: none; }
-.moviedle .md-deck > li:not(.is-front) { filter: brightness(.72) saturate(.85); cursor: zoom-in; }
+.moviedle .md-deck { --step: 58px; position: relative; z-index: 0; isolation: isolate; display: grid; margin: 26px 0 0; padding: 0 0 calc((var(--count) - 1) * var(--step)) calc((var(--count) - 1) * var(--shift, 24px)); list-style: none; }
+.moviedle .md-deck > li { position: relative; grid-area: 1 / 1; align-self: stretch; min-width: 0; z-index: calc(100 - var(--depth)); transform: translate(calc(var(--depth) * var(--shift, 24px) * -1), calc(var(--depth) * var(--step))); transition: transform .5s cubic-bezier(.2, .8, .3, 1), filter .25s; outline: none; }
+.moviedle .md-deck > li:not(.is-front) { filter: brightness(.86) sepia(.25) drop-shadow(-4px 0 6px #0006); cursor: zoom-in; }
+.moviedle .md-deck .ta-coupon::before, .moviedle .md-deck .ta-coupon::after { display: none; }
 /* In the deck the paper speaks for itself: no caption lines between stacked tickets. */
 .moviedle .md-deck .ta-entry-status { display: none; }
 .moviedle .md-deck > li:not(.is-front) .ta-entry-label { visibility: hidden; }
-.moviedle .md-deck > li:not(.is-front):hover, .moviedle .md-deck > li:not(.is-front):focus-within { z-index: 200; filter: drop-shadow(0 18px 30px #000b); cursor: default; }
+.moviedle .md-deck > li:not(.is-front):hover, .moviedle .md-deck > li:not(.is-front):focus-within { z-index: 200; filter: drop-shadow(0 18px 30px #000b); cursor: default; animation: md-raise .6s both; }
+/* Swap animation: the hovered ticket slides out to the left from under the deck,
+   passes over it, and settles on top; the old top ticket sinks back a little. The
+   <li> box never moves, so the pointer keeps the hover. */
+@keyframes md-raise { 0%, 42% { z-index: calc(100 - var(--depth)); } 43%, 100% { z-index: 200; } }
+.moviedle .md-deck > li:not(.is-front):hover .ta-history-entry, .moviedle .md-deck > li:not(.is-front):focus-within .ta-history-entry { animation: md-pull .6s cubic-bezier(.3, .7, .3, 1) both; }
+@keyframes md-pull { 0% { transform: none; } 42% { transform: translate(-70px, 10px) rotate(-2.5deg); } 100% { transform: translateY(-4px); } }
+.moviedle .md-deck .ta-history-entry { transition: transform .35s cubic-bezier(.2, .8, .3, 1), filter .35s; }
+.moviedle .md-deck:has(> li:not(.is-front):hover, > li:not(.is-front):focus-within) > li.is-front .ta-history-entry { transform: translateY(10px) scale(.99); filter: brightness(.7); }
+/* Under the top ticket the deck stays neat: older tickets lie whole, not in torn halves. */
+.moviedle .md-deck > li:not(.is-front) .ta-is-torn .ta-source { opacity: 1; }
+.moviedle .md-deck > li:not(.is-front) .ta-fragments { visibility: hidden; }
 .moviedle .md-deck > li:focus-visible .ta-ticket-stage { outline: 2px solid var(--gold); outline-offset: 6px; }
 .md-deck-tab { position: absolute; left: 22px; bottom: 14px; display: flex; align-items: center; gap: 10px; max-width: calc(100% - 180px); padding: 6px 12px; border-radius: 4px; background: #191816e6; color: var(--text); font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
 .md-deck-tab b { color: var(--gold-2); font: 700 13px/1 var(--mono); letter-spacing: .08em; }
@@ -205,8 +225,8 @@
 .moviedle .md-deck > li .ta-history-entry[data-kind='correct'] .ta-ticket-stage { margin-bottom: 124px; }
 
 /* Info dot over the barcode on every ticket stub. */
-.md-info { position: absolute; z-index: 6; right: 49px; bottom: 72px; }
-.ta-history-entry[data-kind='correct'] .md-info { right: 57px; bottom: -32px; }
+.md-info { position: absolute; z-index: 6; right: 49px; bottom: 112px; }
+.ta-history-entry[data-kind='correct'] .md-info { right: 57px; bottom: 46px; }
 .moviedle .md-info-dot { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 2px solid #f8e6bd; border-radius: 50%; background: var(--gold); color: #2d2211; font: italic 700 17px/1 var(--serif); cursor: help; box-shadow: 0 2px 8px #0007; animation: md-info-pulse 2.4s ease-in-out 3; }
 @keyframes md-info-pulse { 50% { box-shadow: 0 2px 8px #0007, 0 0 0 7px #d9a35b44; } }
 .md-info-tip { position: absolute; right: -10px; bottom: calc(100% + 12px); z-index: 10; display: grid; gap: 12px; width: min(380px, calc(100vw - 40px)); padding: 18px 20px; border: 1px solid var(--line-2); border-radius: 10px; background: #211e1a; color: var(--text); box-shadow: 0 24px 60px #000c; text-align: left; opacity: 0; visibility: hidden; transform: translateY(6px); transition: opacity .18s, transform .18s, visibility .18s; pointer-events: none; }
@@ -248,7 +268,7 @@
 @keyframes md-rise { from { transform: translateY(6px); opacity: 0; } }
 @keyframes md-land { from { transform: translateY(-14px) scale(1.06) rotate(-2deg); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
-  .md-session, .md-result, .md-toast, .usher-note, .md-submit { animation: none !important; transition: none !important; }
+  .md-session, .md-result, .md-toast, .usher-note, .md-submit, .md-deck > li, .md-deck .ta-history-entry { animation: none !important; transition: none !important; }
 }
 
 /* ── Smaller screens ────────────────────────────────────── */
@@ -276,8 +296,9 @@
   .moviedle .md-guess.is-docked .md-submit { width: auto; height: 48px; padding: 0 14px; font-size: 14px; letter-spacing: .04em; }
   .moviedle .md-guess.is-docked .movie-search input { height: 48px; font-size: 17px; }
   .moviedle .md-guess.is-docked .movie-search-icon { top: 14px; }
-  .moviedle .md-deck { --step: 50px; }
-  .md-info { right: 20px; bottom: 70px; }
+  .moviedle .md-deck { --step: 50px; --shift: 10px !important; }
+  .md-info { right: 20px; bottom: 142px; }
+  .ta-history-entry[data-kind='correct'] .md-info { right: 25px; bottom: 86px; }
   .md-deck-tab { max-width: calc(100% - 100px); font-size: 14px; }
   .moviedle .md-result { font-size: 26px; }
   .moviedle .md-collection h2 { font-size: 25px; }

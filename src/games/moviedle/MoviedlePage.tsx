@@ -180,7 +180,7 @@ function PuzzleGame({ puzzle, repository, refreshDay, language, storage }: { puz
       <section className="md-collection" aria-labelledby="guesses-title">
         <h2 id="guesses-title">{t('Your ticket collection', 'Bilet koleksiyonun')} <span>{guessCount}</span></h2>
         {session.guesses.length === 0 ? <div className="md-empty"><span aria-hidden="true">ADMIT ONE</span><p>{t('Your first ticket is waiting. Search for a film above.', 'İlk biletin seni bekliyor. Yukarıdan bir film ara.')}</p></div> : (<>
-          <ol className="md-deck" style={{ '--count': session.guesses.length } as CSSProperties}>
+          <ol className="md-deck" style={{ '--count': session.guesses.length, '--shift': `${Math.min(24, Math.floor(180 / Math.max(1, session.guesses.length - 1)))}px` } as CSSProperties}>
             {session.guesses.map((guess, index) => {
               const depth = session.guesses.length - 1 - index;
               const ticket = movieTicketData(guess, session.target, index + 1, language);
