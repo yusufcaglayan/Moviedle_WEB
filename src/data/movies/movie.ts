@@ -33,6 +33,8 @@ export interface Movie {
   readonly genres: readonly string[] | null;
   readonly directors: readonly string[] | null;
   readonly productionCountries: readonly string[] | null;
+  /** Wikidata P364, regional varieties folded (American English → English). */
+  readonly originalLanguages?: readonly string[] | null;
   readonly productionStudios: readonly string[] | null;
   readonly aliases?: readonly string[];
   readonly externalIds?: { readonly imdb: string | null; readonly tmdb: string | null };
@@ -57,6 +59,7 @@ export function parseMovie(input: unknown): Movie {
       throw new Error(`Geçersiz ${key}.`);
     }
   }
+  if (value.originalLanguages !== undefined && value.originalLanguages !== null && (!Array.isArray(value.originalLanguages) || !value.originalLanguages.every((item: unknown) => typeof item === 'string' && item.trim()))) throw new Error('Invalid original languages.');
   if (value.imdbRating !== null && typeof value.imdbRating !== 'number') throw new Error('Geçersiz IMDb puanı.');
   if (value.letterboxdRating !== null && typeof value.letterboxdRating !== 'number') throw new Error('Geçersiz Letterboxd puanı.');
   if (value.aliases !== undefined && (!Array.isArray(value.aliases) || !value.aliases.every((item) => typeof item === 'string' && item.trim()))) throw new Error('Invalid aliases.');
@@ -95,6 +98,7 @@ export function parseMovie(input: unknown): Movie {
     directors: value.directors as readonly string[] | null,
     productionCountries: value.productionCountries as readonly string[] | null,
     productionStudios: value.productionStudios as readonly string[] | null,
+    ...(value.originalLanguages === undefined ? {} : { originalLanguages: value.originalLanguages as readonly string[] | null }),
     aliases: [...new Set([...(value.aliases ?? []) as string[], value.title as string, ...(typeof value.originalTitle === 'string' ? [value.originalTitle] : [])].map((name) => name.normalize('NFKC').trim()))],
     ...(value.externalIds === undefined ? {} : { externalIds: value.externalIds as NonNullable<Movie['externalIds']> }),
     ...(value.popularity === undefined ? {} : { popularity: value.popularity as NonNullable<Movie['popularity']> }),

@@ -1,0 +1,82 @@
+/* Reel change between games: cue marks → countdown leader → two-pop → film burn. */
+@property --rc-a { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+@property --rc-r { syntax: '<length>'; inherits: true; initial-value: 0px; }
+
+.rc-overlay { position: fixed; inset: 0; z-index: 9999; pointer-events: auto; cursor: progress; --rc-r: 0px; }
+.rc-overlay > * { position: absolute; }
+
+/* 1 · cue mark ("cigarette burn") in the top-right corner of the picture */
+.rc-cue { top: 7vh; right: 6vw; width: clamp(34px, 4.6vw, 64px); aspect-ratio: 1; border-radius: 50%; opacity: 0;
+  background: radial-gradient(circle, #fff9e8 0 34%, #f3d9a3 48%, #2b1b0e 62%, #0000 72%);
+  filter: blur(.6px); box-shadow: 0 0 22px #ffe2a088; }
+.rc-overlay.is-cue .rc-cue { animation: rc-cue .56s steps(1, end) both; }
+@keyframes rc-cue { 0% { opacity: 1; } 18% { opacity: 0; } 46% { opacity: 1; transform: scale(1.06) translate(1px, -1px); } 64%, 100% { opacity: 0; } }
+html.rc-cueing #root { animation: rc-flicker .56s steps(1, end) both; }
+@keyframes rc-flicker {
+  0% { filter: brightness(1.12) sepia(.2); transform: translate(0, 0); }
+  12% { filter: brightness(.82) sepia(.35) contrast(1.1); transform: translate(1px, -1px); }
+  25% { filter: brightness(1.18) sepia(.25); transform: translate(-1px, 1px); }
+  40% { filter: brightness(.9) sepia(.45); transform: translate(0, 2px); }
+  55% { filter: brightness(1.22) sepia(.4) contrast(1.15); transform: translate(1px, 0); }
+  75% { filter: brightness(.7) sepia(.6) blur(.6px); transform: translate(0, -2px); }
+  100% { filter: brightness(.55) sepia(.7) blur(1px); transform: translate(0, 0); }
+}
+
+/* 2 · Academy-style countdown leader */
+.rc-leader { inset: 0; opacity: 0; visibility: hidden;
+  -webkit-mask-image: radial-gradient(circle at 58% 46%, #0000 var(--rc-r), #000 calc(var(--rc-r) + 5vmax));
+  mask-image: radial-gradient(circle at 58% 46%, #0000 var(--rc-r), #000 calc(var(--rc-r) + 5vmax)); }
+.rc-overlay.is-leader .rc-leader { opacity: 1; visibility: visible; animation: rc-pull .2s cubic-bezier(.2, .8, .3, 1) both; }
+@keyframes rc-pull { from { transform: translateY(-100%); filter: blur(14px) brightness(1.6); } to { transform: none; filter: none; } }
+.rc-gate { position: absolute; inset: 0; overflow: hidden; background: #110f0c; animation: rc-jitter .12s steps(2) infinite; }
+@keyframes rc-jitter { 0% { transform: translate(0, 0); } 50% { transform: translate(-1px, 2px); } 100% { transform: translate(1px, -1px); } }
+.rc-sprockets { position: absolute; top: 0; bottom: 0; width: clamp(28px, 4vw, 54px);
+  background: linear-gradient(180deg, #e9dcc0 0 22px, #0000 22px) center 0 / 100% 44px repeat-y; animation: rc-run .2s linear infinite; opacity: .8; }
+.rc-sprockets::before { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, #110f0c 0 27%, #0000 27% 73%, #110f0c 73%); }
+.rc-sprockets-l { left: 0; }
+.rc-sprockets-r { right: 0; }
+@keyframes rc-run { to { background-position: center 44px; } }
+.rc-frame { position: absolute; inset: 4vh clamp(40px, 6vw, 80px); border-radius: 18px / 26px; overflow: hidden; display: grid; place-items: center;
+  background: radial-gradient(circle at 50% 46%, #efe4cb 0%, #cdbd9c 46%, #8d7d62 78%, #4b4131 100%);
+  box-shadow: inset 0 0 12vmin #1f170dcc, 0 0 0 2px #000; }
+.rc-ring { position: absolute; left: 50%; top: 46%; aspect-ratio: 1; border-radius: 50%; translate: -50% -50%; border: max(4px, .7vmin) solid #1b1510; }
+.rc-ring-outer { height: 74vmin; }
+.rc-ring-inner { height: 58vmin; }
+.rc-cross { position: absolute; inset: 0; background:
+  linear-gradient(#1b1510, #1b1510) center 46% / 100% max(2px, .35vmin) no-repeat,
+  linear-gradient(#1b1510, #1b1510) center / max(2px, .35vmin) 100% no-repeat; opacity: .8; }
+.rc-sweep { position: absolute; left: 50%; top: 46%; height: 74vmin; aspect-ratio: 1; border-radius: 50%; translate: -50% -50%;
+  background: conic-gradient(from 0deg, #1b151088 var(--rc-a), #0000 0); }
+.rc-overlay.is-leader .rc-sweep { animation: rc-sweep .6s linear infinite; }
+@keyframes rc-sweep { from { --rc-a: 0deg; } to { --rc-a: 360deg; } }
+.rc-number { position: relative; top: -4%; font: 700 46vmin/1 Georgia, 'Times New Roman', serif; color: #15110d; text-shadow: 0 0 2px #15110d55; }
+.rc-caption { position: absolute; left: 0; right: 0; bottom: 5%; display: grid; justify-items: center; gap: 4px; color: #241b12; }
+.rc-caption small { font: 700 clamp(11px, 1.3vw, 15px)/1 'Courier New', monospace; letter-spacing: .28em; }
+.rc-caption strong { font: italic 400 clamp(22px, 3.4vw, 42px)/1.1 Georgia, 'Times New Roman', serif; letter-spacing: -.02em; }
+.rc-grain { position: absolute; inset: -60px; opacity: .22; mix-blend-mode: multiply; pointer-events: none; animation: rc-grain .3s steps(3) infinite;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+@keyframes rc-grain { 0% { transform: translate(0, 0); } 33% { transform: translate(-31px, 17px); } 66% { transform: translate(23px, -29px); } }
+.rc-scratch { position: absolute; top: 0; bottom: 0; left: 31%; width: 2px; background: linear-gradient(#fff0, #fffbeecc 20%, #fffbee66 70%, #fff0); animation: rc-scratch .26s steps(1) infinite; }
+.rc-scratch-2 { left: 73%; width: 1px; animation-duration: .34s; animation-direction: reverse; }
+@keyframes rc-scratch { 0% { transform: translateX(0); opacity: .9; } 30% { transform: translateX(14vw); opacity: .4; } 60% { transform: translateX(-9vw); opacity: .8; } 85% { opacity: 0; } }
+
+/* 3 · two-pop flash, then the new reel burns through the leader */
+.rc-flash { inset: 0; background: #fffdf4; opacity: 0; pointer-events: none; }
+.rc-overlay.is-pop .rc-flash { opacity: .95; }
+.rc-overlay.is-burn .rc-flash { opacity: 0; transition: opacity .3s ease-out; }
+.rc-burn { inset: 0; opacity: 0; pointer-events: none; mix-blend-mode: screen;
+  background: radial-gradient(circle at 58% 46%, #0000 calc(var(--rc-r) - 3vmax), #ffd27a var(--rc-r), #ff7a2a calc(var(--rc-r) + 2.5vmax), #8a1d0688 calc(var(--rc-r) + 5vmax), #0000 calc(var(--rc-r) + 9vmax)); }
+.rc-overlay.is-burn { animation: rc-burn .76s cubic-bezier(.55, .05, .7, .35) both; pointer-events: none; }
+.rc-overlay.is-burn .rc-burn { opacity: 1; }
+.rc-overlay.is-burn .rc-gate { animation: rc-scorch .76s ease-in both; }
+@keyframes rc-burn { from { --rc-r: 0px; } to { --rc-r: 160vmax; } }
+@keyframes rc-scorch { to { filter: sepia(1) saturate(2.4) brightness(.75) contrast(1.3); } }
+html.rc-arriving #root { animation: rc-warm .95s ease-out both; }
+@keyframes rc-warm { from { filter: brightness(1.5) sepia(.45) saturate(1.3); } to { filter: none; } }
+
+/* Reduced motion: a plain dissolve through black */
+.rc-overlay.rc-simple { background: #141310; opacity: 0; animation: rc-fade .2s ease-out forwards; }
+.rc-overlay.rc-simple > * { display: none; }
+.rc-overlay.rc-simple.rc-out { animation: rc-fade-out .25s ease-in forwards; }
+@keyframes rc-fade { to { opacity: 1; } }
+@keyframes rc-fade-out { from { opacity: 1; } to { opacity: 0; } }

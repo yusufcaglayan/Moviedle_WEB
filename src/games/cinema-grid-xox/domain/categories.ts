@@ -2,11 +2,11 @@ import type { Movie } from '../../../data/movies';
 
 /**
  * Grid categories are built only from catalog fields that are complete for (nearly)
- * every film: year, genres, directors, production countries, runtime, first-billed
+ * every film: year, genres, directors, original language, runtime, first-billed
  * actor and English title. Ratings and studios are not used: they are empty or
  * inconsistent for too many films, which would make correct answers look wrong.
  */
-export type CategoryKind = 'decade' | 'genre' | 'director' | 'actor' | 'country' | 'runtime' | 'title';
+export type CategoryKind = 'decade' | 'genre' | 'director' | 'actor' | 'language' | 'runtime' | 'title';
 
 export interface Category {
   readonly id: string;
@@ -47,11 +47,23 @@ const DECADES: readonly { id: string; en: string; tr: string; from: number; to: 
 ];
 
 /** Only countries an ordinary moviegoer can place a film in without looking it up. */
-const COUNTRIES: readonly { name: string; en: string; tr: string }[] = [
-  { name: 'United Kingdom', en: 'UK production', tr: 'Birleşik Krallık yapımı' },
-  { name: 'France', en: 'French production', tr: 'Fransa yapımı' },
-  { name: 'Japan', en: 'Japanese production', tr: 'Japonya yapımı' },
+/**
+ * Spoken language, not production country: "French production" took in Dunkirk
+ * and Love Actually through a co-producer, which no viewer could know. A film
+ * counts when the language is its main one (listed first on Wikidata) and it is
+ * not an English-language film, so a few lines of French don't make Dunkirk French.
+ */
+const LANGUAGES: readonly { name: string; en: string; tr: string }[] = [
+  { name: 'French', en: 'French', tr: 'Fransızca' },
+  { name: 'Italian', en: 'Italian', tr: 'İtalyanca' },
+  { name: 'Spanish', en: 'Spanish', tr: 'İspanyolca' },
+  { name: 'German', en: 'German', tr: 'Almanca' },
+  { name: 'Japanese', en: 'Japanese', tr: 'Japonca' },
 ];
+export const spokenIn = (movie: Movie, language: string) => {
+  const languages = movie.originalLanguages ?? [];
+  return languages[0] === language && !languages.includes('English');
+};
 
 /** People with enough catalog films to make solvable cells. */
 const MIN_PERSON_FILMS = 8;
@@ -60,7 +72,9 @@ export function buildCategories(movies: readonly Movie[]): Category[] {
   const categories: Category[] = [
     ...DECADES.map(({ id, en, tr, from, to }): Category => ({ id: `decade:${id}`, kind: 'decade', label: { en, tr }, matches: (movie) => movie.releaseYear !== null && movie.releaseYear >= from && movie.releaseYear <= to })),
     ...GENRES.map(({ id, en, tr, test }): Category => ({ id: `genre:${id}`, kind: 'genre', label: { en, tr }, matches: (movie) => hasGenre(movie, test) })),
-    ...COUNTRIES.map(({ name, en, tr }): Category => ({ id: `country:${name}`, kind: 'country', label: { en, tr }, matches: (movie) => (movie.productionCountries ?? []).includes(name) })),
+    ...LANGUAGES.map(({ name, en, tr }): Category => ({ id: `language:${name}`, kind: 'language', label: { en: `${en}-language film`, tr: `${tr} film` }, matches: (movie) => spokenIn(movie, name) })),
+    // The single languages are rare in a mostly-English catalog; this one fits many more boards.
+    { id: 'language:not-english', kind: 'language', label: { en: 'Not English', tr: 'İngilizce dışı' }, matches: (movie) => !!movie.originalLanguages?.length && !movie.originalLanguages.includes('English') },
     // Runtime is left out on purpose: few players know a film's length in minutes.
     { id: 'title:one-word', kind: 'title', label: { en: 'One-word title', tr: 'Tek kelimelik ad' }, matches: (movie) => words(movie).length === 1 },
     { id: 'title:number', kind: 'title', label: { en: 'Title contains a digit', tr: 'Adında rakam var' }, matches: (movie) => /\d/.test(movie.englishTitle ?? movie.title) },

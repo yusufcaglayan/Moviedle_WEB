@@ -1,4 +1,5 @@
 import type { Movie } from '../../../data/movies';
+import { languageName } from '../../../data/movies/languages';
 import { translator, type TicketLanguage } from '../../../shared/ui/movie-ticket/language';
 import { hintForKey, MAX_HINTS, nextHint, type HintKey } from '../domain/hints';
 
@@ -10,7 +11,7 @@ export function HintPanel({ target, guesses, used, completed, language, onHint }
   const labels: Record<HintKey, string> = {
     actor: t('Cast member', 'Oyuncu'), releaseYear: t('Year', 'Yıl'), genres: t('Genres', 'Türler'),
     directors: t('Director', 'Yönetmen'), runtimeMinutes: t('Runtime', 'Süre'),
-    productionCountries: t('Countries', 'Ülkeler'), productionStudios: t('Studios', 'Stüdyolar'),
+    originalLanguages: t('Language', 'Dil'), productionStudios: t('Studios', 'Stüdyolar'),
   };
   const available = nextHint(target, guesses, used);
   const remaining = Math.max(0, MAX_HINTS - used.length);
@@ -29,7 +30,7 @@ export function HintPanel({ target, guesses, used, completed, language, onHint }
       const hint = hintForKey(target, key);
       if (!hint) return null;
       const limit = key === 'genres' ? 3 : key === 'productionStudios' ? 2 : Infinity;
-      const value = Array.isArray(hint.value) ? hint.value.slice(0, limit).join(' · ') : key === 'runtimeMinutes' ? `${hint.value} ${t('min', 'dk')}` : String(hint.value);
+      const value = Array.isArray(hint.value) ? hint.value.slice(0, limit).map((item) => key === 'originalLanguages' ? languageName(item, language) : item).join(' · ') : key === 'runtimeMinutes' ? `${hint.value} ${t('min', 'dk')}` : String(hint.value);
       return <li key={key} className="usher-note"><div className="usher-note-heading"><span aria-hidden="true">✧</span><span>{index < MAX_HINTS ? t(`USHER’S NOTE ${index + 1}/${MAX_HINTS}`, `GÖREVLİNİN NOTU ${index + 1}/${MAX_HINTS}`) : t('EARLIER NOTE', 'ÖNCEKİ NOT')}</span></div><p className="usher-note-label">{labels[key]}</p><p className="usher-note-value">{value}</p></li>;
     })}</ol>
   </section>;

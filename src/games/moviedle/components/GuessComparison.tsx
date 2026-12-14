@@ -8,7 +8,7 @@ const fields: readonly { key: ComparedField; label: string }[] = [
   { key: 'runtimeMinutes', label: 'Süre' },
   { key: 'genres', label: 'Tür' },
   { key: 'directors', label: 'Yönetmen' },
-  { key: 'productionCountries', label: 'Üretim ülkesi' },
+  { key: 'originalLanguages', label: 'Dil' },
   { key: 'productionStudios', label: 'Yapım stüdyosu' },
 ];
 const descriptions = { correct: 'Eşleşiyor', partial: 'Kısmi eşleşme', incorrect: 'Eşleşmiyor', unknown: 'Karşılaştırma için veri eksik' };
@@ -21,7 +21,7 @@ export function GuessComparison({ guess, target, number }: { guess: Movie; targe
       <dl className="comparison-grid">
         {fields.map(({ key, label }) => {
           const result = comparison[key];
-          const value = guess[key];
+          const value = key === 'originalLanguages' ? guess.originalLanguages ?? null : guess[key];
           const text = Array.isArray(value) ? value.length ? value.join(', ') : 'Veri yok'
             : formatNumber(key as NumericField, value as number | null);
           return (

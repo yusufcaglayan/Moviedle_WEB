@@ -10,7 +10,7 @@ const CROSSABLE = new Set(['genre']);
 
 describe('Cinema Grid board generation', () => {
   it('builds categories only from complete catalog fields', () => {
-    expect(new Set(categories.map((category) => category.kind))).toEqual(new Set(['decade', 'genre', 'director', 'actor', 'country', 'title']));
+    expect(new Set(categories.map((category) => category.kind))).toEqual(new Set(['decade', 'genre', 'director', 'actor', 'language', 'title']));
     expect(new Set(categories.map((category) => category.id)).size).toBe(categories.length);
     const horror = categories.find((category) => category.id === 'genre:horror')!;
     expect(horror.matches(byId.get('Q186341')!)).toBe(true); // The Shining
@@ -26,8 +26,8 @@ describe('Cinema Grid board generation', () => {
       for (const row of board.rows) for (const column of board.columns) {
         // e.g. never “UK production × French production” or “1980s × 1990s”
         expect(row.kind === column.kind && !CROSSABLE.has(row.kind), `${row.id} × ${column.id} (seed ${seed})`).toBe(false);
-        // country trivia about a person's films is not fair either
-        expect(['actor×country', 'country×director'].includes(pairKey(row.kind, column.kind)), `${row.id} × ${column.id} (seed ${seed})`).toBe(false);
+        // language trivia about a person's films is not fair either
+        expect(['actor×language', 'director×language'].includes(pairKey(row.kind, column.kind)), `${row.id} × ${column.id} (seed ${seed})`).toBe(false);
       }
       board.solutions.forEach((ids, index) => {
         const row = board.rows[Math.floor(index / 3)]!;

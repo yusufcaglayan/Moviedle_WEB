@@ -1,33 +1,44 @@
 import type { Player } from '../domain/match';
 
-const HOLES = [9, 23, 71, 85];
-
-/** X: two crossed strips of film. */
-function FilmStripX() {
-  const strip = (angle: number) => (
-    <g transform={`rotate(${angle} 50 50)`}>
-      <rect x="39" y="2" width="22" height="96" rx="6" fill="currentColor" />
-      {HOLES.flatMap((y) => [42.5, 53.5].map((x) => <rect key={`${x}-${y}`} x={x} y={y} width="4" height="6" rx="1" fill="#000" fillOpacity={0.45} />))}
-    </g>
+/**
+ * The two marks use each player's ink: a pink X for Mr. Pink and an orange
+ * ring for Mr. Orange. The rough ink edge comes from the
+ * shared `#cg-ink` filter that the page defines once (see InkFilter).
+ */
+function StampX() {
+  return (
+    <svg viewBox="0 0 100 100" className="cg-mark cg-mark-x" focusable="false">
+      <g filter="url(#cg-ink)" fill="currentColor">
+        <path d="M17 22 L28 12 L52 39 L74 11 L86 22 L62 50 L88 78 L76 89 L51 61 L26 90 L13 79 L40 50 Z" />
+      </g>
+    </svg>
   );
-  return <svg viewBox="0 0 100 100" className="cg-mark cg-mark-x" focusable="false">{strip(45)}{strip(-45)}</svg>;
 }
 
-/** O: a film reel. */
-function FilmReelO() {
-  const holes = [0, 72, 144, 216, 288].map((deg) => {
-    const rad = (deg - 90) * Math.PI / 180;
-    return <circle key={deg} cx={50 + 22 * Math.cos(rad)} cy={50 + 22 * Math.sin(rad)} r="7" fill="currentColor" />;
-  });
+function StampO() {
   return (
     <svg viewBox="0 0 100 100" className="cg-mark cg-mark-o" focusable="false">
-      <circle cx="50" cy="50" r="41" fill="none" stroke="currentColor" strokeWidth="14" />
-      {holes}
-      <circle cx="50" cy="50" r="5" fill="currentColor" />
+      <g filter="url(#cg-ink)">
+        <circle cx="50" cy="50" r="33" fill="none" stroke="currentColor" strokeWidth="15" />
+      </g>
     </svg>
   );
 }
 
 export function Mark({ player }: { readonly player: Player }) {
-  return player === 'X' ? <FilmStripX /> : <FilmReelO />;
+  return player === 'X' ? <StampX /> : <StampO />;
+}
+
+/** Rough, slightly patchy stamp-ink edge. Rendered once per page. */
+export function InkFilter() {
+  return (
+    <svg width="0" height="0" aria-hidden="true" focusable="false" style={{ position: 'absolute' }}>
+      <filter id="cg-ink" x="-10%" y="-10%" width="120%" height="120%">
+        <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4" result="noise" />
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="4" result="rough" />
+        <feComponentTransfer in="noise" result="patchy"><feFuncA type="discrete" tableValues="1 1 1 .55 1 1 .7 1" /></feComponentTransfer>
+        <feComposite in="rough" in2="patchy" operator="in" />
+      </filter>
+    </svg>
+  );
 }

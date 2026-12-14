@@ -24,16 +24,16 @@ export const DEFAULT_BOARD_RULES: BoardRules = {
 
 /**
  * Only genres may cross another category of the same kind ("Comedy × Romance").
- * Two decades or two directors never meet, and two countries ("UK × French
- * production") or two title rules make co-productions and trivia the only answers.
+ * Two decades, two directors, two languages or two title rules never meet: the
+ * only answers would be trivia.
  */
 const CROSSABLE_KINDS: ReadonlySet<CategoryKind> = new Set(['genre']);
 
 /**
  * Pairs that only trivia buffs can answer: few players know which of a director's
- * or actor's films were UK or French co-productions.
+ * or actor's films are in a language other than English.
  */
-const UNFAIR_PAIRS: ReadonlySet<string> = new Set(['actor×country', 'country×director']);
+const UNFAIR_PAIRS: ReadonlySet<string> = new Set(['actor×language', 'director×language']);
 export const pairKey = (a: CategoryKind, b: CategoryKind) => [a, b].sort().join('×');
 const PEOPLE: ReadonlySet<CategoryKind> = new Set(['director', 'actor']);
 
