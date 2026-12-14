@@ -42,6 +42,7 @@ export function CinemaGridPage({ movies, categories, seed }: Props) {
   const [selectedCell, setSelectedCell] = useState<number | null>(null);
   const [selectedMovie, setSelectedMovie] = useState<Movie | null>(null);
   const [resetKey, setResetKey] = useState(0);
+  const [showAnswers, setShowAnswers] = useState(false);
   const answerRef = useRef<HTMLElement>(null);
   const resolverRef = useRef<(() => Movie | null) | null>(null);
   const result = matchResult(match);
@@ -224,6 +225,8 @@ export function CinemaGridPage({ movies, categories, seed }: Props) {
           <p className="cg-eyebrow">{t('Double feature · one screen', 'Çifte gösterim · tek perde')}</p>
           <h1 className="cg-title" aria-label={GAME_NAME}><span aria-hidden="true">Film<em>TacToe</em></span></h1>
           <p className="cg-sub">{t('Name a film that fits the row and the column to claim the square. Three in a row wins.', 'Satıra ve sütuna uyan bir film yaz, kareyi kap. Üçünü yan yana dizen kazanır.')}</p>
+          {import.meta.env.DEV && <p className="cg-dev"><button type="button" onClick={() => setShowAnswers((shown) => !shown)} aria-expanded={showAnswers}>
+            {showAnswers ? t('Hide answers (dev)', 'Cevapları gizle (test)') : t('Show answers (dev)', 'Cevapları göster (test)')}</button></p>}
         </section>
 
         <div className="cg-layout">
@@ -312,6 +315,19 @@ export function CinemaGridPage({ movies, categories, seed }: Props) {
               {!playing && <button type="button" className="cg-submit cg-again" onClick={startNewMatch}>{t('Play again with a new board', 'Yeni tahtayla tekrar oyna')}</button>}
             </section>
 
+            {import.meta.env.DEV && showAnswers && playing && (
+              <section className="cg-reveal cg-dev-answers" aria-label={t('Valid answers (dev)', 'Geçerli cevaplar (test)')}>
+                <h2>{t('Valid answers (dev)', 'Geçerli cevaplar (test)')}</h2>
+                <ol>
+                  {board.solutions.map((ids, index) => (
+                    <li key={index}><strong>{pad(index + 1)} · {cellName(index)}</strong>
+                      {match.cells[index] ? t('Taken', 'Alındı') : ids.filter((id) => !match.usedMovieIds.includes(id)).map((id) => byId.get(id)!)
+                        .sort((a, b) => (b.popularity?.wikimediaSitelinks ?? 0) - (a.popularity?.wikimediaSitelinks ?? 0))
+                        .slice(0, 8).map((m) => m.releaseYear ? `${m.title} (${m.releaseYear})` : m.title).join(' · ')}</li>
+                  ))}
+                </ol>
+              </section>
+            )}
             {!playing && (
               <section className="cg-reveal" aria-labelledby="cg-reveal-title">
                 <h2 id="cg-reveal-title">{t('Films that would have fit', 'Bu karelere uyan filmler')}</h2>
