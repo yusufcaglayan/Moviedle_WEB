@@ -9,7 +9,7 @@ import { HintPanel } from './components/HintPanel';
 import { GiveUpControl } from './components/GiveUpControl';
 import { dayKey, formatCountdown, getDailyPuzzle, millisecondsToNextPuzzle, type DailyManifest, type DailyPuzzle } from './domain/daily';
 import { isCompleted, isWon, revealAnswer, submitGuess } from './domain/game';
-import { nextHint } from './domain/hints';
+import { MAX_HINTS, nextHint } from './domain/hints';
 import { browserStorage, loadSession, type GameSession } from './session';
 import { saveProgress, type ProgressStorage } from './storage';
 import './moviedle.css';
@@ -40,15 +40,23 @@ export function MoviedlePage({ repository, manifest, progressStorage }: Moviedle
         <li>{t('Ask the usher for up to three hints. You have unlimited guesses.', 'Görevliden en fazla üç ipucu alabilirsin. Tahmin hakkın sınırsız.')}</li>
         <li>{t('Find the daily film to win. A new screening starts at 00:00 UTC.', 'Günlük filmi bul ve kazan. Yeni seans 00:00 UTC’de başlar.')}</li>
       </ol>} />
-      <div className="tp-shell">
-      <main><section className="tp-intro"><div><span className="tp-eyebrow">{t('THE DAILY FILM PUZZLE', 'GÜNLÜK FİLM BULMACASI')} · {puzzle?.date ?? dayKey(now)}</span><h1>{t('Daily ', 'Günlük ')}<em>Moviedle</em></h1><p className="tp-intro-copy">{t('One film in mind. The clues are on your ticket.', 'Bir film aklımızda. İpuçları biletinde.')}<br />{t('Trust your cinema memory. Take a guess.', 'Sinema hafızana güven. Bir tahmin yap.')}</p></div>
-      <div className="tp-session"><span>{t('NEXT SCREENING IN', 'YENİ SEANSA')}</span><strong><time aria-label={t('Time remaining', 'Kalan süre')}>{formatCountdown(millisecondsToNextPuzzle(now))}</time></strong><span>00:00 UTC</span></div></section>
-      <p className="live-rating-note">{t('IMDb & Letterboxd: licensed ratings are not available yet. These clues are marked unavailable.', 'IMDb ve Letterboxd: henüz lisanslı puan kaynağı yok. Bu ipuçları veri eksik olarak işaretlenir.')}</p>
-      {import.meta.env.DEV && progressStorage === undefined && <p className="live-rules"><a href="/dev/moviedle">{t('Open test playground — reset and replay', 'Test sayfasını aç — sıfırla ve tekrar oyna')}</a></p>}
-      {puzzle ? <PuzzleGame key={puzzle.id} puzzle={puzzle} repository={repository} language={language} storage={progressStorage === undefined ? browserStorage() : progressStorage} refreshDay={() => setNow(new Date())} />
-        : <p role="status">{t('No puzzle has been published for this date. Please return after the schedule is updated.', 'Bu tarih için bulmaca yayımlanmamış. Takvim güncellendikten sonra tekrar gelin.')}</p>}
-      </main><footer className="tp-footer"><span>GUESSIT — FOR THE LOVE OF CINEMA.</span><a href="https://www.wikidata.org/wiki/Wikidata:Licensing">{t('Film metadata: Wikidata · CC0', 'Film verileri: Wikidata · CC0')}</a></footer>
-    </div></div>
+      <main className="md-main">
+        <section className="md-intro">
+          <span className="md-eyebrow">{t('The daily film puzzle', 'Günlük film bulmacası')} · {puzzle?.date ?? dayKey(now)}</span>
+          <h1 className="md-title">{t('Daily ', 'Günlük ')}<em>Moviedle</em></h1>
+          <p className="md-sub">{t('One film in mind. The clues are on your ticket. Trust your cinema memory and take a guess.', 'Bir film aklımızda. İpuçları biletinde. Sinema hafızana güven, bir tahmin yap.')}</p>
+          <div className="md-session" role="timer" aria-label={t('Next screening', 'Yeni seans')}>
+            <span className="md-session-label">{t('Next screening in', 'Yeni seansa')}</span>
+            <strong><time aria-label={t('Time remaining', 'Kalan süre')}>{formatCountdown(millisecondsToNextPuzzle(now))}</time></strong>
+            <span className="md-session-stub">00:00 UTC</span>
+          </div>
+        </section>
+        {import.meta.env.DEV && progressStorage === undefined && <p className="md-dev-link"><a href="/dev/moviedle">{t('Open test playground — reset and replay', 'Test sayfasını aç — sıfırla ve tekrar oyna')}</a></p>}
+        {puzzle ? <PuzzleGame key={puzzle.id} puzzle={puzzle} repository={repository} language={language} storage={progressStorage === undefined ? browserStorage() : progressStorage} refreshDay={() => setNow(new Date())} />
+          : <p className="md-empty-day" role="status">{t('No puzzle has been published for this date. Please return after the schedule is updated.', 'Bu tarih için bulmaca yayımlanmamış. Takvim güncellendikten sonra tekrar gelin.')}</p>}
+      </main>
+      <footer className="md-footer"><span>guessit — {t('for the love of cinema', 'sinema sevgisiyle')}</span><a href="https://www.wikidata.org/wiki/Wikidata:Licensing">{t('Film metadata: Wikidata · CC0', 'Film verileri: Wikidata · CC0')}</a></footer>
+    </div>
   );
 }
 
@@ -71,8 +79,8 @@ function PuzzleGame({ puzzle, repository, refreshDay, language, storage }: { puz
     return () => { current = false; };
   }, [puzzle, repository, storage]);
 
-  if (error) return <p role="alert">{error}</p>;
-  if (!session) return <p role="status">{t('Loading the screening…', 'Seans yükleniyor…')}</p>;
+  if (error) return <p className="md-empty-day" role="alert">{error}</p>;
+  if (!session) return <p className="md-empty-day" role="status">{t('Loading the screening…', 'Seans yükleniyor…')}</p>;
   const completed = isCompleted(session.progress, puzzle);
   const won = isWon(session.progress, puzzle);
   function handleHint() {
@@ -107,29 +115,57 @@ function PuzzleGame({ puzzle, repository, refreshDay, language, storage }: { puz
     setSelected(null);
     setMessage(t(`Ticket added: ${selected.title}.`, `${selected.title} tahmini eklendi.`));
   }
+  const hintsUsed = Math.min(session.progress.hintKeys?.length ?? 0, MAX_HINTS);
+  const guessCount = session.progress.guessIds.length;
   return (
-    <>
-      <p className="live-rules">{t('Unlimited guesses. Each film can be guessed once.', 'Sınırsız tahmin hakkı. Her film yalnızca bir kez tahmin edilebilir.')}</p>
-      <form className="live-search-form" onSubmit={handleSubmit}>
-        <MovieSearch key={session.progress.guessIds.length}
-          repository={repository} language={language} guessedIds={session.progress.guessIds} disabled={completed} onSelect={setSelected} />
-        <button type="submit" disabled={completed || !selected}>{t('Guess', 'Tahmin et')} →</button>
-      </form>
-      <HintPanel target={session.target} guesses={session.guesses} used={session.progress.hintKeys ?? []} completed={completed} language={language} onHint={handleHint} />
-      <p className={won ? 'live-win' : completed ? 'live-reveal' : 'live-status'} role="status" aria-live="polite">{won ? t(`You’re in! ${session.target.title} — found in ${session.progress.guessIds.length} guesses.`, `Tebrikler! ${session.target.title} — ${session.progress.guessIds.length} tahminde bildiniz.`) : completed ? t(`Answer: ${session.target.title} (${session.target.releaseYear}). Answer revealed; no win recorded. Come back for the next screening.`, `Cevap: ${session.target.title} (${session.target.releaseYear}). Cevap açıldı; kazanmış sayılmadın. Yeni seansta tekrar dene.`) : message}</p>
-      {storageFailed && <p role="alert">{t('Progress could not be saved. Refreshing may lose recent guesses.', 'İlerleme kaydedilemedi. Yenilerseniz son tahminler kaybolabilir.')}</p>}
-      <section className="tp-collection" aria-labelledby="guesses-title">
-        <div className="tp-collection-heading"><h2 id="guesses-title">{t('Your ticket collection', 'Bilet koleksiyonun')} <span>{session.progress.guessIds.length}</span></h2></div>
-        <p className="live-legend">{t('✓ Match · ≈ Partial genre match · × Mismatch · ? Insufficient data. Arrows point towards the hidden value.', '✓ Eşleşme · ≈ Kısmi tür eşleşmesi · × Uyuşmazlık · ? Veri eksik. Oklar gizli filmin değerine yönelir.')}</p>
-        <p className="live-legend">{t('Up to 3 genres and 2 studios are printed. Comparisons use the complete sets.', 'Biletlerde en fazla 3 tür ve 2 stüdyo gösterilir. Karşılaştırma tam kümelerle yapılır.')}</p>
-        {session.guesses.length === 0 ? <p className="live-empty">{t('Your first ticket is waiting. Search for a film above.', 'İlk biletin seni bekliyor. Yukarıdan bir film ara.')}</p> : (
+    <div className={`md-layout${won ? ' is-won' : completed ? ' is-revealed' : ''}`}>
+      <section className="md-play" aria-label={t('Your guess', 'Tahminin')}>
+        <form className="md-guess live-search-form" onSubmit={handleSubmit}>
+          <MovieSearch key={session.progress.guessIds.length}
+            repository={repository} language={language} guessedIds={session.progress.guessIds} disabled={completed} onSelect={setSelected} />
+          <button className={`md-submit${selected ? ' is-ready' : ''}`} type="submit" disabled={completed || !selected}>{t('Guess', 'Tahmin et')}</button>
+        </form>
+        <p className="md-rules">{t('Unlimited guesses. Each film can be guessed once.', 'Sınırsız tahmin hakkı. Her film yalnızca bir kez tahmin edilebilir.')}</p>
+        {won ? <div className="md-result md-result-win" role="status" aria-live="polite"><small>{t('Film found', 'Film bulundu')}</small>{session.target.title}<span>{t(`Found in ${guessCount} guesses. See you at the next screening.`, `${guessCount} tahminde bildin. Yeni seansta görüşürüz.`)}</span></div>
+          : completed ? <div className="md-result" role="status" aria-live="polite"><small>{t('Answer revealed', 'Cevap açıklandı')}</small>{session.target.title} ({session.target.releaseYear})<span>{t('No win recorded. Come back for the next screening.', 'Kazanmış sayılmadın. Yeni seansta tekrar dene.')}</span></div>
+          : <p className={`md-toast${message ? ' is-visible' : ''}`} role="status" aria-live="polite">{message}</p>}
+        {storageFailed && <p className="md-toast md-toast-error is-visible" role="alert">{t('Progress could not be saved. Refreshing may lose recent guesses.', 'İlerleme kaydedilemedi. Yenilerseniz son tahminler kaybolabilir.')}</p>}
+      </section>
+      <aside className="md-side">
+        <section className="md-card md-stats" aria-labelledby="md-stats-title">
+          <h2 id="md-stats-title">{t('Today’s screening', 'Bugünkü seans')}</h2>
+          <dl>
+            <div><dt>{t('Guesses', 'Tahmin')}</dt><dd>{guessCount}</dd></div>
+            <div><dt>{t('Hints', 'İpucu')}</dt><dd>{hintsUsed}<small>/{MAX_HINTS}</small></dd></div>
+            <div><dt>{t('Status', 'Durum')}</dt><dd className="md-stat-state">{won ? t('Found', 'Bulundu') : completed ? t('Revealed', 'Açıklandı') : t('Playing', 'Oyunda')}</dd></div>
+          </dl>
+        </section>
+        <section className="md-card md-usher" aria-labelledby="md-usher-title">
+          <h2 id="md-usher-title">{t('The usher', 'Görevli')}</h2>
+          <HintPanel target={session.target} guesses={session.guesses} used={session.progress.hintKeys ?? []} completed={completed} language={language} onHint={handleHint} />
+        </section>
+        <section className="md-card md-legend" aria-labelledby="md-legend-title">
+          <h2 id="md-legend-title">{t('Reading your ticket', 'Bilet nasıl okunur?')}</h2>
+          <ul>
+            <li><b className="md-key md-key-match" aria-hidden="true">✓</b>{t('Match', 'Eşleşme')}</li>
+            <li><b className="md-key md-key-partial" aria-hidden="true">≈</b>{t('Partial genre match', 'Kısmi tür eşleşmesi')}</li>
+            <li><b className="md-key md-key-miss" aria-hidden="true">×</b>{t('Mismatch', 'Uyuşmazlık')}</li>
+            <li><b className="md-key md-key-unknown" aria-hidden="true">?</b>{t('Insufficient data', 'Veri eksik')}</li>
+            <li><b className="md-key md-key-arrow" aria-hidden="true">↑↓</b>{t('Arrows point towards the hidden value', 'Oklar gizli filmin değerine yönelir')}</li>
+          </ul>
+          <p>{t('Up to 3 genres and 2 studios are printed. Comparisons use the complete sets.', 'Biletlerde en fazla 3 tür ve 2 stüdyo gösterilir. Karşılaştırma tam kümelerle yapılır.')}</p>
+          <p>{t('IMDb & Letterboxd: licensed ratings are not available yet. These clues are marked unavailable.', 'IMDb ve Letterboxd: henüz lisanslı puan kaynağı yok. Bu ipuçları veri eksik olarak işaretlenir.')}</p>
+        </section>
+        <GiveUpControl completed={completed} language={language} onReveal={handleReveal} />
+      </aside>
+      <section className="md-collection" aria-labelledby="guesses-title">
+        <h2 id="guesses-title">{t('Your ticket collection', 'Bilet koleksiyonun')} <span>{guessCount}</span></h2>
+        {session.guesses.length === 0 ? <div className="md-empty"><span aria-hidden="true">ADMIT ONE</span><p>{t('Your first ticket is waiting. Search for a film above.', 'İlk biletin seni bekliyor. Yukarıdan bir film ara.')}</p></div> : (
           <ol className="live-ticket-list">
             {[...session.guesses].reverse().map((guess, index) => <li key={guess.id}><AnimatedMovieTicket kind={guess.id === session.target.id ? 'correct' : 'wrong'} run={runs.get(guess.id) ?? null} restored={!runs.has(guess.id)} onComplete={onAnimationComplete} language={language} guess={movieTicketData(guess, session.target, session.guesses.length - index, language)} screening={puzzle.date} /></li>)}
           </ol>
         )}
       </section>
-      <GiveUpControl completed={completed} language={language} onReveal={handleReveal} />
-    </>
+    </div>
   );
 }
-

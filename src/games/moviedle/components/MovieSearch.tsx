@@ -53,13 +53,14 @@ export function MovieSearch({ repository, guessedIds, disabled, onSelect, langua
       if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
     }}>
       <label htmlFor={`${id}-input`}>{t('Search for a film', 'Film adı ara')}</label>
-      <input id={`${id}-input`} type="search" role="combobox" autoComplete="off" autoFocus={guessedIds.length > 0 && !disabled}
+      <div className="movie-search-field">
+      <svg className="movie-search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4.5 4.5" /></svg>
+      <input id={`${id}-input`} placeholder={t('e.g. Inception', 'örn. Inception')} type="search" role="combobox" autoComplete="off" autoFocus={guessedIds.length > 0 && !disabled}
         value={query} disabled={disabled} aria-autocomplete="list" aria-expanded={expanded}
         aria-controls={`${id}-results`} aria-describedby={`${id}-help`}
         aria-activedescendant={expanded && activeOption ? `${id}-${activeOption.id}` : undefined}
         onChange={(event) => { setQuery(event.target.value); setOpen(true); setActive(0); onSelect(null); }}
         onFocus={() => setOpen(true)} onKeyDown={handleKey} />
-      <p id={`${id}-help`} className="search-help">{t('Select a film, then press Guess. Keyboard: ↑ ↓, Enter, Escape.', 'Listeden film seçin, ardından Tahmin et düğmesini kullanın. Klavye: ↑ ↓, Enter, Escape.')}</p>
       <ul id={`${id}-results`} role="listbox" aria-label={t('Film suggestions', 'Film önerileri')} hidden={!expanded}>
         {options.map((movie, index) => (
           <li id={`${id}-${movie.id}`} key={movie.id} role="option" aria-selected={index === active}
@@ -69,6 +70,8 @@ export function MovieSearch({ repository, guessedIds, disabled, onSelect, langua
           </li>
         ))}
       </ul>
+      </div>
+      <p id={`${id}-help`} className="search-help">{t('Select a film, then press Guess. Keyboard: ↑ ↓, Enter, Escape.', 'Listeden film seçin, ardından Tahmin et düğmesini kullanın. Klavye: ↑ ↓, Enter, Escape.')}</p>
       {expanded && <p role="status">{result.query !== query ? t('Searching…', 'Aranıyor…') : result.error ? t('Search failed. Try again.', 'Arama yapılamadı. Yeniden deneyin.') : options.length === 0 ? t('No new films match your search.', 'Yeni tahmin için eşleşen film yok.') : `${options.length} ${t('suggestions', 'öneri')}${result.movies.length > 15 ? t('; narrow your search for more results', '; daha fazla sonuç için aramayı daraltın') : ''}.`}</p>}
     </div>
   );
