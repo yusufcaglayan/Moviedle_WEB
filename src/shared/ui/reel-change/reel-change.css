@@ -59,7 +59,7 @@ html.rc-cueing #root { animation: rc-flicker .56s steps(1, end) both; }
 
 /* 3 · two-pop flash, then the new reel burns through the leader */
 .rc-flash { inset: 0; background: #fffdf4; opacity: 0; pointer-events: none; }
-.rc-overlay.is-pop .rc-flash { opacity: .95; }
+/* No white two-pop flash: only the beep marks it. */
 .rc-overlay.is-burn .rc-flash { opacity: 0; transition: opacity .3s ease-out; }
 .rc-film { inset: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; }
 .rc-overlay.is-burn { pointer-events: none; }
