@@ -70,7 +70,20 @@ export function CinemaGridPage({ movies, categories, seed }: Props) {
   useLayoutEffect(() => {
     const slot = slotRef.current;
     if (!slot) return;
-    if (!docked) { slot.style.minHeight = ''; return; }
+    if (!docked) {
+      slot.style.minHeight = '';
+      // Wider screens: bring the answer box into view under the board, so picking a
+      // square is enough to start typing; the board stays above it.
+      if (selectedCell === null || !playing) return;
+      const field = slot.querySelector('.cg-search')?.getBoundingClientRect();
+      const headerBottom = Math.max(0, document.querySelector('.game-header')?.getBoundingClientRect().bottom ?? 0);
+      if (!field) return;
+      const below = field.bottom + 24 - window.innerHeight;
+      const above = field.top - headerBottom - 16;
+      if (below > 0) window.scrollBy({ top: Math.min(below + 80, above), behavior: 'smooth' });
+      else if (above < 0) window.scrollBy({ top: above, behavior: 'smooth' });
+      return;
+    }
     const form = slot.firstElementChild as HTMLElement | null;
     slot.style.minHeight = `${slot.dataset.height ?? 0}px`;
     const place = () => {
@@ -85,7 +98,7 @@ export function CinemaGridPage({ movies, categories, seed }: Props) {
     if (board && Math.abs(board.top - dockBottom) > 12) window.scrollBy({ top: board.top - dockBottom, behavior: 'smooth' });
     window.addEventListener('scroll', place, { passive: true });
     return () => window.removeEventListener('scroll', place);
-  }, [docked, selectedCell]);
+  }, [docked, selectedCell, playing]);
   useLayoutEffect(() => {
     const slot = slotRef.current;
     if (slot && !docked) slot.dataset.height = String(slot.offsetHeight);
