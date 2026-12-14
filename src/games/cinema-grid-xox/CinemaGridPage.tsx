@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import type { Movie, MovieRepository } from '../../data/movies';
 import { translator, useGameLanguage } from '../../shared/ui/movie-ticket/language';
+import { GameHeader } from '../../shared/ui/game-header/GameHeader';
+import { playMiss, playStamp } from '../../shared/ui/reel-change/sound';
 import { GridMovieSearch } from './components/GridMovieSearch';
-import { Logo } from './components/Logo';
-import { Mark } from './components/Marks';
+import { InkFilter, Mark } from './components/Marks';
 import { generateBoard, type GridBoard } from './domain/board';
 import type { Category, CategoryKind } from './domain/categories';
 import { matchResult, newMatch, otherPlayer, passTurn, submitAnswer, type MatchState, type MoveRecord, type Player } from './domain/match';
@@ -19,13 +20,14 @@ interface Props {
 
 export const GAME_NAME = 'FilmTacToe';
 const randomSeed = () => Math.floor(Math.random() * 2 ** 31);
+const pad = (n: number) => String(n).padStart(2, '0');
 
 const KIND_TAG: Record<CategoryKind, { en: string; tr: string }> = {
   decade: { en: 'Era', tr: 'Dönem' },
   genre: { en: 'Genre', tr: 'Tür' },
   director: { en: 'Director', tr: 'Yönetmen' },
   actor: { en: 'Lead actor', tr: 'Başrol' },
-  country: { en: 'Country', tr: 'Ülke' },
+  language: { en: 'Language', tr: 'Dil' },
   runtime: { en: 'Runtime', tr: 'Süre' },
   title: { en: 'Title', tr: 'Film adı' },
 };
@@ -40,21 +42,28 @@ export function CinemaGridPage({ movies, categories, seed }: Props) {
   const [selectedCell, setSelectedCell] = useState<number | null>(null);
   const [selectedMovie, setSelectedMovie] = useState<Movie | null>(null);
   const [resetKey, setResetKey] = useState(0);
-  const [helpOpen, setHelpOpen] = useState(false);
   const answerRef = useRef<HTMLElement>(null);
+  const resolverRef = useRef<(() => Movie | null) | null>(null);
   const result = matchResult(match);
   const playing = result.status === 'playing';
 
   useEffect(() => { document.title = `${GAME_NAME} · GuessIt`; }, []);
+  // Once a square is picked, the answer box is enabled: put the cursor there.
+  useEffect(() => {
+    if (selectedCell !== null) answerRef.current?.querySelector('input')?.focus({ preventScroll: true });
+  }, [selectedCell]);
 
   const label = (category: Category) => category.label[language];
   /** Header text without the kind prefix, since the tag above already says it. */
   const value = (category: Category) => {
     if (category.kind === 'director' || category.kind === 'actor') return category.id.slice(category.id.indexOf(':') + 1);
+    if (category.kind === 'language') return label(category).replace(/-language film$| film$/, '');
+    if (language === 'en' && category.kind === 'decade') return category.label.en.replace(/^Released in (the )?/, '');
+    if (language === 'en' && category.kind === 'title') return category.label.en.replace(/^Title (\w)/, (_, first: string) => first.toUpperCase());
     return label(category);
   };
   const tag = (category: Category) => KIND_TAG[category.kind][language];
-  /** The two seats are Mr. Pink and Mr. Orange from Reservoir Dogs: pink X, orange O. */
+  /** The two seats keep their own ink throughout the board: pink X, orange O. */
   const playerName = (player: Player) => player === 'X' ? t('Mr. Pink', 'Bay Pembe') : t('Mr. Orange', 'Bay Turuncu');
   const rowOf = (cell: number) => board.rows[Math.floor(cell / 3)]!;
   const columnOf = (cell: number) => board.columns[cell % 3]!;
@@ -73,15 +82,20 @@ export function CinemaGridPage({ movies, categories, seed }: Props) {
   function pickCell(cell: number) {
     if (!playing || match.cells[cell]) return;
     setSelectedCell(cell);
-    requestAnimationFrame(() => answerRef.current?.querySelector('input')?.focus({ preventScroll: true }));
-    if (window.matchMedia?.('(max-width: 760px)').matches) answerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    if (window.matchMedia?.('(max-width: 900px)').matches) answerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault();
-    if (selectedCell === null || !selectedMovie) return;
-    const outcome = submitAnswer(match, board, selectedCell, selectedMovie);
+    const typed = resolverRef.current ? resolverRef.current() : selectedMovie;
+    if (selectedCell === null || !typed) return;
+    // Two films can share a title (Dune, 1984 and 2021). The player only named
+    // the title, so take the one that fits this square if either does.
+    const fits = (candidate: Movie) => rowOf(selectedCell).matches(candidate) && columnOf(selectedCell).matches(candidate);
+    const answer = fits(typed) ? typed : movies.find((candidate) => candidate.title === typed.title && !match.usedMovieIds.includes(candidate.id) && fits(candidate)) ?? typed;
+    const outcome = submitAnswer(match, board, selectedCell, answer);
     if (!outcome.ok) return;
+    if (outcome.state.history.at(-1)?.kind === 'claim') playStamp(); else playMiss();
     setMatch(outcome.state);
     setSelectedMovie(null);
     setResetKey((key) => key + 1);
@@ -97,7 +111,9 @@ export function CinemaGridPage({ movies, categories, seed }: Props) {
   }
 
   const lastMove = match.history.at(-1);
-  const movieTitle = (id: string) => byId.get(id)?.title ?? id;
+  const movie = (id: string) => byId.get(id);
+  const movieTitle = (id: string) => movie(id)?.title ?? id;
+  const withYear = (id: string) => { const m = movie(id); return m?.releaseYear ? `${m.title} (${m.releaseYear})` : movieTitle(id); };
   const describe = (move: MoveRecord) => {
     if (move.kind === 'pass') return t(`${playerName(move.player)} passed. ${playerName(otherPlayer(move.player))} to play.`, `${playerName(move.player)} pas geçti. Sıra: ${playerName(otherPlayer(move.player))}.`);
     const title = movieTitle(move.movieId);
@@ -120,111 +136,142 @@ export function CinemaGridPage({ movies, categories, seed }: Props) {
     </ol>
   );
 
+  const seat = (player: Player) => {
+    const active = playing && match.turn === player;
+    const won = result.status === 'won' && result.winner === player;
+    const moves = match.history.map((move, index) => ({ move, number: index + 1 })).filter(({ move }) => move.player === player);
+    const state = won ? t('WINNER!', 'KAZANDI!') : active ? t('YOUR TURN', 'SIRA SENDE') : playing ? t('WAITING', 'BEKLİYOR') : result.status === 'draw' ? t('DRAW', 'BERABERE') : t('BETTER LUCK', 'BİR DAHAKİNE');
+    return (
+      <section className={`cg-seat cg-seat-${player.toLowerCase()}`} aria-label={playerName(player)}>
+        <div className={`cg-player cg-player-${player.toLowerCase()}${active ? ' is-active' : ''}${won ? ' is-winner' : ''}`} aria-current={active ? 'true' : undefined}>
+          <div className="cg-player-body">
+            <span className="cg-player-reel">REEL {pad(player === 'X' ? 1 : 2)}</span>
+            <span className="cg-player-name">{playerName(player).toUpperCase()}</span>
+            <span className="cg-player-stamp">
+              <span className="cg-player-mark" aria-hidden="true"><Mark player={player} /></span>
+              <span className="cg-player-state">{state}</span>
+            </span>
+          </div>
+          <span className="cg-player-stub">
+            <span className="cg-player-score" aria-label={t(`${score(player)} squares`, `${score(player)} kare`)}>{score(player)}</span>
+          </span>
+        </div>
+        <div className="cg-log-card">
+          <h2>{t('Match log', 'Maç kaydı')}</h2>
+          {moves.length === 0
+            ? <p className="cg-muted">{player === 'X' && match.history.length === 0 ? t(`${playerName('X')} opens the show.`, `Gösteriyi ${playerName('X')} açar.`) : t('No moves yet.', 'Henüz hamle yok.')}</p>
+            : (
+              <ol className="cg-log">
+                {moves.map(({ move, number }) => (
+                  <li key={number} className={`cg-log-${move.kind}`}>
+                    <span className="cg-log-no">{pad(number)}</span>
+                    <span className="cg-log-text">{move.kind === 'pass' ? t('Passed', 'Pas geçti') : withYear(move.movieId)}</span>
+                    <span className="cg-log-state" aria-label={move.kind === 'claim' ? t('claimed', 'aldı') : move.kind === 'miss' ? t('missed', 'kaçırdı') : t('passed', 'pas')}>
+                      {move.kind === 'claim' ? <Mark player={player} /> : move.kind === 'miss' ? t('MISS', 'YANLIŞ') : '—'}
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            )}
+        </div>
+      </section>
+    );
+  };
+
   return (
     <div className={`cinema-grid turn-${match.turn.toLowerCase()}`} lang={language}>
-      <header className="cg-header">
-        <div className="cg-header-inner">
-          <a className="cg-brand" href="/">guess<b>it</b>.</a>
-          <nav aria-label={t('Games', 'Oyunlar')} className="cg-nav">
-            <a href="/moviedle">Moviedle</a>
-            <a href="/filmtactoe" aria-current="page">{GAME_NAME}</a>
-          </nav>
-          <div className="cg-tools">
-            <button type="button" className="cg-pill-btn" onClick={() => setLanguage(language === 'tr' ? 'en' : 'tr')}
-              aria-label={t('Switch to Turkish', 'İngilizceye geç')}>{language === 'tr' ? 'TR' : 'EN'}</button>
-            <button type="button" className="cg-round-btn" onClick={() => setHelpOpen(true)} aria-label={t('How to play', 'Nasıl oynanır?')}>?</button>
-          </div>
-        </div>
-      </header>
+      <InkFilter />
+      <GameHeader activeGame="filmtactoe" language={language} onLanguageChange={setLanguage} help={<>{rules}<p>{t('“Lead actor” means the first-billed actor in our catalog.', '“Başrol”, kataloğumuzda ilk sırada yazan oyuncudur.')}</p></>} />
 
       <main className="cg-main">
         <section className="cg-intro">
-          <p className="cg-eyebrow">{t('Mr. Pink vs. Mr. Orange · one screen', 'Bay Pembe vs. Bay Turuncu · tek ekran')}</p>
-          <div className="cg-title-row">
-            <Logo />
-          </div>
+          <p className="cg-eyebrow">{t('Double feature · one screen', 'Çifte gösterim · tek perde')}</p>
+          <h1 className="cg-title" aria-label={GAME_NAME}><span aria-hidden="true">Film<em>TacToe</em></span></h1>
           <p className="cg-sub">{t('Name a film that fits the row and the column to claim the square. Three in a row wins.', 'Satıra ve sütuna uyan bir film yaz, kareyi kap. Üçünü yan yana dizen kazanır.')}</p>
         </section>
 
         <div className="cg-layout">
-        <section className="cg-players" aria-label={t('Players', 'Oyuncular')}>
-            {(['X', 'O'] as const).map((player) => {
-              const active = playing && match.turn === player;
-              const won = result.status === 'won' && result.winner === player;
-              return (
-                <div key={player} className={`cg-player cg-player-${player.toLowerCase()}${active ? ' is-active' : ''}${won ? ' is-winner' : ''}`} aria-current={active ? 'true' : undefined}>
-                  <span className="cg-player-lights" aria-hidden="true" />
-                  <span className="cg-player-badge" aria-hidden="true"><Mark player={player} /></span>
-                  <span className="cg-player-info">
-                    <span className="cg-player-name">{playerName(player)}</span>
-                    <span className="cg-player-state">
-                      {won ? t('WINNER!', 'KAZANDI!') : active ? t('YOUR TURN', 'SIRA SENDE') : result.status === 'playing' ? t('Waiting…', 'Bekliyor…') : ' '}
-                    </span>
-                  </span>
-                  <span className="cg-player-score" aria-label={t(`${score(player)} squares`, `${score(player)} kare`)}>{score(player)}</span>
-                </div>
-              );
-            })}
-          </section>
-            <section className="cg-board" role="grid" aria-label={t('Board', 'Tahta')} aria-rowcount={4} aria-colcount={4}>
-              <div className="cg-corner" aria-hidden="true" />
-              {board.columns.map((column, index) => (
-                <div key={column.id} className="cg-cat cg-cat-col" style={{ gridColumn: index + 2, gridRow: 1 }} role="columnheader" aria-label={label(column)}>
-                  <span className={`cg-tag cg-tag-${column.kind}`}>{tag(column)}</span>
-                  <span className="cg-cat-value">{value(column)}</span>
-                </div>
-              ))}
-              {board.rows.map((row, index) => (
-                <div key={row.id} className="cg-cat cg-cat-row" style={{ gridColumn: 1, gridRow: index + 2 }} role="rowheader" aria-label={label(row)}>
-                  <span className={`cg-tag cg-tag-${row.kind}`}>{tag(row)}</span>
-                  <span className="cg-cat-value">{value(row)}</span>
-                </div>
-              ))}
-              <div className="cg-cells">
+          {seat('X')}
+
+          <div className="cg-center">
+            <div className="cg-strip">
+              <span className="cg-edge cg-edge-top" aria-hidden="true"><span>GUESSIT 5219 · 35MM</span><span>GUESSIT 5219 · 35MM</span></span>
+              <section className="cg-board" role="grid" aria-label={t('Board', 'Tahta')} aria-rowcount={4} aria-colcount={4}>
+                <div className="cg-corner" aria-hidden="true" />
+                {board.columns.map((column, index) => (
+                  <div key={column.id} className="cg-cat cg-cat-col" style={{ gridColumn: index + 2, gridRow: 1 }} role="columnheader" aria-label={label(column)}>
+                    <span className="cg-tag">{tag(column)}:</span>
+                    <span className="cg-cat-value">{value(column)}</span>
+                  </div>
+                ))}
+                {board.rows.map((row, index) => (
+                  <div key={row.id} className="cg-cat cg-cat-row" style={{ gridColumn: 1, gridRow: index + 2 }} role="rowheader" aria-label={label(row)}>
+                    <span className="cg-tag">{tag(row)}:</span>
+                    <span className="cg-cat-value">{value(row)}</span>
+                  </div>
+                ))}
                 {match.cells.map((cell, index) => {
                   const winning = result.status === 'won' && result.line.includes(index);
                   const selected = selectedCell === index;
                   const missed = lastMove?.kind === 'miss' && lastMove.cell === index;
+                  const claimed = cell ? movie(cell.movieId) : undefined;
                   return (
                     <button key={missed ? `miss-${match.history.length}` : index} type="button" role="gridcell"
-                      className={`cg-cell${cell ? ` is-${cell.owner.toLowerCase()}` : ''}${selected ? ' is-selected' : ''}${winning ? ' is-winning' : ''}${missed ? ' is-missed' : ''}`}
+                      style={{ gridColumn: (index % 3) + 2, gridRow: Math.floor(index / 3) + 2 }}
+                      className={`cg-cell${cell ? ` is-claimed is-${cell.owner.toLowerCase()}` : ''}${selected ? ' is-selected' : ''}${winning ? ' is-winning' : ''}${missed ? ' is-missed' : ''}`}
                       aria-pressed={selected}
                       aria-label={`${cellName(index)}: ${cell ? `${playerName(cell.owner)}, ${movieTitle(cell.movieId)}` : t('empty', 'boş')}`}
                       disabled={!playing || !!cell} onClick={() => pickCell(index)}>
                       {cell
-                        ? (<><span className="cg-cell-mark" aria-hidden="true"><Mark player={cell.owner} /></span><span className="cg-cell-title">{movieTitle(cell.movieId)}</span></>)
-                        : (<><span className="cg-ghost" aria-hidden="true"><Mark player={match.turn} /></span><span className="cg-cell-empty" aria-hidden="true">{selected ? '?' : '+'}</span></>)}
+                        ? (
+                          <span className="cg-stub" aria-hidden="true">
+                            <span className="cg-stub-film">
+                              <span className="cg-stub-title">{movieTitle(cell.movieId)}</span>
+                            </span>
+                            {claimed?.releaseYear && <span className="cg-stub-year">{claimed.releaseYear}</span>}
+                            <span className="cg-stub-mark"><Mark player={cell.owner} /></span>
+                          </span>
+                        )
+                        : (
+                          <>
+                            <span className="cg-frame-no" aria-hidden="true">{pad(index + 1)}</span>
+                            <span className="cg-plus" aria-hidden="true" />
+                            <span className="cg-ghost" aria-hidden="true"><Mark player={match.turn} /></span>
+                          </>
+                        )}
                     </button>
                   );
                 })}
-              </div>
-            </section>
+              </section>
+              <span className="cg-edge cg-edge-bottom" aria-hidden="true"><span>GUESSIT 5219 · 35MM</span></span>
+            </div>
 
             <section ref={answerRef} className="cg-answer" aria-live="polite">
               {result.status === 'won' && (
-                <div className="cg-result cg-result-win">
+                <div className={`cg-result cg-result-win is-${result.winner.toLowerCase()}`}>
                   <span className="cg-result-mark" aria-hidden="true"><Mark player={result.winner} /></span>
-                  <p>{t(`${playerName(result.winner)} wins!`, `${playerName(result.winner)} kazandı!`)}</p>
+                  <p><small>{t('The End', 'Son')}</small>{t(`${playerName(result.winner)} wins!`, `${playerName(result.winner)} kazandı!`)}</p>
                 </div>
               )}
-              {result.status === 'draw' && <div className="cg-result"><p>{t('All squares taken — it’s a draw.', 'Tüm kareler doldu — berabere.')}</p></div>}
+              {result.status === 'draw' && <div className="cg-result"><p><small>{t('The End', 'Son')}</small>{t('All squares taken — it’s a draw.', 'Tüm kareler doldu — berabere.')}</p></div>}
               {playing && (
                 <form onSubmit={handleSubmit} className="cg-form">
                   <GridMovieSearch movies={movies} excludedIds={match.usedMovieIds} disabled={selectedCell === null} resetKey={resetKey}
                     label={selectedCell === null
                       ? t(`${playerName(match.turn)}: pick an empty square first`, `${playerName(match.turn)}: önce boş bir kare seç`)
                       : t(`${playerName(match.turn)}, name a film for ${cellName(selectedCell)}`, `${playerName(match.turn)}, ${cellName(selectedCell)} için film yaz`)}
-                    t={t} onSelect={setSelectedMovie}>
-                    <button type="submit" className="cg-submit" disabled={selectedCell === null || !selectedMovie}>{t('Answer', 'Cevapla')}</button>
+                    placeholder={t('Type a film title…', 'Bir film adı yaz…')}
+                    t={t} onSelect={setSelectedMovie} resolverRef={resolverRef}>
+                    <div className="cg-secondary-actions">
+                      <button type="button" className="cg-text-btn" onClick={handlePass}>{t('Pass Turn', 'Pas Geç')}</button>
+                      <button type="button" className="cg-text-btn" onClick={startNewMatch}>{t('New Board', 'Yeni Tahta')}</button>
+                    </div>
+                    <button type="submit" className={`cg-submit${selectedMovie ? ' is-ready' : ''}`} disabled={selectedCell === null || !selectedMovie}>{t('Claim square', 'Kareyi al')}</button>
                   </GridMovieSearch>
-                  <div className="cg-actions">
-                    <button type="button" className="cg-text-btn" onClick={handlePass}>{t('Pass the turn', 'Pas geç')}</button>
-                    <button type="button" className="cg-text-btn" onClick={startNewMatch}>{t('New board', 'Yeni tahta')}</button>
-                  </div>
                 </form>
               )}
               {lastMove && <p className={`cg-toast cg-toast-${lastMove.kind}`} role="status">{describe(lastMove)}</p>}
-              {!playing && <button type="button" className="cg-primary" onClick={startNewMatch}>{t('Play again with a new board', 'Yeni tahtayla tekrar oyna')}</button>}
+              {!playing && <button type="button" className="cg-submit cg-again" onClick={startNewMatch}>{t('Play again with a new board', 'Yeni tahtayla tekrar oyna')}</button>}
             </section>
 
             {!playing && (
@@ -232,53 +279,22 @@ export function CinemaGridPage({ movies, categories, seed }: Props) {
                 <h2 id="cg-reveal-title">{t('Films that would have fit', 'Bu karelere uyan filmler')}</h2>
                 <ol>
                   {board.solutions.map((ids, index) => (
-                    <li key={index}><strong>{cellName(index)}</strong> {ids.map((id) => byId.get(id)!).sort((a, b) => (b.popularity?.wikimediaSitelinks ?? 0) - (a.popularity?.wikimediaSitelinks ?? 0)).slice(0, 3).map((movie) => movie.title).join(' · ')}</li>
+                    <li key={index}><strong>{cellName(index)}</strong> {ids.map((id) => byId.get(id)!).sort((a, b) => (b.popularity?.wikimediaSitelinks ?? 0) - (a.popularity?.wikimediaSitelinks ?? 0)).slice(0, 3).map((m) => m.title).join(' · ')}</li>
                   ))}
                 </ol>
               </section>
             )}
+          </div>
 
-          <aside className="cg-side">
-            <section className="cg-card">
-              <h2>{t('Moves', 'Hamleler')}</h2>
-              {match.history.length === 0
-                ? <p className="cg-muted">{t(`No moves yet. ${playerName('X')} starts.`, `Henüz hamle yok. ${playerName('X')} başlar.`)}</p>
-                : (
-                  <ol className="cg-log">
-                    {match.history.map((move, index) => (
-                      <li key={index} className={`cg-log-${move.kind}`}>
-                        <span className={`cg-log-dot cg-log-dot-${move.player.toLowerCase()}`} aria-label={playerName(move.player)}>{move.player}</span>
-                        <span className="cg-log-text">{move.kind === 'pass' ? t('Passed', 'Pas geçti') : movieTitle(move.movieId)}</span>
-                        <span className="cg-log-state">{move.kind === 'claim' ? '✓' : move.kind === 'miss' ? '✗' : '—'}</span>
-                      </li>
-                    ))}
-                  </ol>
-                )}
-            </section>
-            <section className="cg-card">
-              <h2>{t('How to play', 'Nasıl oynanır?')}</h2>
-              {rules}
-            </section>
-          </aside>
+          {seat('O')}
         </div>
       </main>
 
       <footer className="cg-footer">
-        <span>GuessIt — {t('for the love of cinema', 'sinema sevgisiyle')}</span>
+        <span>guessit. — {t('for the love of cinema', 'sinema sevgisiyle')}</span>
         <a href="https://www.wikidata.org/wiki/Wikidata:Licensing">{t('Film data: Wikidata · CC0', 'Film verileri: Wikidata · CC0')}</a>
       </footer>
 
-      {helpOpen && (
-        <div className="cg-modal" role="dialog" aria-modal="true" aria-labelledby="cg-help-title" onClick={() => setHelpOpen(false)}
-          onKeyDown={(event) => { if (event.key === 'Escape') setHelpOpen(false); }}>
-          <div className="cg-modal-card" onClick={(event) => event.stopPropagation()}>
-            <h2 id="cg-help-title">{t('How to play', 'Nasıl oynanır?')}</h2>
-            {rules}
-            <p className="cg-muted">{t('“Lead actor” means the first-billed actor in our catalog.', '“Başrol”, kataloğumuzda ilk sırada yazan oyuncudur.')}</p>
-            <button type="button" className="cg-primary" autoFocus onClick={() => setHelpOpen(false)}>{t('Got it', 'Anladım')}</button>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

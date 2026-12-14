@@ -24,7 +24,8 @@ export function loadProgress(storage: ProgressStorage | null, puzzle: DailyPuzzl
       progress = result.progress;
     }
     // Tamamlanma durumu kayıttan alınmaz, film ID'lerinden yeniden hesaplanır.
-    const hints = data.hintKeys;
+    // Saved before the country clue became the language clue.
+    const hints = Array.isArray(data.hintKeys) ? data.hintKeys.map((key) => key === 'productionCountries' ? 'originalLanguages' : key) : data.hintKeys;
     if (Array.isArray(hints) && hints.length > 0 && hints.length <= HINT_KEYS.length && hints[0] === 'actor' && new Set(hints).size === hints.length && hints.every((key) => HINT_KEYS.includes(key))) {
       progress = { ...progress, hintKeys: hints as HintKey[] };
     }

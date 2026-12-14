@@ -53,7 +53,7 @@ describe('küme karşılaştırması', () => {
     expect(compareSet(['Comedy'], ['Drama'], true).status).toBe('incorrect');
   });
 
-  it.each(['directors', 'productionCountries', 'productionStudios'] as const)('%s: ikinci elemanda ortak değer yeterlidir', (field) => {
+  it.each(['directors', 'originalLanguages', 'productionStudios'] as const)('%s: ikinci elemanda ortak değer yeterlidir', (field) => {
     const target = syntheticMovie[field];
     const common = target?.[1];
     if (!common) throw new Error('Sentetik test fixture eksik');

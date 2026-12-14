@@ -45,6 +45,9 @@ editoryal doğrulandığı anlamına gelmez.
   varsa o seçilir. Çözülemeyen farklı sürüm sürelerinde runtimeMinutes null kalır;
   doğrulanmış runtimeVariants bilette aralık olarak gösterilir ve karşılaştırılmaz.
 - P136 tür, P57 yönetmen, P495 üretim ülkesi, P272 yapım şirketi.
+- P364 özgün dil (scripts/add-original-languages.mjs): preferred beyan varsa o,
+  yoksa normal beyanlar. Varyantlar ana dile katlanır (Amerikan/İngiliz İngilizcesi
+  → İngilizce, Mandarin/Kanton → Çince). Oyunlarda ülke yerine dil kullanılır.
   Dağıtım şirketi yapım stüdyosu olarak kullanılmaz.
 - Preferred/normal beyanlar; deprecated dışlanır. Çözülemeyen etiket veya
   bilinmeyen beyan varsa eksik bir kümeyi tam gibi sunmak yerine null.

@@ -5,7 +5,8 @@ import { createHash } from 'node:crypto';
 const cacheDirectory = new URL('./.wikidata-cache/', import.meta.url);
 await mkdir(cacheDirectory, { recursive: true });
 
-const query = 'SELECT ?film ?sitelinks WHERE { ?film wdt:P31 wd:Q11424; wikibase:sitelinks ?sitelinks. FILTER(?sitelinks >= 35) } ORDER BY DESC(?sitelinks) LIMIT 3500';
+// Animated features are typed Q202866/Q29168811 (anime: Q20650540) rather than Q11424 (film), so they are asked for too.
+const query = 'SELECT DISTINCT ?film ?sitelinks WHERE { VALUES ?type { wd:Q11424 wd:Q202866 wd:Q29168811 wd:Q20650540 } ?film wdt:P31 ?type; wikibase:sitelinks ?sitelinks. FILTER(?sitelinks >= 35) } ORDER BY DESC(?sitelinks) LIMIT 4000';
 const headers = { 'User-Agent': 'GuessIt-local-catalog/0.1 (educational movie game)', Accept: 'application/json' };
 async function json(url) {
   const cacheFile = new URL(`${createHash('sha256').update(String(url)).digest('hex')}.json`, cacheDirectory);
@@ -30,12 +31,15 @@ async function json(url) {
 const queryUrl = new URL('https://query.wikidata.org/sparql');
 queryUrl.search = new URLSearchParams({ query, format: 'json' }).toString();
 let selection;
-try { selection = JSON.parse(await readFile(new URL('selection-popular-v2.json', cacheDirectory), 'utf8')); }
-catch { selection = await json(queryUrl); await writeFile(new URL('selection-popular-v2.json', cacheDirectory), JSON.stringify(selection)); }
+try { selection = JSON.parse(await readFile(new URL('selection-popular-v4.json', cacheDirectory), 'utf8')); }
+catch { selection = await json(queryUrl); await writeFile(new URL('selection-popular-v4.json', cacheDirectory), JSON.stringify(selection)); }
 const legacy = JSON.parse(await readFile(new URL('../src/data/movies/catalog/movies.json', import.meta.url), 'utf8'));
-const ids = [...new Set([...legacy.map((movie) => movie.id), ...selection.results.bindings.map((row) => row.film.value.split('/').at(-1))])];
+// Additive: films already in the catalog are kept exactly as they are (their clues, and
+// so the Moviedle daily answers, never shift); only films not yet in it are built.
+const legacyIds = new Set(legacy.map((movie) => movie.id));
+const ids = [...new Set(selection.results.bindings.map((row) => row.film.value.split('/').at(-1)))].filter((id) => !legacyIds.has(id));
 const popularity = Object.fromEntries(selection.results.bindings.map((row) => [row.film.value.split('/').at(-1), Number(row.sitelinks.value)]));
-if (ids.length < 100) throw new Error(`Only ${ids.length} films returned; catalog not changed`);
+if (selection.results.bindings.length < 100) throw new Error(`Only ${selection.results.bindings.length} films returned; catalog not changed`);
 
 const cachedEntities = {};
 for (const file of await readdir(cacheDirectory)) {
@@ -117,20 +121,22 @@ const candidates = ids.map((id) => {
     source: { url: `https://www.wikidata.org/wiki/${id}`, revision: entity.lastrevid, retrievedAt: new Date().toISOString(), license: 'CC0-1.0' },
   };
 });
-const omittedIds = candidates.filter((movie) => !movie.title || !movie.releaseYear).map((movie) => movie.id);
-const movies = candidates.filter((movie) => movie.title && movie.releaseYear);
-for (const movie of legacy) { if (!movies.some((item) => item.id === movie.id)) movies.push(movie); }
+// Shorts (Steamboat Willie, Pixar shorts) are not what players mean by a film.
+const omittedIds = candidates.filter((movie) => !movie.title || !movie.releaseYear || (movie.runtimeMinutes !== null && movie.runtimeMinutes < 40)).map((movie) => movie.id);
+const movies = [...legacy, ...candidates.filter((movie) => !omittedIds.includes(movie.id))];
+console.log(`Adding ${movies.length - legacy.length} new films.`);
 movies.sort((a,b) => (b.popularity?.wikimediaSitelinks ?? 0) - (a.popularity?.wikimediaSitelinks ?? 0) || a.id.localeCompare(b.id));
 if (movies.length < 100) throw new Error(`Only ${movies.length} named films; catalog not changed`);
 const directory = new URL('../src/data/movies/catalog/', import.meta.url);
+const previousProvenance = JSON.parse(await readFile(new URL('provenance.json', directory), 'utf8'));
 await mkdir(directory, { recursive: true });
 await writeFile(new URL('movies.json', directory), `${JSON.stringify(movies, null, 2)}\n`);
 await writeFile(new URL('provenance.json', directory), `${JSON.stringify({
   provider: 'Wikidata', license: 'CC0-1.0', retrievedAt: new Date().toISOString(), query,
-  selection: 'Top 3500 film entities by Wikimedia sitelink count (minimum 35), plus retained catalog IDs. Guessable records require title and year; missing comparison fields do not exclude popular films. Global coverage/popularity proxy; not audience ratings. Inspect distributions in quality report.',
-  omittedIds,
+  selection: 'Film and animated-film entities (Q11424, Q202866, Q29168811, Q20650540) by Wikimedia sitelink count (minimum 35, top 4000), added to the retained catalog without rebuilding existing records; shorts under 40 minutes omitted. Guessable records require title and year; missing comparison fields do not exclude popular films. Global coverage/popularity proxy; not audience ratings. Inspect distributions in quality report.',
+  omittedIds: [...new Set([...(previousProvenance.omittedIds ?? []), ...omittedIds])],
   properties: { releaseYear: 'P577: earliest Gregorian publication year in 1888..import year; non-Gregorian dates excluded', englishTitle: 'English label with languagefallback=1; display title', originalTitle: 'P1476 matched to P364/P218; preserved as metadata/search alias', castHints: 'P161 or P725, first billed if P1545 is present', directors: 'P57', genres: 'P136', productionCountries: 'P495', productionStudios: 'P272 (production company, not distributor)', runtimeMinutes: 'P2047: nearest whole minute; preferred claims, then a unique unscoped duration; unresolved cut conflicts remain null' },
   ratingPolicy: 'No IMDb or Letterboxd data imported; all ratings null',
-  entityRevisions: Object.fromEntries(Object.values(labels).map((entity) => [entity.id, entity.lastrevid])),
+  entityRevisions: { ...previousProvenance.entityRevisions, ...Object.fromEntries(Object.values(labels).map((entity) => [entity.id, entity.lastrevid])) },
 }, null, 2)}\n`);
 console.log(`Saved ${movies.length} sourced films. Ratings: null only.`);

@@ -1,13 +1,13 @@
 import type { Movie } from '../../../data/movies';
 import { compareMovies, type ComparedField } from './comparison';
 
-export const HINT_KEYS = ['actor', 'releaseYear', 'genres', 'directors', 'runtimeMinutes', 'productionCountries', 'productionStudios'] as const;
+export const HINT_KEYS = ['actor', 'releaseYear', 'genres', 'directors', 'runtimeMinutes', 'originalLanguages', 'productionStudios'] as const;
 export type HintKey = (typeof HINT_KEYS)[number];
 export const MAX_HINTS = 3;
 export interface Hint { readonly key: HintKey; readonly value: string | number | readonly string[] }
 
 export function hintForKey(target: Movie, key: HintKey): Hint | null {
-  const value = key === 'actor' ? target.castHints?.[0] : target[key];
+  const value = key === 'actor' ? target.castHints?.[0] : key === 'originalLanguages' ? target.originalLanguages : target[key];
   if (value === null || value === undefined || (Array.isArray(value) && !value.length)) return null;
   return { key, value };
 }

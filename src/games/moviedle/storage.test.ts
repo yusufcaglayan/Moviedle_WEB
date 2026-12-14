@@ -15,6 +15,11 @@ describe('localStorage güvenli saklama', () => {
     expect(loadProgress(storage, puzzle)).toEqual(progress);
     expect(loadProgress(storage, { ...puzzle, id: 'other-day' }).hintKeys).toBeUndefined();
   });
+  it('reads a country hint saved before the language clue as the language hint', () => {
+    const storage = memoryStorage();
+    storage.setItem(storageKey(puzzle), JSON.stringify({ version: 1, puzzleId: puzzle.id, guessIds: ['wrong'], hintKeys: ['actor', 'productionCountries'] }));
+    expect(loadProgress(storage, puzzle).hintKeys).toEqual(['actor', 'originalLanguages']);
+  });
   it('ignores malformed hint data while preserving valid guesses', () => {
     const storage = memoryStorage();
     storage.setItem(storageKey(puzzle), JSON.stringify({ version: 1, puzzleId: puzzle.id, guessIds: ['wrong'], hintKeys: ['directors', 'unknown'], revealed: 'true' }));

@@ -19,7 +19,7 @@ describe('progressive hints', () => {
     const partial = { ...syntheticOther, genres: ['Drama', 'Other'] };
     expect(nextHint(target, [partial], used)?.key).toBe('genres');
     expect(nextHint(target, [syntheticOther], used)).toBeNull();
-    expect(nextHint(target, [], ['actor', 'releaseYear', 'genres', 'directors', 'runtimeMinutes', 'productionCountries', 'productionStudios'])).toBeNull();
+    expect(nextHint(target, [], ['actor', 'releaseYear', 'genres', 'directors', 'runtimeMinutes', 'originalLanguages', 'productionStudios'])).toBeNull();
   });
   it('does not fabricate missing runtime or cast', () => {
     expect(hintForKey({ ...target, runtimeMinutes: null }, 'runtimeMinutes')).toBeNull();

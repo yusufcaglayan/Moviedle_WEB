@@ -7,7 +7,7 @@ export interface Comparison {
   readonly direction?: 'up' | 'down';
 }
 export type NumericField = 'releaseYear' | 'imdbRating' | 'letterboxdRating' | 'runtimeMinutes';
-export type SetField = 'genres' | 'directors' | 'productionCountries' | 'productionStudios';
+export type SetField = 'genres' | 'directors' | 'originalLanguages' | 'productionStudios';
 export type ComparedField = NumericField | SetField;
 export type MovieComparison = Record<ComparedField, Comparison>;
 
@@ -34,7 +34,8 @@ export function compareMovies(guess: Movie, target: Movie): MovieComparison {
     runtimeMinutes: compareNumber(guess.runtimeMinutes, target.runtimeMinutes),
     genres: compareSet(guess.genres, target.genres, true),
     directors: compareSet(guess.directors, target.directors),
-    productionCountries: compareSet(guess.productionCountries, target.productionCountries),
+    // Spoken language, not production country: co-producers are trivia nobody knows.
+    originalLanguages: compareSet(guess.originalLanguages ?? null, target.originalLanguages ?? null),
     productionStudios: compareSet(guess.productionStudios, target.productionStudios),
   };
 }

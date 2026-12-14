@@ -68,7 +68,7 @@ describe('kaynaklı yerel katalog', () => {
   });
 
   it('keeps the full guess catalog while the daily pool holds about 500 recognisable films', () => {
-    expect(movieCatalog).toHaveLength(2846);
+    expect(movieCatalog).toHaveLength(3151);
     expect(dailyAnswerPool.length).toBeGreaterThanOrEqual(480);
     expect(dailyAnswerPool.length).toBeLessThanOrEqual(520);
     expect(dailyAnswerPool.every((movie) => isDailyAnswer(movie))).toBe(true);
