@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { translator, useGameLanguage, type TicketLanguage } from '../../shared/ui/movie-ticket/language';
 import { GameHeader } from '../../shared/ui/game-header/GameHeader';
 import { playMiss, playStamp } from '../../shared/ui/reel-change/sound';
+import { playCountTicks } from './count-sound';
 import { formatUsd, formatUsdShort, isRight, pickNext, type BoxOfficeFilm, type Guess } from './domain/game';
 import './box-office.css';
 
@@ -77,6 +78,7 @@ export function BoxOfficePage({ films, random = Math.random }: Props) {
       if (progress < 1) frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
+    const stopTicks = playCountTicks(duration);
     const verdict = window.setTimeout(() => { if (right) playStamp(); else playMiss(); }, duration);
     const next = window.setTimeout(() => {
       if (right) {
@@ -87,7 +89,7 @@ export function BoxOfficePage({ films, random = Math.random }: Props) {
         setPhase('over');
       }
     }, duration + HOLD_MS);
-    return () => { cancelAnimationFrame(frame); window.clearTimeout(verdict); window.clearTimeout(next); };
+    return () => { cancelAnimationFrame(frame); stopTicks(); window.clearTimeout(verdict); window.clearTimeout(next); };
   }, [phase, right, challenger.worldwideGrossUsd, streak, best]);
 
   // Slide: the known film leaves on the left, the challenger takes its place, a new one comes in from the right.
