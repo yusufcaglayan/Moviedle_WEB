@@ -1,8 +1,7 @@
 /* Reel change between games: cue marks → countdown leader → two-pop → film burn. */
 @property --rc-a { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
-@property --rc-r { syntax: '<length>'; inherits: true; initial-value: 0px; }
 
-.rc-overlay { position: fixed; inset: 0; z-index: 9999; pointer-events: auto; cursor: progress; --rc-r: 0px; }
+.rc-overlay { position: fixed; inset: 0; z-index: 9999; pointer-events: auto; cursor: progress; }
 .rc-overlay > * { position: absolute; }
 
 /* 1 · cue mark ("cigarette burn") in the top-right corner of the picture */
@@ -24,11 +23,6 @@ html.rc-cueing #root { animation: rc-flicker .56s steps(1, end) both; }
 
 /* 2 · Academy-style countdown leader */
 .rc-leader { inset: 0; opacity: 0; visibility: hidden; }
-/* The burn hole only exists while burning: before that the leader is fully opaque
-   (a soft mask edge at radius 0 used to leave a see-through spot beside the number). */
-.rc-overlay.is-burn .rc-leader {
-  -webkit-mask-image: radial-gradient(circle at 58% 46%, #0000 var(--rc-r), #000 calc(var(--rc-r) + 5vmax));
-  mask-image: radial-gradient(circle at 58% 46%, #0000 var(--rc-r), #000 calc(var(--rc-r) + 5vmax)); }
 .rc-overlay.is-leader .rc-leader { opacity: 1; visibility: visible; animation: rc-pull .2s cubic-bezier(.2, .8, .3, 1) both; }
 @keyframes rc-pull { from { transform: translateY(-100%); filter: blur(14px) brightness(1.6); } to { transform: none; filter: none; } }
 .rc-gate { position: absolute; inset: 0; overflow: hidden; background: #110f0c; animation: rc-jitter .12s steps(2) infinite; }
@@ -67,13 +61,12 @@ html.rc-cueing #root { animation: rc-flicker .56s steps(1, end) both; }
 .rc-flash { inset: 0; background: #fffdf4; opacity: 0; pointer-events: none; }
 .rc-overlay.is-pop .rc-flash { opacity: .95; }
 .rc-overlay.is-burn .rc-flash { opacity: 0; transition: opacity .3s ease-out; }
-.rc-burn { inset: 0; opacity: 0; pointer-events: none; mix-blend-mode: screen;
-  background: radial-gradient(circle at 58% 46%, #0000 calc(var(--rc-r) - 3vmax), #ffd27a var(--rc-r), #ff7a2a calc(var(--rc-r) + 2.5vmax), #8a1d0688 calc(var(--rc-r) + 5vmax), #0000 calc(var(--rc-r) + 9vmax)); }
-.rc-overlay.is-burn { animation: rc-burn .76s cubic-bezier(.55, .05, .7, .35) both; pointer-events: none; }
-.rc-overlay.is-burn .rc-burn { opacity: 1; }
-.rc-overlay.is-burn .rc-gate { animation: rc-scorch .76s ease-in both; }
-@keyframes rc-burn { from { --rc-r: 0px; } to { --rc-r: 160vmax; } }
-@keyframes rc-scorch { to { filter: sepia(1) saturate(2.4) brightness(.75) contrast(1.3); } }
+.rc-film, .rc-burn, .rc-bloom { inset: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; }
+.rc-bloom { filter: blur(18px) brightness(1.6) saturate(1.3); mix-blend-mode: screen; }
+.rc-overlay.is-burn { pointer-events: none; }
+.rc-overlay.is-burn .rc-film, .rc-overlay.is-burn .rc-burn, .rc-overlay.is-burn .rc-bloom { opacity: 1; }
+/* The film stalls in the gate the moment it starts to burn. */
+.rc-overlay.is-burn .rc-leader, .rc-overlay.is-burn .rc-leader * { animation-play-state: paused !important; }
 html.rc-arriving #root { animation: rc-warm .95s ease-out both; }
 @keyframes rc-warm { from { filter: brightness(1.5) sepia(.45) saturate(1.3); } to { filter: none; } }
 
