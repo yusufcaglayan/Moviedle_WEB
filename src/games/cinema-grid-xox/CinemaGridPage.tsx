@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import type { Movie, MovieRepository } from '../../data/movies';
 import { translator, useGameLanguage } from '../../shared/ui/movie-ticket/language';
 import { GameHeader } from '../../shared/ui/game-header/GameHeader';
@@ -53,6 +53,43 @@ export function CinemaGridPage({ movies, categories, seed }: Props) {
     if (selectedCell !== null) answerRef.current?.querySelector('input')?.focus({ preventScroll: true });
   }, [selectedCell]);
 
+  // Phones: with a square picked, the answer box docks at the top of the screen and the
+  // board sits right under it, so both stay visible above the on-screen keyboard.
+  const [compact, setCompact] = useState(() => typeof window !== 'undefined' && (window.matchMedia?.('(max-width: 860px)').matches ?? false));
+  useEffect(() => {
+    const query = window.matchMedia?.('(max-width: 860px)');
+    if (!query) return;
+    const change = () => setCompact(query.matches);
+    query.addEventListener('change', change);
+    return () => query.removeEventListener('change', change);
+  }, []);
+  const docked = compact && playing && selectedCell !== null;
+  const slotRef = useRef<HTMLDivElement>(null);
+  const boardRef = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    const slot = slotRef.current;
+    if (!slot) return;
+    if (!docked) { slot.style.minHeight = ''; return; }
+    const form = slot.firstElementChild as HTMLElement | null;
+    slot.style.minHeight = `${slot.dataset.height ?? 0}px`;
+    const place = () => {
+      const header = document.querySelector('.game-header');
+      slot.style.setProperty('--cg-dock-top', `${Math.max(0, header?.getBoundingClientRect().bottom ?? 0) + 8}px`);
+    };
+    place();
+    const header = document.querySelector('.game-header');
+    const sticky = header && getComputedStyle(header).position === 'sticky';
+    const dockBottom = (sticky ? header.getBoundingClientRect().bottom : 0) + 8 + (form?.offsetHeight ?? 0) + 8;
+    const board = boardRef.current?.getBoundingClientRect();
+    if (board && Math.abs(board.top - dockBottom) > 12) window.scrollBy({ top: board.top - dockBottom, behavior: 'smooth' });
+    window.addEventListener('scroll', place, { passive: true });
+    return () => window.removeEventListener('scroll', place);
+  }, [docked, selectedCell]);
+  useLayoutEffect(() => {
+    const slot = slotRef.current;
+    if (slot && !docked) slot.dataset.height = String(slot.offsetHeight);
+  });
+
   const label = (category: Category) => category.label[language];
   /** Header text without the kind prefix, since the tag above already says it. */
   const value = (category: Category) => {
@@ -82,7 +119,6 @@ export function CinemaGridPage({ movies, categories, seed }: Props) {
   function pickCell(cell: number) {
     if (!playing || match.cells[cell]) return;
     setSelectedCell(cell);
-    if (window.matchMedia?.('(max-width: 900px)').matches) answerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
 
   function handleSubmit(event: FormEvent) {
@@ -196,7 +232,7 @@ export function CinemaGridPage({ movies, categories, seed }: Props) {
           <div className="cg-center">
             <div className="cg-strip">
               <span className="cg-edge cg-edge-top" aria-hidden="true"><span>GUESSIT 5219 · 35MM</span><span>GUESSIT 5219 · 35MM</span></span>
-              <section className="cg-board" role="grid" aria-label={t('Board', 'Tahta')} aria-rowcount={4} aria-colcount={4}>
+              <section ref={boardRef} className="cg-board" role="grid" aria-label={t('Board', 'Tahta')} aria-rowcount={4} aria-colcount={4}>
                 <div className="cg-corner" aria-hidden="true" />
                 {board.columns.map((column, index) => (
                   <div key={column.id} className="cg-cat cg-cat-col" style={{ gridColumn: index + 2, gridRow: 1 }} role="columnheader" aria-label={label(column)}>
@@ -255,7 +291,9 @@ export function CinemaGridPage({ movies, categories, seed }: Props) {
               )}
               {result.status === 'draw' && <div className="cg-result"><p><small>{t('The End', 'Son')}</small>{t('All squares taken — it’s a draw.', 'Tüm kareler doldu — berabere.')}</p></div>}
               {playing && (
-                <form onSubmit={handleSubmit} className="cg-form">
+                <div ref={slotRef} className={`cg-form-slot${docked ? ' is-docked' : ''}`}><form onSubmit={handleSubmit} className="cg-form">
+                  {docked && <button type="button" className="cg-dock-close" aria-label={t('Close the answer box', 'Cevap kutusunu kapat')} onClick={() => setSelectedCell(null)}>
+                    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8m0-8-8 8" /></svg></button>}
                   <GridMovieSearch movies={movies} excludedIds={match.usedMovieIds} disabled={selectedCell === null} resetKey={resetKey}
                     label={selectedCell === null
                       ? t(`${playerName(match.turn)}: pick an empty square first`, `${playerName(match.turn)}: önce boş bir kare seç`)
@@ -268,7 +306,7 @@ export function CinemaGridPage({ movies, categories, seed }: Props) {
                     </div>
                     <button type="submit" className={`cg-submit${selectedMovie ? ' is-ready' : ''}`} disabled={selectedCell === null || !selectedMovie}>{t('Claim square', 'Kareyi al')}</button>
                   </GridMovieSearch>
-                </form>
+                </form></div>
               )}
               {lastMove && <p className={`cg-toast cg-toast-${lastMove.kind}`} role="status">{describe(lastMove)}</p>}
               {!playing && <button type="button" className="cg-submit cg-again" onClick={startNewMatch}>{t('Play again with a new board', 'Yeni tahtayla tekrar oyna')}</button>}

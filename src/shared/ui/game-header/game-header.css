@@ -42,7 +42,8 @@
   .gh-nav > * { min-height: 54px; padding-inline: 20px; }
 }
 @media (max-width: 680px) {
-  .game-header { padding: 10px 14px 0; }
+  /* Phones: the header scrolls away, leaving the screen (and the space above the keyboard) to the game. */
+  .game-header { position: relative; padding: 10px 14px 0; }
   .game-header .gh-brand { font-size: 29px; }
   .gh-nav { justify-self: stretch; overflow-x: auto; scrollbar-width: none; margin: 4px -14px 0; padding-inline: 4px; }
   .gh-nav > * { min-height: 50px; padding-inline: 12px; gap: 8px; }
