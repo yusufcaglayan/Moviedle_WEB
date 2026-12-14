@@ -31,7 +31,7 @@ export function HintPanel({ target, guesses, used, completed, language, onHint }
       if (!hint) return null;
       const limit = key === 'genres' ? 3 : key === 'productionStudios' ? 2 : Infinity;
       const value = Array.isArray(hint.value) ? hint.value.slice(0, limit).map((item) => key === 'originalLanguages' ? languageName(item, language) : item).join(' · ') : key === 'runtimeMinutes' ? `${hint.value} ${t('min', 'dk')}` : String(hint.value);
-      return <li key={key} className="usher-note"><div className="usher-note-heading"><span aria-hidden="true">✧</span><span>{index < MAX_HINTS ? t(`USHER’S NOTE ${index + 1}/${MAX_HINTS}`, `GÖREVLİNİN NOTU ${index + 1}/${MAX_HINTS}`) : t('EARLIER NOTE', 'ÖNCEKİ NOT')}</span></div><p className="usher-note-label">{labels[key]}</p><p className="usher-note-value">{value}</p></li>;
+      return <li key={key} className="usher-note" tabIndex={0}><div className="usher-note-heading"><span aria-hidden="true">✧</span><span>{index < MAX_HINTS ? t(`USHER’S NOTE ${index + 1}/${MAX_HINTS}`, `GÖREVLİNİN NOTU ${index + 1}/${MAX_HINTS}`) : t('EARLIER NOTE', 'ÖNCEKİ NOT')}</span></div><p className="usher-note-label">{labels[key]}</p><p className="usher-note-value">{value}</p></li>;
     })}</ol>
   </section>;
 }
