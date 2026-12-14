@@ -55,7 +55,7 @@ export function MovieSearch({ repository, guessedIds, disabled, onSelect, langua
       <label htmlFor={`${id}-input`}>{t('Search for a film', 'Film adı ara')}</label>
       <div className="movie-search-field">
       <svg className="movie-search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4.5 4.5" /></svg>
-      <input id={`${id}-input`} placeholder={t('e.g. Inception', 'örn. Inception')} type="search" role="combobox" autoComplete="off" autoFocus={guessedIds.length > 0 && !disabled}
+      <input id={`${id}-input`} placeholder={t('e.g. Inception', 'örn. Inception')} type="search" role="combobox" autoComplete="off" autoFocus={guessedIds.length > 0 && !disabled && !(typeof window !== 'undefined' && window.matchMedia?.('(max-width: 760px)').matches)}
         value={query} disabled={disabled} aria-autocomplete="list" aria-expanded={expanded}
         aria-controls={`${id}-results`} aria-describedby={`${id}-help`}
         aria-activedescendant={expanded && activeOption ? `${id}-${activeOption.id}` : undefined}

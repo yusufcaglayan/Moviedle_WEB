@@ -327,7 +327,19 @@
   .md-clue-match { border-color: #6d8e6e; color: #174b35; }
   .md-clue-partial { border-color: #b08742; color: #69430a; }
   .md-clue-unknown { border-color: #888d81; color: #4c514b; }
-  .moviedle .md-deck { --step: 50px; --shift: 10px !important; }
+  /* Phones: no stacking. Tickets form a plain list, newest first, nothing overlapping. */
+  .moviedle .md-deck, .moviedle .md-deck:has(> li.is-front [data-kind='correct']) { display: flex; flex-direction: column-reverse; gap: 30px; padding: 0; }
+  .moviedle .md-deck > li, .moviedle .md-deck > li:not(.is-front), .moviedle .md-deck > li:not(.is-front):hover, .moviedle .md-deck > li:not(.is-front):focus-within { z-index: auto; transform: none; filter: none; cursor: default; animation: none; }
+  .moviedle .md-deck > li .ta-history-entry, .moviedle .md-deck > li:not(.is-front):hover .ta-history-entry, .moviedle .md-deck > li:not(.is-front):focus-within .ta-history-entry,
+  .moviedle .md-deck:has(> li:not(.is-front):hover, > li:not(.is-front):focus-within) > li.is-front .ta-history-entry { transform: none; filter: none; animation: none; }
+  .moviedle .md-deck > li:not(.is-front) .ta-is-torn .ta-fragment { transform: none !important; }
+  .moviedle .md-deck .ta-paper { min-height: 0; }
+  .moviedle .md-deck > li:not(.is-front) .ta-entry-label { display: none; }
+  .moviedle .md-deck > li:not(.is-front) .md-info, .md-deck-tab, .moviedle .md-deck-help, .moviedle .search-help, .moviedle .md-rules { display: none; }
+  .moviedle .md-deck > li:focus-visible .ta-ticket-stage { outline: none; }
+  /* The docked box tucks away while scrolling down through the tickets and comes back on scroll up. */
+  .moviedle .md-guess.is-docked { transition: transform .25s ease, opacity .25s ease; }
+  .moviedle .md-guess-slot.is-tucked .md-guess.is-docked { transform: translate(-50%, calc(-100% - 20px)); opacity: 0; pointer-events: none; }
   .md-info { right: 20px; bottom: 142px; }
   .ta-history-entry[data-kind='correct'] .md-info { right: 25px; bottom: 86px; }
   .md-deck-tab { max-width: calc(100% - 100px); font-size: 14px; }
