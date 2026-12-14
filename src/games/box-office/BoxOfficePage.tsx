@@ -187,7 +187,7 @@ export function BoxOfficePage({ films, random = Math.random }: Props) {
   return (
     <div className={`box-office phase-${phase}`} lang={language}>
       <GameHeader activeGame="box-office" language={language} onLanguageChange={setLanguage}
-        help={<>{rules}<p>{t('Figures are worldwide gross in US dollars as listed on Wikipedia (Wikidata when Wikipedia has none), not adjusted for inflation. Equal figures count as right either way.', 'Rakamlar Wikipedia’daki dünya geneli hasılattır (Wikipedia’da yoksa Wikidata), ABD doları, enflasyona göre düzeltilmemiş. Eşit rakamlarda iki tahmin de doğru sayılır.')}</p></>} />
+        help={<>{rules}<p>{t('Figures are worldwide gross in US dollars as listed on Wikipedia (Wikidata when Wikipedia has none), not adjusted for inflation, so the two films are always released at most 10 years apart. Equal figures count as right either way.', 'Rakamlar Wikipedia’daki dünya geneli hasılattır (Wikipedia’da yoksa Wikidata), ABD doları, enflasyona göre düzeltilmemiş; bu yüzden karşılaştırılan iki film en fazla 10 yıl arayla çıkmıştır. Eşit rakamlarda iki tahmin de doğru sayılır.')}</p></>} />
 
       <main className="bo-main">
         <section className="bo-intro">
