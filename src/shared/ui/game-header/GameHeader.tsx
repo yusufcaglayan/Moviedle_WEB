@@ -6,7 +6,7 @@ import './game-header.css';
 
 type Game = 'moviedle' | 'filmtactoe' | 'box-office' | 'trivia';
 interface Props {
-  readonly activeGame: 'moviedle' | 'filmtactoe';
+  readonly activeGame: 'moviedle' | 'filmtactoe' | 'box-office';
   readonly language: TicketLanguage;
   readonly onLanguageChange: (language: TicketLanguage) => void;
   readonly help: ReactNode;
@@ -33,7 +33,7 @@ export function GameHeader({ activeGame, language, onLanguageChange, help }: Pro
     <nav className="gh-nav" aria-label={t('Games', 'Oyunlar')}>
       <ReelLink to="/moviedle" reelTitle="Moviedle" reel={1} aria-current={activeGame === 'moviedle' ? 'page' : undefined}><GameIcon game="moviedle" /><span>Moviedle</span></ReelLink>
       <ReelLink to="/filmtactoe" reelTitle="FilmTacToe" reel={2} aria-current={activeGame === 'filmtactoe' ? 'page' : undefined}><GameIcon game="filmtactoe" /><span>FilmTacToe</span></ReelLink>
-      <span className="gh-soon" aria-disabled="true" title={t('Coming soon', 'Yakında')}><GameIcon game="box-office" /><span>Box Office</span><small>{t('soon', 'yakında')}</small></span>
+      <ReelLink to="/box-office" reelTitle="Box Office" reel={3} aria-current={activeGame === 'box-office' ? 'page' : undefined}><GameIcon game="box-office" /><span>Box Office</span></ReelLink>
       <span className="gh-soon" aria-disabled="true" title={t('Coming soon', 'Yakında')}><GameIcon game="trivia" /><span>Trivia</span><small>{t('soon', 'yakında')}</small></span>
     </nav>
     <div className="gh-tools">

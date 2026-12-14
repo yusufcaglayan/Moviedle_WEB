@@ -1,0 +1,158 @@
+/* Box Office — same projection-booth world as Moviedle and FilmTacToe: warm coal
+   page, Georgia display type with gold italic, cream ticket paper. Two posters
+   sit side by side like lobby frames; a right guess slides the row one frame left. */
+.box-office {
+  --bg: #191816; --panel: #1c1a17; --line: #3a3630; --line-2: #4c473f;
+  --paper: #f1e9d6; --paper-edge: #d9ccb0; --ink: #241f19; --ink-soft: #6f6553;
+  --text: #ece4d4; --soft: #cfc7b8; --muted: #9d968a;
+  --gold: #d9a35b; --gold-2: #e8b96f; --ok: #8fd19e; --ok-ink: #2f6b3c; --bad: #ef7f6a; --bad-ink: #9b2c1c;
+  --serif: Georgia, 'Times New Roman', serif;
+  --mono: 'Courier New', Courier, monospace;
+  --gap: 72px;
+  --card: clamp(140px, calc((100vw - 40px - var(--gap)) / 2), 300px);
+  min-height: 100dvh; display: flex; flex-direction: column; position: relative; isolation: isolate; overflow-x: clip;
+  background: radial-gradient(ellipse 60% 45% at 50% 0%, #2a261f 0%, #0000 70%), var(--bg);
+  color: var(--text);
+  font-family: Inter, 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif;
+  font-size: 17px; line-height: 1.5; -webkit-font-smoothing: antialiased;
+}
+.box-office::after { content: ''; position: absolute; inset: 0; z-index: 30; pointer-events: none; opacity: .05;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.92' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' opacity='.7' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.box-office *, .box-office *::before, .box-office *::after { box-sizing: border-box; }
+.box-office a { color: inherit; }
+.box-office button { font: inherit; color: inherit; }
+.box-office :focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+.box-office h1, .box-office h2, .box-office p, .box-office ol { margin: 0; }
+
+/* ── Intro ──────────────────────────────────────────────── */
+.bo-main { flex: 1; width: 100%; max-width: 1100px; margin: 0 auto; padding: 40px 20px 56px; display: flex; flex-direction: column; align-items: center; }
+.bo-intro { text-align: center; }
+.bo-eyebrow { font: 700 15px/1 var(--mono); letter-spacing: .2em; text-transform: uppercase; color: #b9b2a4; }
+.bo-title { margin-top: 14px !important; font: 700 clamp(52px, 7vw, 84px)/1 var(--serif); letter-spacing: -.035em; color: #f6efe0; text-shadow: 0 4px 30px #0008; }
+.bo-title em { color: var(--gold); font-style: italic; letter-spacing: -.02em; }
+.box-office .bo-sub { max-width: 640px; margin: 14px auto 0; font-size: 19px; color: var(--soft); }
+
+/* ── Streak stubs ───────────────────────────────────────── */
+.bo-scores { display: flex; gap: 18px; margin: 28px 0 26px; }
+.bo-stub { position: relative; display: flex; align-items: center; gap: 14px; min-width: 150px; padding: 10px 20px; background: var(--paper); color: var(--ink); border-radius: 3px;
+  filter: drop-shadow(0 8px 16px #0008); }
+.bo-stub::before, .bo-stub::after { content: ''; position: absolute; top: 50%; width: 16px; height: 16px; margin-top: -8px; border-radius: 50%; background: var(--bg); }
+.bo-stub::before { left: -8px; }
+.bo-stub::after { right: -8px; }
+.bo-stub-label { font: 700 14px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-soft); }
+.bo-stub-value { margin-left: auto; font: 700 30px/1 var(--mono); font-variant-numeric: tabular-nums; animation: bo-pop .4s cubic-bezier(.3, 1.6, .5, 1); }
+.bo-stub-best { background: #2a261f; color: var(--gold-2); border: 1px solid #5a4b34; }
+.bo-stub-best .bo-stub-label { color: #b9a581; }
+
+/* ── Stage: two lobby frames, a third waiting off to the right ── */
+.bo-stage { position: relative; }
+.bo-viewport { width: calc(var(--card) * 2 + var(--gap)); overflow: hidden; overflow: clip; padding: 14px 0 26px; margin: -14px 0 -26px; }
+.bo-track { display: flex; gap: var(--gap); width: max-content; }
+.phase-slide .bo-track { transform: translateX(calc(-1 * (var(--card) + var(--gap)))); transition: transform .7s cubic-bezier(.65, 0, .25, 1); }
+.phase-slide .bo-card-known { opacity: 0; transform: scale(.94); transition: opacity .45s ease-in, transform .7s ease-in; }
+
+.bo-card { position: relative; flex: none; width: var(--card); display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow: hidden;
+  box-shadow: 0 18px 40px #000a; }
+.bo-poster { position: relative; aspect-ratio: 2 / 3; background: #0e0d0c; border-bottom: 1px solid var(--line); }
+.bo-poster img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; user-select: none; }
+.bo-poster::after { content: ''; position: absolute; inset: 0; box-shadow: inset 0 0 0 1px #ffffff14, inset 0 -60px 50px -30px #000c; pointer-events: none; }
+.bo-poster-fallback { position: absolute; inset: 0; display: grid; place-items: center; padding: 18px; text-align: center; background: repeating-linear-gradient(135deg, #24211d 0 14px, #1f1c19 14px 28px); font: italic 700 22px/1.2 var(--serif); color: var(--gold-2); }
+.bo-card-body { flex: 1; display: flex; flex-direction: column; gap: 12px; padding: 14px 16px 16px; }
+.bo-film { font: 700 21px/1.2 var(--serif); color: #f6efe0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.bo-year { display: block; margin-top: 6px; font: 400 15px/1 var(--mono); color: var(--muted); white-space: nowrap; }
+.bo-heading { min-height: calc(2.4em * 21 / 17 + 20px); }
+.bo-figure, .bo-ask { display: flex; flex-direction: column; gap: 6px; }
+.bo-figure-label { font: 700 12px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.bo-figure-value { padding: 10px 12px; background: var(--paper); color: var(--ink); border-radius: 3px; font: 700 clamp(15px, 2.1vw, 24px)/1.1 var(--mono); font-variant-numeric: tabular-nums; letter-spacing: -.03em; white-space: nowrap; }
+.bo-figure-short { font-size: 14px; color: var(--soft); }
+.bo-card.is-right .bo-figure-value { box-shadow: 0 0 0 2px var(--ok), 0 0 24px #8fd19e55; }
+.bo-card.is-wrong .bo-figure-value { box-shadow: 0 0 0 2px var(--bad), 0 0 24px #ef7f6a55; }
+
+.bo-choices { display: grid; gap: 8px; }
+.bo-choice { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 8px 12px; border: 0; border-radius: 4px; font-weight: 700 !important; font-size: 17px !important; cursor: pointer;
+  transition: transform .15s, background .2s, box-shadow .2s; }
+.bo-choice svg { width: 16px; height: 16px; fill: currentColor; }
+.bo-higher { background: var(--gold); color: #1d160d !important; }
+.bo-higher:hover:not(:disabled) { background: var(--gold-2); transform: translateY(-2px); box-shadow: 0 8px 20px #d9a35b44; }
+.bo-lower { background: transparent; color: var(--text) !important; box-shadow: inset 0 0 0 1.5px var(--line-2); }
+.bo-lower:hover:not(:disabled) { box-shadow: inset 0 0 0 1.5px var(--gold); color: var(--gold-2) !important; transform: translateY(2px); }
+.bo-choice:disabled { cursor: default; }
+.phase-reveal .bo-card-challenger .bo-choice, .phase-over .bo-card-challenger .bo-choice { opacity: .5; }
+.bo-than { font-size: 14px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.bo-stamp { position: absolute; top: 24%; left: 50%; padding: 8px 16px; border: 4px double currentColor; border-radius: 6px; font: 700 clamp(22px, 3vw, 34px)/1 var(--mono); letter-spacing: .08em; white-space: nowrap;
+  transform: translateX(-50%) rotate(-10deg); background: #f1e9d6e6; mix-blend-mode: normal; animation: bo-stamp .4s cubic-bezier(.3, 1.6, .5, 1) both; }
+.bo-stamp-right { color: var(--ok-ink); }
+.bo-stamp-wrong { color: var(--bad-ink); }
+
+/* VS seal between the frames */
+.bo-vs { position: absolute; z-index: 3; left: 50%; top: calc(var(--card) * .75); display: grid; place-items: center; width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: 50%;
+  background: var(--paper); color: var(--ink); font: 700 22px/1 var(--serif); font-style: italic; box-shadow: 0 0 0 5px var(--bg), 0 0 0 6px #5a4b34, 0 10px 24px #000a; transition: background .25s, color .25s; }
+.bo-vs svg { width: 30px; height: 30px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; animation: bo-pop .4s cubic-bezier(.3, 1.6, .5, 1); }
+.bo-vs.is-right { background: var(--ok); color: #133a1c; }
+.bo-vs.is-wrong { background: var(--bad); color: #3a0d06; }
+
+.box-office .bo-status { min-height: 1.5em; margin-top: 22px; text-align: center; font-size: 18px; color: var(--soft); }
+
+/* Game over */
+.bo-over { margin-top: 18px; width: min(460px, 100%); padding: 24px 26px; text-align: center; background: var(--paper); color: var(--ink); border-radius: 4px; box-shadow: 0 20px 50px #000b; animation: bo-rise .4s ease-out both; }
+.bo-over-kicker { font: italic 700 18px/1 var(--serif); color: var(--ink-soft); }
+.box-office .bo-over h2 { margin-top: 8px; font: 700 34px/1.1 var(--serif); font-variant-numeric: lining-nums; }
+.box-office .bo-over p:not(.bo-over-kicker) { margin-top: 8px; color: #60533f; }
+.bo-again { margin-top: 18px; min-height: 50px; padding: 10px 28px; border: 0; border-radius: 4px; background: #30261a; color: var(--paper) !important; font-weight: 700 !important; font-size: 18px !important; cursor: pointer; }
+.bo-again:hover { background: #45361f; }
+.bo-over :focus-visible { outline-color: #805a19; }
+
+.bo-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 24px; padding: 22px 32px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }
+.bo-footer a { text-decoration: none; }
+.bo-footer a:hover { color: var(--gold-2); }
+
+@keyframes bo-pop { from { transform: scale(.4); opacity: 0; } }
+@keyframes bo-stamp { from { transform: translateX(-50%) rotate(-10deg) scale(2.2); opacity: 0; } }
+@keyframes bo-rise { from { transform: translateY(12px); opacity: 0; } }
+
+@media (max-width: 680px) {
+  .box-office { --gap: 14px; }
+  .bo-main { padding-top: 22px; }
+  .bo-eyebrow { font-size: 12px; letter-spacing: .14em; }
+  .bo-title { margin-top: 10px !important; font-size: 48px; }
+  .box-office .bo-sub { display: none; }
+  .bo-scores { margin: 16px 0 16px; gap: 14px; }
+  .bo-stub { min-width: 128px; padding: 8px 16px; }
+  .bo-stub-value { font-size: 24px; }
+  .bo-card-body { padding: 10px 10px 12px; gap: 8px; }
+  .bo-film { font-size: 16px; }
+  .bo-heading { min-height: 58px; }
+  .bo-year { margin-top: 4px; font-size: 13px; }
+  .bo-figure-label { font-size: 10px; letter-spacing: .08em; }
+  .bo-figure-value { padding: 8px 6px; font-size: 13px; letter-spacing: -.05em; }
+  .bo-figure-short { font-size: 13px; }
+  .bo-choice { min-height: 44px; font-size: 15px !important; padding: 6px; }
+  .bo-than { font-size: 12px; }
+  .bo-vs { width: 48px; height: 48px; margin: -24px 0 0 -24px; font-size: 17px; box-shadow: 0 0 0 4px var(--bg), 0 0 0 5px #5a4b34, 0 8px 18px #000a; }
+  .bo-vs svg { width: 22px; height: 22px; }
+  .bo-footer { padding: 18px 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .phase-slide .bo-track, .phase-slide .bo-card-known { transition: none; }
+  .bo-stamp, .bo-vs svg, .bo-stub-value, .bo-over { animation: none; }
+}
+
+/* Desktop: lobby frames lie on their side — poster on the left, the figures beside it —
+   so both films and the buttons fit on one screen without scrolling. */
+@media (min-width: 900px) {
+  .box-office { --card: min(480px, calc((100vw - 64px - var(--gap)) / 2)); }
+  .bo-main { padding-top: 30px; }
+  .bo-title { font-size: clamp(52px, 5.4vw, 76px); }
+  .box-office .bo-sub { margin-top: 10px; }
+  .bo-scores { margin: 22px 0 24px; }
+  .bo-card { flex-direction: row; min-height: calc(var(--card) * .66); }
+  .bo-poster { flex: none; width: 44%; aspect-ratio: 2 / 3; border-bottom: 0; border-right: 1px solid var(--line); }
+  .bo-card-body { justify-content: center; gap: 18px; padding: 20px 20px 20px 22px; min-width: 0; }
+  .bo-film { font-size: 24px; -webkit-line-clamp: 3; }
+  .bo-heading { min-height: 0; }
+  .bo-figure-value { font-size: clamp(18px, 1.7vw, 23px); }
+  .bo-vs { top: 50%; }
+  .bo-stamp { top: 44%; left: 22%; }
+}

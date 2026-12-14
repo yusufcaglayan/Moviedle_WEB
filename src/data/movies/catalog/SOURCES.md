@@ -112,3 +112,22 @@ ratingSources.imdb / ratingSources.letterboxd içinde provider, URL,
 retrievedAt, license alanlarını korur. Gerçek oyunda puan yoksa Unavailable /
 Veri yok ve unknown durumu vardır. Tamamen doğru filmde dahi bu iki alan
 puan uydurularak yeşile çevrilmez. Sentetik puanlar sadece test/DEV önizlemelerinde.
+
+## Box Office oyunu — hasılat ve afişler (14 Aralık 2026)
+
+`box-office.json`, `node scripts/add-box-office.mjs` ile üretilir; katalogdaki filmler
+için dünya geneli hasılat (ABD doları, enflasyona göre düzeltilmemiş) ve afiş içerir.
+
+- **Hasılat:** Filmin İngilizce Wikipedia makalesindeki bilgi kutusunun `gross` alanı
+  (yalnızca $ tutarları; başka para birimi okunmaz, birden çok tutar varsa en büyüğü).
+  Bilgi kutusunda kullanılabilir tutar yoksa Wikidata P2142 (P3005 = dünya geneli,
+  birim USD) kullanılır. Her kayıtta `grossSource` hangisinin kullanıldığını söyler.
+  İki kaynak 1,5 kattan fazla ayrışınca betik listeyi yazdırır. Wikipedia metni
+  CC BY-SA 4.0, Wikidata CC0'dır; burada yalnızca rakam (olgu) alınır.
+- **Seyirci sayısı kullanılmadı:** Wikidata'da bilet/izleyici sayısı yalnızca dağınık
+  ülkeler için var, dünya geneli güvenilir bir kaynak bulunamadı.
+- **Afiş:** İngilizce Wikipedia makalesinin baş görseli (PageImages API). Dosyalar
+  indirilmez, Wikimedia sunucusundan gösterilir; çoğu adil kullanım (non-free)
+  gerekçesiyle yüklenmiştir ve oyun altbilgisi makaleye bağlantı verir.
+- Oyunda yalnızca yeterince tanınan (≥45 sitelink) ve ≥5 milyon $ hasılatlı filmler çıkar.
+- İstekler seri, 2 sn aralıklı, maxlag=5, `scripts/.wikidata-cache` önbelleğiyle.

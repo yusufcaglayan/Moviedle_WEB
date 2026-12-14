@@ -10,6 +10,11 @@ export const routes: RouteObject[] = [
     hydrateFallbackElement: <p role="status">FilmTacToe…</p>,
     lazy: async () => ({ Component: (await import('./CinemaGridRoute')).CinemaGridRoute }),
   },
+  {
+    path: '/box-office',
+    hydrateFallbackElement: <p role="status">Box Office…</p>,
+    lazy: async () => ({ Component: (await import('./BoxOfficeRoute')).BoxOfficeRoute }),
+  },
   // Old name of FilmTacToe; kept so earlier links still work.
   {
     path: '/cinema-grid',
