@@ -33,8 +33,18 @@ describe('box office rules', () => {
     for (let i = 0; i < 30; i++) expect(pickNext(pool, pool[0]!, new Set(['q1'])).id).toBe('q3');
   });
 
-  it('keeps only well-known films', () => {
-    expect(playablePool([film('a', 100e6, { sitelinks: 20 }), film('b', 1e6), film('c', 100e6)]).map((f) => f.id)).toEqual(['c']);
+  it('only pairs films released at most 10 years apart', () => {
+    const pool = [film('old', 50e6, { releaseYear: 1960 }), film('mid', 90e6, { releaseYear: 1975 }), film('new', 400e6, { releaseYear: 2010 }), film('near', 800e6, { releaseYear: 2001 }), film('edge', 300e6, { releaseYear: 2020 })];
+    const against = pool[2]!;
+    for (let i = 0; i < 50; i++) expect(['near', 'edge']).toContain(pickNext(pool, against, new Set([against.id])).id);
+    // Even once every partner was shown, it repeats one rather than break the rule.
+    expect(['near', 'edge']).toContain(pickNext(pool, against, new Set(pool.map((f) => f.id)), () => 0.99).id);
+  });
+
+  it('keeps only well-known films that have enough partners from around the same years', () => {
+    const many = Array.from({ length: 13 }, (_, i) => film(`f${i}`, 100e6 + i * 1e7, { releaseYear: 2000 + (i % 5) }));
+    const ids = playablePool([...many, film('famous-but-unknown', 100e6, { sitelinks: 20 }), film('small', 1e6), film('lonely', 100e6, { releaseYear: 1925 }), film('undated', 100e6, { releaseYear: null })]).map((f) => f.id);
+    expect(ids).toEqual(many.map((f) => f.id));
   });
 
   it('formats dollars in both languages', () => {
