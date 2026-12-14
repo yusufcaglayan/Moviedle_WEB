@@ -130,6 +130,18 @@ function PuzzleGame({ puzzle, repository, refreshDay, language, storage }: { puz
           : completed ? <div className="md-result" role="status" aria-live="polite"><small>{t('Answer revealed', 'Cevap açıklandı')}</small>{session.target.title} ({session.target.releaseYear})<span>{t('No win recorded. Come back for the next screening.', 'Kazanmış sayılmadın. Yeni seansta tekrar dene.')}</span></div>
           : <p className={`md-toast${message ? ' is-visible' : ''}`} role="status" aria-live="polite">{message}</p>}
         {storageFailed && <p className="md-toast md-toast-error is-visible" role="alert">{t('Progress could not be saved. Refreshing may lose recent guesses.', 'İlerleme kaydedilemedi. Yenilerseniz son tahminler kaybolabilir.')}</p>}
+        <section className="md-card md-legend" aria-labelledby="md-legend-title">
+          <h2 id="md-legend-title">{t('Reading your ticket', 'Bilet nasıl okunur?')}</h2>
+          <ul>
+            <li><b className="md-key md-key-match" aria-hidden="true">✓</b>{t('Match', 'Eşleşme')}</li>
+            <li><b className="md-key md-key-partial" aria-hidden="true">≈</b>{t('Partial genre match', 'Kısmi tür eşleşmesi')}</li>
+            <li><b className="md-key md-key-miss" aria-hidden="true">×</b>{t('Mismatch', 'Uyuşmazlık')}</li>
+            <li><b className="md-key md-key-unknown" aria-hidden="true">?</b>{t('Insufficient data', 'Veri eksik')}</li>
+            <li><b className="md-key md-key-arrow" aria-hidden="true">↑↓</b>{t('Arrows point towards the hidden value', 'Oklar gizli filmin değerine yönelir')}</li>
+          </ul>
+          <p>{t('Up to 3 genres and 2 studios are printed. Comparisons use the complete sets.', 'Biletlerde en fazla 3 tür ve 2 stüdyo gösterilir. Karşılaştırma tam kümelerle yapılır.')}</p>
+          <p>{t('IMDb & Letterboxd: licensed ratings are not available yet. These clues are marked unavailable.', 'IMDb ve Letterboxd: henüz lisanslı puan kaynağı yok. Bu ipuçları veri eksik olarak işaretlenir.')}</p>
+        </section>
       </section>
       <aside className="md-side">
         <section className="md-card md-stats" aria-labelledby="md-stats-title">
@@ -143,18 +155,6 @@ function PuzzleGame({ puzzle, repository, refreshDay, language, storage }: { puz
         <section className="md-card md-usher" aria-labelledby="md-usher-title">
           <h2 id="md-usher-title">{t('The usher', 'Görevli')}</h2>
           <HintPanel target={session.target} guesses={session.guesses} used={session.progress.hintKeys ?? []} completed={completed} language={language} onHint={handleHint} />
-        </section>
-        <section className="md-card md-legend" aria-labelledby="md-legend-title">
-          <h2 id="md-legend-title">{t('Reading your ticket', 'Bilet nasıl okunur?')}</h2>
-          <ul>
-            <li><b className="md-key md-key-match" aria-hidden="true">✓</b>{t('Match', 'Eşleşme')}</li>
-            <li><b className="md-key md-key-partial" aria-hidden="true">≈</b>{t('Partial genre match', 'Kısmi tür eşleşmesi')}</li>
-            <li><b className="md-key md-key-miss" aria-hidden="true">×</b>{t('Mismatch', 'Uyuşmazlık')}</li>
-            <li><b className="md-key md-key-unknown" aria-hidden="true">?</b>{t('Insufficient data', 'Veri eksik')}</li>
-            <li><b className="md-key md-key-arrow" aria-hidden="true">↑↓</b>{t('Arrows point towards the hidden value', 'Oklar gizli filmin değerine yönelir')}</li>
-          </ul>
-          <p>{t('Up to 3 genres and 2 studios are printed. Comparisons use the complete sets.', 'Biletlerde en fazla 3 tür ve 2 stüdyo gösterilir. Karşılaştırma tam kümelerle yapılır.')}</p>
-          <p>{t('IMDb & Letterboxd: licensed ratings are not available yet. These clues are marked unavailable.', 'IMDb ve Letterboxd: henüz lisanslı puan kaynağı yok. Bu ipuçları veri eksik olarak işaretlenir.')}</p>
         </section>
         <GiveUpControl completed={completed} language={language} onReveal={handleReveal} />
       </aside>
