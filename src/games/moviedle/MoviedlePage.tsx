@@ -3,6 +3,7 @@ import type { Movie, MovieRepository } from '../../data/movies';
 import { AnimatedMovieTicket, type Run } from '../../shared/ui/movie-ticket/AnimatedMovieTicket';
 import { translator, useGameLanguage, type TicketLanguage } from '../../shared/ui/movie-ticket/language';
 import { movieTicketData } from './components/movie-ticket-data';
+import { ClueStrip } from './components/ClueStrip';
 import { MovieSearch } from './components/MovieSearch';
 import { GameHeader } from '../../shared/ui/game-header/GameHeader';
 import { HintPanel } from './components/HintPanel';
@@ -186,6 +187,8 @@ function PuzzleGame({ puzzle, repository, refreshDay, language, storage }: { puz
     <div className={`md-layout${won ? ' is-won' : completed ? ' is-revealed' : ''}`}>
       <section className="md-play" aria-label={t('Your guess', 'Tahminin')}>
         <div className="md-guess-slot" ref={slot} onFocus={(event) => { if (event.target instanceof HTMLInputElement) showFrontTicket(); }}><form className={`md-guess live-search-form${docked ? ' is-docked' : ''}`} onSubmit={handleSubmit}>
+          {docked && session.guesses.length > 0 && <ClueStrip language={language}
+            ticket={movieTicketData(session.guesses.at(-1)!, session.target, session.guesses.length, language)} />}
           <MovieSearch key={session.progress.guessIds.length}
             repository={repository} language={language} guessedIds={session.progress.guessIds} disabled={completed} onSelect={setSelected} />
           <button className={`md-submit${selected ? ' is-ready' : ''}`} type="submit" disabled={completed || !selected}>{t('Guess', 'Tahmin et')}</button>
