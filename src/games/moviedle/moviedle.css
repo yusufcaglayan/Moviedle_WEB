@@ -38,7 +38,9 @@
 .md-session::before, .md-session::after { content: ''; position: absolute; z-index: 2; top: 4px; bottom: 4px; width: 8px; background: radial-gradient(circle at center, var(--bg) 2.7px, #0000 3.2px) center top / 8px 9px repeat-y; }
 .md-session::before { left: -4px; }
 .md-session::after { right: -4px; }
-.md-dev-link { margin: -18px 0 26px; text-align: center; font-size: 15px; }
+.md-dev-link { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 8px 22px; margin: -18px 0 26px; text-align: center; font-size: 15px; }
+.moviedle .md-dev-link button { min-height: 40px; padding: 0 16px; border: 1px dashed var(--gold); border-radius: 5px; background: transparent; color: var(--gold-2); font-size: 15px; font-weight: 600; cursor: pointer; }
+.moviedle .md-dev-link button:hover { background: #d9a35b1a; }
 .md-dev-link a { color: var(--gold-2); text-decoration: underline; text-underline-offset: 4px; }
 .md-empty-day { max-width: 720px; margin: 0 auto; padding: 22px; border: 1px solid var(--line-2); border-radius: 8px; background: var(--panel); text-align: center; font-size: 19px; color: var(--soft); }
 
@@ -199,7 +201,7 @@
    underneath, showing a tab with its number and film. Hovering (or focusing) a
    ticket brings it to the front in place, so the pointer never loses it. */
 .moviedle .md-deck { --step: 58px; position: relative; z-index: 0; isolation: isolate; display: grid; margin: 26px 0 0; padding: 0 0 calc((var(--count) - 1) * var(--step)) calc((var(--count) - 1) * var(--shift, 24px)); list-style: none; }
-.moviedle .md-deck > li { position: relative; grid-area: 1 / 1; align-self: stretch; min-width: 0; z-index: calc(100 - var(--depth)); transform: translate(calc(var(--depth) * var(--shift, 24px) * -1), calc(var(--depth) * var(--step))); transition: transform .5s cubic-bezier(.2, .8, .3, 1), filter .25s; outline: none; }
+.moviedle .md-deck > li { position: relative; grid-area: 1 / 1; align-self: start; min-width: 0; z-index: calc(100 - var(--depth)); transform: translate(calc(var(--depth) * var(--shift, 24px) * -1), calc(var(--depth) * var(--step))); transition: transform .5s cubic-bezier(.2, .8, .3, 1), filter .25s; outline: none; }
 .moviedle .md-deck > li:not(.is-front) { filter: brightness(.86) sepia(.25) drop-shadow(-4px 0 6px #0006); cursor: zoom-in; }
 .moviedle .md-deck .ta-coupon::before, .moviedle .md-deck .ta-coupon::after { display: none; }
 /* In the deck the paper speaks for itself: no caption lines between stacked tickets. */
@@ -215,14 +217,21 @@
 .moviedle .md-deck .ta-history-entry { transition: transform .35s cubic-bezier(.2, .8, .3, 1), filter .35s; }
 .moviedle .md-deck:has(> li:not(.is-front):hover, > li:not(.is-front):focus-within) > li.is-front .ta-history-entry { transform: translateY(10px) scale(.99); filter: brightness(.7); }
 /* Under the top ticket the deck stays neat: older tickets lie whole, not in torn halves. */
-.moviedle .md-deck > li:not(.is-front) .ta-is-torn .ta-source { opacity: 1; }
-.moviedle .md-deck > li:not(.is-front) .ta-fragments { visibility: hidden; }
+/* Every ticket in the deck has the same height, so the steps line up. */
+.moviedle .md-deck .ta-paper { min-height: var(--paper-h, 0px); }
+/* The winner's box must not reserve room for its dropped stub: that empty space would
+   sit over the tickets below and steal their hover. The deck pads for it instead. */
+.moviedle .md-deck > li .ta-history-entry[data-kind='correct'] .ta-ticket-stage { margin-bottom: 0; }
+.moviedle .md-deck:has(> li.is-front [data-kind='correct']) { padding-bottom: calc((var(--count) - 1) * var(--step) + 120px); }
+/* Torn tickets lie in the deck with their halves pushed back together (the tear line
+   still shows); the halves part again when a ticket is pulled to the top. */
+.moviedle .md-deck .ta-fragment { transition: transform .45s cubic-bezier(.2, .8, .3, 1); }
+.moviedle .md-deck > li:not(.is-front):not(:hover):not(:focus-within) .ta-is-torn .ta-fragment { transform: none; }
 .moviedle .md-deck > li:focus-visible .ta-ticket-stage { outline: 2px solid var(--gold); outline-offset: 6px; }
 .md-deck-tab { position: absolute; left: 22px; bottom: 14px; display: flex; align-items: center; gap: 10px; max-width: calc(100% - 180px); padding: 6px 12px; border-radius: 4px; background: #191816e6; color: var(--text); font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
 .md-deck-tab b { color: var(--gold-2); font: 700 13px/1 var(--mono); letter-spacing: .08em; }
 .md-deck > li:hover .md-deck-tab, .md-deck > li:focus-within .md-deck-tab { opacity: 0; }
 .moviedle .md-deck-help { margin-top: 18px; text-align: center; font-size: 15px; color: var(--muted); }
-.moviedle .md-deck > li .ta-history-entry[data-kind='correct'] .ta-ticket-stage { margin-bottom: 124px; }
 
 /* Info dot over the barcode on every ticket stub. */
 .md-info { position: absolute; z-index: 6; right: 49px; bottom: 112px; }

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react';
 import type { Movie, MovieRepository } from '../../data/movies';
 import { AnimatedMovieTicket, type Run } from '../../shared/ui/movie-ticket/AnimatedMovieTicket';
 import { translator, useGameLanguage, type TicketLanguage } from '../../shared/ui/movie-ticket/language';
@@ -12,7 +12,7 @@ import { dayKey, formatCountdown, getDailyPuzzle, millisecondsToNextPuzzle, type
 import { isCompleted, isWon, revealAnswer, submitGuess } from './domain/game';
 import { MAX_HINTS, nextHint } from './domain/hints';
 import { browserStorage, loadSession, type GameSession } from './session';
-import { saveProgress, type ProgressStorage } from './storage';
+import { saveProgress, storageKey, type ProgressStorage } from './storage';
 import './moviedle.css';
 
 export interface MoviedlePageProps { repository: MovieRepository; manifest: DailyManifest; progressStorage?: ProgressStorage | null }
@@ -52,7 +52,11 @@ export function MoviedlePage({ repository, manifest, progressStorage }: Moviedle
             <span className="md-session-stub">00:00 UTC</span>
           </div>
         </section>
-        {import.meta.env.DEV && progressStorage === undefined && <p className="md-dev-link"><a href="/dev/moviedle">{t('Open test playground — reset and replay', 'Test sayfasını aç — sıfırla ve tekrar oyna')}</a></p>}
+        {import.meta.env.DEV && progressStorage === undefined && <p className="md-dev-link"><a href="/dev/moviedle">{t('Open test playground', 'Test sayfasını aç')}</a>{puzzle && <button type="button" onClick={() => {
+          // DEV only: forget today's progress on this device so the daily game can be replayed.
+          try { window.localStorage.removeItem(storageKey(puzzle)); } catch { /* storage blocked */ }
+          window.location.reload();
+        }}>{t('Reset today’s game (dev)', 'Bugünkü oyunu sıfırla (test)')}</button>}</p>}
         {puzzle ? <PuzzleGame key={puzzle.id} puzzle={puzzle} repository={repository} language={language} storage={progressStorage === undefined ? browserStorage() : progressStorage} refreshDay={() => setNow(new Date())} />
           : <p className="md-empty-day" role="status">{t('No puzzle has been published for this date. Please return after the schedule is updated.', 'Bu tarih için bulmaca yayımlanmamış. Takvim güncellendikten sonra tekrar gelin.')}</p>}
       </main>
@@ -73,6 +77,21 @@ function PuzzleGame({ puzzle, repository, refreshDay, language, storage }: { puz
   const loaded = session !== null;
   const completedNow = session ? isCompleted(session.progress, puzzle) : false;
   const slot = useRef<HTMLDivElement>(null);
+  const deck = useRef<HTMLOListElement>(null);
+  const guessTotal = session?.guesses.length ?? 0;
+  // Give every ticket in the deck the height of the tallest, so the stacked steps line up.
+  useLayoutEffect(() => {
+    const element = deck.current;
+    if (!element) return;
+    const measure = () => {
+      element.style.removeProperty('--paper-h');
+      const heights = [...element.querySelectorAll<HTMLElement>('.ta-source > .ta-paper')].map((paper) => paper.offsetHeight);
+      if (heights.length) element.style.setProperty('--paper-h', `${Math.max(...heights)}px`);
+    };
+    measure();
+    window.addEventListener('resize', measure);
+    return () => window.removeEventListener('resize', measure);
+  }, [guessTotal, language]);
   const [docked, setDocked] = useState(false);
   // Once the guess box scrolls away under the header it docks there, so a new
   // guess never needs a scroll back up. The slot keeps its height meanwhile.
@@ -180,7 +199,7 @@ function PuzzleGame({ puzzle, repository, refreshDay, language, storage }: { puz
       <section className="md-collection" aria-labelledby="guesses-title">
         <h2 id="guesses-title">{t('Your ticket collection', 'Bilet koleksiyonun')} <span>{guessCount}</span></h2>
         {session.guesses.length === 0 ? <div className="md-empty"><span aria-hidden="true">ADMIT ONE</span><p>{t('Your first ticket is waiting. Search for a film above.', 'İlk biletin seni bekliyor. Yukarıdan bir film ara.')}</p></div> : (<>
-          <ol className="md-deck" style={{ '--count': session.guesses.length, '--shift': `${Math.min(24, Math.floor(180 / Math.max(1, session.guesses.length - 1)))}px` } as CSSProperties}>
+          <ol ref={deck} className="md-deck" style={{ '--count': session.guesses.length, '--shift': `${Math.min(24, Math.floor(180 / Math.max(1, session.guesses.length - 1)))}px` } as CSSProperties}>
             {session.guesses.map((guess, index) => {
               const depth = session.guesses.length - 1 - index;
               const ticket = movieTicketData(guess, session.target, index + 1, language);
