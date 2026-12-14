@@ -343,3 +343,9 @@
 .cg-dock-close svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
 .cg-dock-close:hover { background: #ffffff0d; color: #fffaf0; }
 @media (prefers-reduced-motion: reduce) { .cg-form-slot.is-docked .cg-form { animation: none; } }
+
+/* Dev only: show the valid answers of every square. */
+.cg-dev { margin-top: 18px; text-align: center; }
+.cinema-grid .cg-dev button { min-height: 40px; padding: 0 16px; border: 1px dashed var(--gold); border-radius: 5px; background: transparent; color: var(--gold-2); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+.cinema-grid .cg-dev button:hover { background: #d9a35b1a; }
+.cg-dev-answers { border-top: 1px dashed var(--line-2); padding-top: 22px; }
