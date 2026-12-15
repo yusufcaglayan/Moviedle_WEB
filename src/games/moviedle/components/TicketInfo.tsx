@@ -37,7 +37,7 @@ export function TicketInfo({ language }: { language: TicketLanguage }) {
         <span><b className="md-key md-key-arrow" aria-hidden="true">↑↓</b>{t('Arrows point towards the hidden value', 'Oklar gizli filmin değerine yönelir')}</span>
       </span>
       <small>{t('Up to 3 genres and 2 studios are printed. Comparisons use the complete sets.', 'Biletlerde en fazla 3 tür ve 2 stüdyo gösterilir. Karşılaştırma tam kümelerle yapılır.')}</small>
-      <small>{t('IMDb & Letterboxd: licensed ratings are not available yet, so these clues show as unavailable.', 'IMDb ve Letterboxd: henüz lisanslı puan kaynağı yok, bu ipuçları veri eksik görünür.')}</small>
+      <small>{t('IMDb & Letterboxd ratings are loaded only when a film is guessed; unavailable values remain unknown.', 'IMDb ve Letterboxd puanları yalnızca film tahmin edildiğinde yüklenir; eksik değerler veri yok olarak kalır.')}</small>
     </span>
   </span>;
 }

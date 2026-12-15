@@ -19,7 +19,13 @@
       "wikimediaSitelinks": 170
     },
     "ratingSources": {
-      "imdb": null,
+      "imdb": {
+        "provider": "IMDb",
+        "rating": 7,
+        "url": "https://www.omdbapi.com/",
+        "retrievedAt": "2026-12-15T08:43:44.278Z",
+        "license": "OMDb API Terms"
+      },
       "letterboxd": null
     },
     "releaseYear": 2005,
@@ -53,7 +59,8 @@
     },
     "originalLanguages": [
       "English"
-    ]
+    ],
+    "imdbRating": 7
   },
   {
     "id": "Q134773",
@@ -267,8 +274,20 @@
       "wikimediaSitelinks": 133
     },
     "ratingSources": {
-      "imdb": null,
-      "letterboxd": null
+      "imdb": {
+        "provider": "IMDb",
+        "rating": 8.5,
+        "url": "https://www.omdbapi.com/",
+        "retrievedAt": "2026-12-15T09:14:30.142Z",
+        "license": "OMDb API Terms"
+      },
+      "letterboxd": {
+        "provider": "Letterboxd",
+        "rating": 4.23,
+        "url": "https://letterboxd.com/film/the-lion-king/",
+        "retrievedAt": "2026-12-15T09:38:43.577Z",
+        "license": "Letterboxd Terms of Use"
+      }
     },
     "releaseYear": 1994,
     "runtimeMinutes": 88,
@@ -300,7 +319,9 @@
     },
     "originalLanguages": [
       "English"
-    ]
+    ],
+    "imdbRating": 8.5,
+    "letterboxdRating": 4.23
   },
   {
     "id": "Q47703",
@@ -328,8 +349,20 @@
       "wikimediaSitelinks": 133
     },
     "ratingSources": {
-      "imdb": null,
-      "letterboxd": null
+      "imdb": {
+        "provider": "IMDb",
+        "rating": 9.2,
+        "url": "https://www.omdbapi.com/",
+        "retrievedAt": "2026-12-15T08:44:36.601Z",
+        "license": "OMDb API Terms"
+      },
+      "letterboxd": {
+        "provider": "Letterboxd",
+        "rating": 4.51,
+        "url": "https://letterboxd.com/film/the-godfather/",
+        "retrievedAt": "2026-12-15T09:38:43.657Z",
+        "license": "Letterboxd Terms of Use"
+      }
     },
     "releaseYear": 1972,
     "runtimeMinutes": 175,
@@ -369,7 +402,9 @@
     "originalLanguages": [
       "English",
       "Italian"
-    ]
+    ],
+    "imdbRating": 9.2,
+    "letterboxdRating": 4.51
   },
   {
     "id": "Q24871",
@@ -392,7 +427,13 @@
       "wikimediaSitelinks": 122
     },
     "ratingSources": {
-      "imdb": null,
+      "imdb": {
+        "provider": "IMDb",
+        "rating": 7.9,
+        "url": "https://www.omdbapi.com/",
+        "retrievedAt": "2026-12-15T08:43:22.730Z",
+        "license": "OMDb API Terms"
+      },
       "letterboxd": null
     },
     "releaseYear": 2009,
@@ -430,7 +471,8 @@
     "originalLanguages": [
       "Na'vi",
       "English"
-    ]
+    ],
+    "imdbRating": 7.9
   },
   {
     "id": "Q11252497",
@@ -459,7 +501,13 @@
         "retrievedAt": "2026-12-15T07:22:30.219Z",
         "license": "OMDb API Terms"
       },
-      "letterboxd": null
+      "letterboxd": {
+        "provider": "Letterboxd",
+        "rating": 2.78,
+        "url": "https://letterboxd.com/film/bad-cat/",
+        "retrievedAt": "2026-12-15T09:38:43.841Z",
+        "license": "Letterboxd Terms of Use"
+      }
     },
     "releaseYear": 2016,
     "runtimeMinutes": 85,
@@ -487,7 +535,8 @@
     },
     "originalLanguages": [
       "Turkish"
-    ]
+    ],
+    "letterboxdRating": 2.78
   },
   {
     "id": "Q134430",
@@ -512,7 +561,13 @@
       "wikimediaSitelinks": 121
     },
     "ratingSources": {
-      "imdb": null,
+      "imdb": {
+        "provider": "IMDb",
+        "rating": 7.6,
+        "url": "https://www.omdbapi.com/",
+        "retrievedAt": "2026-12-15T08:43:21.820Z",
+        "license": "OMDb API Terms"
+      },
       "letterboxd": null
     },
     "releaseYear": 1937,
@@ -548,7 +603,8 @@
     },
     "originalLanguages": [
       "English"
-    ]
+    ],
+    "imdbRating": 7.6
   },
   {
     "id": "Q171048",
@@ -758,7 +814,13 @@
       "wikimediaSitelinks": 113
     },
     "ratingSources": {
-      "imdb": null,
+      "imdb": {
+        "provider": "IMDb",
+        "rating": 7.3,
+        "url": "https://www.omdbapi.com/",
+        "retrievedAt": "2026-12-15T08:43:22.155Z",
+        "license": "OMDb API Terms"
+      },
       "letterboxd": null
     },
     "releaseYear": 1942,
@@ -796,7 +858,8 @@
     },
     "originalLanguages": [
       "English"
-    ]
+    ],
+    "imdbRating": 7.3
   },
   {
     "id": "Q483815",
@@ -884,7 +947,13 @@
       "wikimediaSitelinks": 110
     },
     "ratingSources": {
-      "imdb": null,
+      "imdb": {
+        "provider": "IMDb",
+        "rating": 8.6,
+        "url": "https://www.omdbapi.com/",
+        "retrievedAt": "2026-12-15T08:43:23.635Z",
+        "license": "OMDb API Terms"
+      },
       "letterboxd": null
     },
     "releaseYear": 2001,
@@ -918,7 +987,8 @@
     },
     "originalLanguages": [
       "Japanese"
-    ]
+    ],
+    "imdbRating": 8.6
   },
   {
     "id": "Q246283",
@@ -940,7 +1010,13 @@
       "wikimediaSitelinks": 110
     },
     "ratingSources": {
-      "imdb": null,
+      "imdb": {
+        "provider": "IMDb",
+        "rating": 7.4,
+        "url": "https://www.omdbapi.com/",
+        "retrievedAt": "2026-12-15T08:44:37.798Z",
+        "license": "OMDb API Terms"
+      },
       "letterboxd": null
     },
     "releaseYear": 2013,
@@ -975,7 +1051,8 @@
     },
     "originalLanguages": [
       "English"
-    ]
+    ],
+    "imdbRating": 7.4
   },
   {
     "id": "Q40895",
@@ -996,7 +1073,13 @@
       "wikimediaSitelinks": 109
     },
     "ratingSources": {
-      "imdb": null,
+      "imdb": {
+        "provider": "IMDb",
+        "rating": 7.2,
+        "url": "https://www.omdbapi.com/",
+        "retrievedAt": "2026-12-15T08:43:21.902Z",
+        "license": "OMDb API Terms"
+      },
       "letterboxd": null
     },
     "releaseYear": 1941,
@@ -1034,7 +1117,8 @@
     },
     "originalLanguages": [
       "English"
-    ]
+    ],
+    "imdbRating": 7.2
   },
   {
     "id": "Q128518",
@@ -1119,7 +1203,13 @@
       "wikimediaSitelinks": 107
     },
     "ratingSources": {
-      "imdb": null,
+      "imdb": {
+        "provider": "IMDb",
+        "rating": 8.8,
+        "url": "https://www.omdbapi.com/",
+        "retrievedAt": "2026-12-15T08:43:23.774Z",
+        "license": "OMDb API Terms"
+      },
       "letterboxd": null
     },
     "releaseYear": 1994,
@@ -1163,7 +1253,8 @@
     },
     "originalLanguages": [
       "English"
-    ]
+    ],
+    "imdbRating": 8.8
   },
   {
     "id": "Q132689",
@@ -1312,8 +1403,20 @@
       "wikimediaSitelinks": 107
     },
     "ratingSources": {
-      "imdb": null,
-      "letterboxd": null
+      "imdb": {
+        "provider": "IMDb",
+        "rating": 9.3,
+        "url": "https://www.omdbapi.com/",
+        "retrievedAt": "2026-12-15T08:51:47.222Z",
+        "license": "OMDb API Terms"
+      },
+      "letterboxd": {
+        "provider": "Letterboxd",
+        "rating": 4.6,
+        "url": "https://letterboxd.com/film/the-shawshank-redemption/",
+        "retrievedAt": "2026-12-15T09:41:04.525Z",
+        "license": "Letterboxd Terms of Use"
+      }
     },
     "releaseYear": 1994,
     "runtimeMinutes": 142,
@@ -1344,7 +1447,9 @@
     },
     "originalLanguages": [
       "English"
-    ]
+    ],
+    "imdbRating": 9.3,
+    "letterboxdRating": 4.6
   },
   {
     "id": "Q215518",
@@ -1478,7 +1583,13 @@
       "wikimediaSitelinks": 103
     },
     "ratingSources": {
-      "imdb": null,
+      "imdb": {
+        "provider": "IMDb",
+        "rating": 8.6,
+        "url": "https://www.omdbapi.com/",
+        "retrievedAt": "2026-12-15T08:43:24.110Z",
+        "license": "OMDb API Terms"
+      },
       "letterboxd": null
     },
     "releaseYear": 1991,
@@ -1516,7 +1627,8 @@
     },
     "originalLanguages": [
       "English"
-    ]
+    ],
+    "imdbRating": 8.6
   },
   {
     "id": "Q91540",
@@ -1538,7 +1650,13 @@
       "wikimediaSitelinks": 103
     },
     "ratingSources": {
-      "imdb": null,
+      "imdb": {
+        "provider": "IMDb",
+        "rating": 8.5,
+        "url": "https://www.omdbapi.com/",
+        "retrievedAt": "2026-12-15T08:44:37.967Z",
+        "license": "OMDb API Terms"
+      },
       "letterboxd": null
     },
     "releaseYear": 1985,
@@ -1571,7 +1689,8 @@
     },
     "originalLanguages": [
       "English"
-    ]
+    ],
+    "imdbRating": 8.5
   },
   {
     "id": "Q172284",
@@ -1596,7 +1715,13 @@
       "wikimediaSitelinks": 102
     },
     "ratingSources": {
-      "imdb": null,
+      "imdb": {
+        "provider": "IMDb",
+        "rating": 7.3,
+        "url": "https://www.omdbapi.com/",
+        "retrievedAt": "2026-12-15T08:43:25.713Z",
+        "license": "OMDb API Terms"
+      },
       "letterboxd": null
     },
     "releaseYear": 1955,
@@ -1629,7 +1754,8 @@
     },
     "originalLanguages": [
       "English"
-    ]
+    ],
+    "imdbRating": 7.3
   },
   {
     "id": "Q190050",
@@ -1652,7 +1778,13 @@
       "wikimediaSitelinks": 102
     },
     "ratingSources": {
-      "imdb": null,
+      "imdb": {
+        "provider": "IMDb",
+        "rating": 8.8,
+        "url": "https://www.omdbapi.com/",
+        "retrievedAt": "2026-12-15T08:44:36.515Z",
+        "license": "OMDb API Terms"
+      },
       "letterboxd": null
     },
     "releaseYear": 1999,
@@ -1685,7 +1817,8 @@
     },
     "originalLanguages": [
       "English"
-    ]
+    ],
+    "imdbRating": 8.8
   },
   {
     "id": "Q483941",
@@ -1773,7 +1906,13 @@
       "wikimediaSitelinks": 100
     },
     "ratingSources": {
-      "imdb": null,
+      "imdb": {
+        "provider": "IMDb",
+        "rating": 8.1,
+        "url": "https://www.omdbapi.com/",
+        "retrievedAt": "2026-12-15T08:43:45.327Z",
+        "license": "OMDb API Terms"
+      },
       "letterboxd": null
     },
     "releaseYear": 1984,
@@ -1821,7 +1960,8 @@
     },
     "originalLanguages": [
       "English"
-    ]
+    ],
+    "imdbRating": 8.1
   },
   {
     "id": "Q179673",
@@ -1900,8 +2040,20 @@
       "wikimediaSitelinks": 100
     },
     "ratingSources": {
-      "imdb": null,
-      "letterboxd": null
+      "imdb": {
+        "provider": "IMDb",
+        "rating": 6.6,
+        "url": "https://www.omdbapi.com/",
+        "retrievedAt": "2026-12-15T08:43:24.926Z",
+        "license": "OMDb API Terms"
+      },
+      "letterboxd": {
+        "provider": "Letterboxd",
+        "rating": 3.32,
+        "url": "https://letterboxd.com/film/oliver-company/",
+        "retrievedAt": "2026-12-15T09:38:43.749Z",
+        "license": "Letterboxd Terms of Use"
+      }
     },
     "releaseYear": 1988,
     "runtimeMinutes": 72,
@@ -1935,7 +2087,9 @@
     },
     "originalLanguages": [
       "English"
-    ]
+    ],
+    "imdbRating": 6.6,
+    "letterboxdRating": 3.32
   },
   {
     "id": "Q102438",
@@ -1958,7 +2112,13 @@
       "wikimediaSitelinks": 99
     },
     "ratingSources": {
-      "imdb": null,
+      "imdb": {
+        "provider": "IMDb",
+        "rating": 7.7,
+        "url": "https://www.omdbapi.com/",
+        "retrievedAt": "2026-12-15T08:45:01.337Z",
+        "license": "OMDb API Terms"
+      },
       "letterboxd": null
     },
     "releaseYear": 2001,
@@ -1992,7 +2152,8 @@
     },
     "originalLanguages": [
       "English"
-    ]
+    ],
+    "imdbRating": 7.7
   },
   {
     "id": "Q167726",
@@ -2185,7 +2346,13 @@
       "wikimediaSitelinks": 98
     },
     "ratingSources": {
-      "imdb": null,
+      "imdb": {
+        "provider": "IMDb",
+        "rating": 8.1,
+        "url": "https://www.omdbapi.com/",
+        "retrievedAt": "2026-12-15T08:45:06.394Z",
+        "license": "OMDb API Terms"
+      },
       "letterboxd": null
     },
     "releaseYear": 2005,
@@ -2225,7 +2392,8 @@
     },
     "originalLanguages": [
       "English"
-    ]
+    ],
+    "imdbRating": 8.1
   },
   {
     "id": "Q104905",
@@ -2312,7 +2480,13 @@
       "wikimediaSitelinks": 97
     },
     "ratingSources": {
-      "imdb": null,
+      "imdb": {
+        "provider": "IMDb",
+        "rating": 8.9,
+        "url": "https://www.omdbapi.com/",
+        "retrievedAt": "2026-12-15T08:44:39.536Z",
+        "license": "OMDb API Terms"
+      },
       "letterboxd": null
     },
     "releaseYear": 2001,
@@ -2347,7 +2521,8 @@
     },
     "originalLanguages": [
       "English"
-    ]
+    ],
+    "imdbRating": 8.9
   },
   {
     "id": "Q15270647",
@@ -2618,7 +2793,13 @@
       "wikimediaSitelinks": 96
     },
     "ratingSources": {
-      "imdb": null,
+      "imdb": {
+        "provider": "IMDb",
+        "rating": 8.6,
+        "url": "https://www.omdbapi.com/",
+        "retrievedAt": "2026-12-15T08:43:45.458Z",
+        "license": "OMDb API Terms"
+      },
       "letterboxd": null
     },
     "releaseYear": 1977,
@@ -2650,7 +2831,8 @@
     },
     "originalLanguages": [
       "English"
-    ]
+    ],
+    "imdbRating": 8.6
   },
   {
     "id": "Q182218",
@@ -2676,7 +2858,13 @@
       "wikimediaSitelinks": 96
     },
     "ratingSources": {
-      "imdb": null,
+      "imdb": {
+        "provider": "IMDb",
+        "rating": 8,
+        "url": "https://www.omdbapi.com/",
+        "retrievedAt": "2026-12-15T08:43:27.774Z",
+        "license": "OMDb API Terms"
+      },
       "letterboxd": null
     },
     "releaseYear": 2012,
@@ -2710,7 +2898,8 @@
     },
     "originalLanguages": [
       "English"
-    ]
+    ],
+    "imdbRating": 8
   },
   {
     "id": "Q37785",
@@ -2795,7 +2984,13 @@
       "wikimediaSitelinks": 95
     },
     "ratingSources": {
-      "imdb": null,
+      "imdb": {
+        "provider": "IMDb",
+        "rating": 8.8,
+        "url": "https://www.omdbapi.com/",
+        "retrievedAt": "2026-12-15T08:44:39.403Z",
+        "license": "OMDb API Terms"
+      },
       "letterboxd": null
     },
     "releaseYear": 1966,
@@ -2831,7 +3026,8 @@
     },
     "originalLanguages": [
       "Italian"
-    ]
+    ],
+    "imdbRating": 8.8
   },
   {
     "id": "Q102244",
@@ -2853,8 +3049,20 @@
       "wikimediaSitelinks": 94
     },
     "ratingSources": {
-      "imdb": null,
-      "letterboxd": null
+      "imdb": {
+        "provider": "IMDb",
+        "rating": 7.5,
+        "url": "https://www.omdbapi.com/",
+        "retrievedAt": "2026-12-15T08:43:45.903Z",
+        "license": "OMDb API Terms"
+      },
+      "letterboxd": {
+        "provider": "Letterboxd",
+        "rating": 3.66,
+        "url": "https://letterboxd.com/film/harry-potter-and-the-chamber-of-secrets/",
+        "retrievedAt": "2026-12-15T09:46:42.667Z",
+        "license": "Letterboxd Terms of Use"
+      }
     },
     "releaseYear": 2002,
     "runtimeMinutes": 161,
@@ -2886,7 +3094,9 @@
     },
     "originalLanguages": [
       "English"
-    ]
+    ],
+    "imdbRating": 7.5,
+    "letterboxdRating": 3.66
   },
   {
     "id": "Q103372692",
@@ -2963,7 +3173,13 @@
       "wikimediaSitelinks": 94
     },
     "ratingSources": {
-      "imdb": null,
+      "imdb": {
+        "provider": "IMDb",
+        "rating": 7.3,
+        "url": "https://www.omdbapi.com/",
+        "retrievedAt": "2026-12-15T08:43:44.782Z",
+        "license": "OMDb API Terms"
+      },
       "letterboxd": null
     },
     "releaseYear": 1961,
@@ -2998,7 +3214,8 @@
     },
     "originalLanguages": [
       "English"
-    ]
+    ],
+    "imdbRating": 7.3
   },
   {
     "id": "Q199839",
@@ -3020,7 +3237,13 @@
       "wikimediaSitelinks": 94
     },
     "ratingSources": {
-      "imdb": null,
+      "imdb": {
+        "provider": "IMDb",
+        "rating": 7.6,
+        "url": "https://www.omdbapi.com/",
+        "retrievedAt": "2026-12-15T08:43:27.177Z",
+        "license": "OMDb API Terms"
+      },
       "letterboxd": null
     },
     "releaseYear": 1967,
@@ -3049,7 +3272,8 @@
     },
     "originalLanguages": [
       "English"
-    ]
+    ],
+    "imdbRating": 7.6
   },
   {
     "id": "Q131074",
@@ -3073,7 +3297,13 @@
       "wikimediaSitelinks": 93
     },
     "ratingSources": {
-      "imdb": null,
+      "imdb": {
+        "provider": "IMDb",
+        "rating": 9,
+        "url": "https://www.omdbapi.com/",
+        "retrievedAt": "2026-12-15T08:45:00.918Z",
+        "license": "OMDb API Terms"
+      },
       "letterboxd": null
     },
     "releaseYear": 2003,
@@ -3106,7 +3336,8 @@
     },
     "originalLanguages": [
       "English"
-    ]
+    ],
+    "imdbRating": 9
   },
   {
     "id": "Q170564",
@@ -3131,7 +3362,13 @@
       "wikimediaSitelinks": 93
     },
     "ratingSources": {
-      "imdb": null,
+      "imdb": {
+        "provider": "IMDb",
+        "rating": 8.6,
+        "url": "https://www.omdbapi.com/",
+        "retrievedAt": "2026-12-15T08:43:45.680Z",
+        "license": "OMDb API Terms"
+      },
       "letterboxd": null
     },
     "releaseYear": 1991,
@@ -3177,7 +3414,8 @@
     },
     "originalLanguages": [
       "English"
-    ]
+    ],
+    "imdbRating": 8.6
   },
   {
     "id": "Q132863",
@@ -3199,7 +3437,13 @@
       "wikimediaSitelinks": 92
     },
     "ratingSources": {
-      "imdb": null,
+      "imdb": {
+        "provider": "IMDb",
+        "rating": 8.2,
+        "url": "https://www.omdbapi.com/",
+        "retrievedAt": "2026-12-15T08:43:46.626Z",
+        "license": "OMDb API Terms"
+      },
       "letterboxd": null
     },
     "releaseYear": 2003,
@@ -3232,7 +3476,8 @@
     },
     "originalLanguages": [
       "English"
-    ]
+    ],
+    "imdbRating": 8.2
   },
   {
     "id": "Q162729",
@@ -3309,7 +3554,13 @@
       "wikimediaSitelinks": 92
     },
     "ratingSources": {
-      "imdb": null,
+      "imdb": {
+        "provider": "IMDb",
+        "rating": 7.7,
+        "url": "https://www.omdbapi.com/",
+        "retrievedAt": "2026-12-15T08:43:51.802Z",
+        "license": "OMDb API Terms"
+      },
       "letterboxd": null
     },
     "releaseYear": 2010,
@@ -3341,7 +3592,8 @@
     },
     "originalLanguages": [
       "English"
-    ]
+    ],
+    "imdbRating": 7.7
   },
   {
     "id": "Q165713",
@@ -3370,7 +3622,13 @@
       "wikimediaSitelinks": 91
     },
     "ratingSources": {
-      "imdb": null,
+      "imdb": {
+        "provider": "IMDb",
+        "rating": 6.5,
+        "url": "https://www.omdbapi.com/",
+        "retrievedAt": "2026-12-15T08:43:52.421Z",
+        "license": "OMDb API Terms"
+      },
       "letterboxd": null
     },
     "releaseYear": 1999,
@@ -3401,7 +3659,8 @@
     },
     "originalLanguages": [
       "English"
-    ]
+    ],
+    "imdbRating": 6.5
   },
   {
     "id": "Q486609",
@@ -3480,7 +3739,13 @@
       "wikimediaSitelinks": 90
     },
     "ratingSources": {
-      "imdb": null,
+      "imdb": {
+        "provider": "IMDb",
+        "rating": 7.7,
+        "url": "https://www.omdbapi.com/",
+        "retrievedAt": "2026-12-15T08:44:39.668Z",
+        "license": "OMDb API Terms"
+      },
       "letterboxd": null
     },
     "releaseYear": 2005,
@@ -3512,7 +3777,8 @@
     },
     "originalLanguages": [
       "English"
-    ]
+    ],
+    "imdbRating": 7.7
   },
   {
     "id": "Q102448",
@@ -3599,7 +3865,13 @@
       "wikimediaSitelinks": 90
     },
     "ratingSources": {
-      "imdb": null,
+      "imdb": {
+        "provider": "IMDb",
+        "rating": 8.3,
+        "url": "https://www.omdbapi.com/",
+        "retrievedAt": "2026-12-15T08:43:51.382Z",
+        "license": "OMDb API Terms"
+      },
       "letterboxd": null
     },
     "releaseYear": 1968,
@@ -3631,7 +3903,8 @@
     },
     "originalLanguages": [
       "English"
-    ]
+    ],
+    "imdbRating": 8.3
   },
   {
     "id": "Q170035",
@@ -3710,7 +3983,13 @@
       "wikimediaSitelinks": 90
     },
     "ratingSources": {
-      "imdb": null,
+      "imdb": {
+        "provider": "IMDb",
+        "rating": 7.6,
+        "url": "https://www.omdbapi.com/",
+        "retrievedAt": "2026-12-15T08:43:52.630Z",
+        "license": "OMDb API Terms"
+      },
       "letterboxd": null
     },
     "releaseYear": 2016,
@@ -3746,7 +4025,8 @@
     },
     "originalLanguages": [
       "English"
-    ]
+    ],
+    "imdbRating": 7.6
   },
   {
     "id": "Q215617",
@@ -3827,7 +4107,13 @@
       "wikimediaSitelinks": 90
     },
     "ratingSources": {
-      "imdb": null,
+      "imdb": {
+        "provider": "IMDb",
+        "rating": 8.4,
+        "url": "https://www.omdbapi.com/",
+        "retrievedAt": "2026-12-15T08:43:52.301Z",
+        "license": "OMDb API Terms"
+      },
       "letterboxd": null
     },
     "releaseYear": 2019,
@@ -3859,7 +4145,8 @@
     },
     "originalLanguages": [
       "English"
-    ]
+    ],
+    "imdbRating": 8.4
   },
   {
     "id": "Q46717",
@@ -3888,7 +4175,13 @@
       "wikimediaSitelinks": 90
     },
     "ratingSources": {
-      "imdb": null,
+      "imdb": {
+        "provider": "IMDb",
+        "rating": 8.1,
+        "url": "https://www.omdbapi.com/",
+        "retrievedAt": "2026-12-15T08:45:02.059Z",
+        "license": "OMDb API Terms"
+      },
       "letterboxd": null
     },
     "releaseYear": 2003,
@@ -3924,7 +4217,8 @@
     },
     "originalLanguages": [
       "English"
-    ]
+    ],
+    "imdbRating": 8.1
   },
   {
     "id": "Q125076",
@@ -4003,7 +4297,13 @@
       "wikimediaSitelinks": 89
     },
     "ratingSources": {
-      "imdb": null,
+      "imdb": {
+        "provider": "IMDb",
+        "rating": 7.6,
+        "url": "https://www.omdbapi.com/",
+        "retrievedAt": "2026-12-15T08:43:53.382Z",
+        "license": "OMDb API Terms"
+      },
       "letterboxd": null
     },
     "releaseYear": 2009,
@@ -4034,7 +4334,8 @@
     },
     "originalLanguages": [
       "English"
-    ]
+    ],
+    "imdbRating": 7.6
   },
   {
     "id": "Q187266",
@@ -4115,7 +4416,13 @@
       "wikimediaSitelinks": 88
     },
     "ratingSources": {
-      "imdb": null,
+      "imdb": {
+        "provider": "IMDb",
+        "rating": 7.5,
+        "url": "https://www.omdbapi.com/",
+        "retrievedAt": "2026-12-15T08:44:36.898Z",
+        "license": "OMDb API Terms"
+      },
       "letterboxd": null
     },
     "releaseYear": 2007,
@@ -4146,7 +4453,8 @@
     },
     "originalLanguages": [
       "English"
-    ]
+    ],
+    "imdbRating": 7.5
   },
   {
     "id": "Q164963",
@@ -4170,7 +4478,13 @@
       "wikimediaSitelinks": 88
     },
     "ratingSources": {
-      "imdb": null,
+      "imdb": {
+        "provider": "IMDb",
+        "rating": 8.8,
+        "url": "https://www.omdbapi.com/",
+        "retrievedAt": "2026-12-15T08:45:01.947Z",
+        "license": "OMDb API Terms"
+      },
       "letterboxd": null
     },
     "releaseYear": 2002,
@@ -4204,7 +4518,8 @@
     },
     "originalLanguages": [
       "English"
-    ]
+    ],
+    "imdbRating": 8.8
   },
   {
     "id": "Q187726",
@@ -4283,7 +4598,13 @@
       "wikimediaSitelinks": 87
     },
     "ratingSources": {
-      "imdb": null,
+      "imdb": {
+        "provider": "IMDb",
+        "rating": 7.6,
+        "url": "https://www.omdbapi.com/",
+        "retrievedAt": "2026-12-15T08:45:02.275Z",
+        "license": "OMDb API Terms"
+      },
       "letterboxd": null
     },
     "releaseYear": 2008,
@@ -4318,7 +4639,8 @@
     },
     "originalLanguages": [
       "English"
-    ]
+    ],
+    "imdbRating": 7.6
   },
   {
     "id": "Q165817",
@@ -4557,7 +4879,13 @@
       "wikimediaSitelinks": 86
     },
     "ratingSources": {
-      "imdb": null,
+      "imdb": {
+        "provider": "IMDb",
+        "rating": 8.2,
+        "url": "https://www.omdbapi.com/",
+        "retrievedAt": "2026-12-15T08:45:03.181Z",
+        "license": "OMDb API Terms"
+      },
       "letterboxd": null
     },
     "releaseYear": 2001,
@@ -4588,7 +4916,8 @@
     },
     "originalLanguages": [
       "English"
-    ]
+    ],
+    "imdbRating": 8.2
   },
   {
     "id": "Q184768",
@@ -4618,7 +4947,13 @@
       "wikimediaSitelinks": 86
     },
     "ratingSources": {
-      "imdb": null,
+      "imdb": {
+        "provider": "IMDb",
+        "rating": 9,
+        "url": "https://www.omdbapi.com/",
+        "retrievedAt": "2026-12-15T08:45:03.033Z",
+        "license": "OMDb API Terms"
+      },
       "letterboxd": null
     },
     "releaseYear": 1974,
@@ -4661,7 +4996,8 @@
     "originalLanguages": [
       "English",
       "Sicilian"
-    ]
+    ],
+    "imdbRating": 9
   },
   {
     "id": "Q187278",
@@ -4740,7 +5076,13 @@
       "wikimediaSitelinks": 86
     },
     "ratingSources": {
-      "imdb": null,
+      "imdb": {
+        "provider": "IMDb",
+        "rating": 8.4,
+        "url": "https://www.omdbapi.com/",
+        "retrievedAt": "2026-12-15T08:45:11.977Z",
+        "license": "OMDb API Terms"
+      },
       "letterboxd": null
     },
     "releaseYear": 2018,
@@ -4773,7 +5115,8 @@
     },
     "originalLanguages": [
       "English"
-    ]
+    ],
+    "imdbRating": 8.4
   },
   {
     "id": "Q42051",
@@ -4812,7 +5155,13 @@
       "wikimediaSitelinks": 86
     },
     "ratingSources": {
-      "imdb": null,
+      "imdb": {
+        "provider": "IMDb",
+        "rating": 7.7,
+        "url": "https://www.omdbapi.com/",
+        "retrievedAt": "2026-12-15T08:45:08.507Z",
+        "license": "OMDb API Terms"
+      },
       "letterboxd": null
     },
     "releaseYear": 2005,
@@ -4846,7 +5195,8 @@
     },
     "originalLanguages": [
       "English"
-    ]
+    ],
+    "imdbRating": 7.7
   },
   {
     "id": "Q6144664",
@@ -5098,7 +5448,13 @@
       "wikimediaSitelinks": 85
     },
     "ratingSources": {
-      "imdb": null,
+      "imdb": {
+        "provider": "IMDb",
+        "rating": 7.2,
+        "url": "https://www.omdbapi.com/",
+        "retrievedAt": "2026-12-15T08:45:06.465Z",
+        "license": "OMDb API Terms"
+      },
       "letterboxd": null
     },
     "releaseYear": 2007,
@@ -5135,7 +5491,8 @@
     },
     "originalLanguages": [
       "English"
-    ]
+    ],
+    "imdbRating": 7.2
   },
   {
     "id": "Q161087",
@@ -5160,7 +5517,13 @@
       "wikimediaSitelinks": 84
     },
     "ratingSources": {
-      "imdb": null,
+      "imdb": {
+        "provider": "IMDb",
+        "rating": 7.4,
+        "url": "https://www.omdbapi.com/",
+        "retrievedAt": "2026-12-15T08:43:25.868Z",
+        "license": "OMDb API Terms"
+      },
       "letterboxd": null
     },
     "releaseYear": 2006,
@@ -5196,7 +5559,8 @@
     },
     "originalLanguages": [
       "English"
-    ]
+    ],
+    "imdbRating": 7.4
   },
   {
     "id": "Q181795",
@@ -5289,7 +5653,13 @@
       "wikimediaSitelinks": 84
     },
     "ratingSources": {
-      "imdb": null,
+      "imdb": {
+        "provider": "IMDb",
+        "rating": 8.4,
+        "url": "https://www.omdbapi.com/",
+        "retrievedAt": "2026-12-15T08:45:06.750Z",
+        "license": "OMDb API Terms"
+      },
       "letterboxd": null
     },
     "releaseYear": 1979,
@@ -5330,7 +5700,8 @@
     },
     "originalLanguages": [
       "English"
-    ]
+    ],
+    "imdbRating": 8.4
   },
   {
     "id": "Q184843",
@@ -5879,7 +6250,13 @@
       "wikimediaSitelinks": 83
     },
     "ratingSources": {
-      "imdb": null,
+      "imdb": {
+        "provider": "IMDb",
+        "rating": 8.3,
+        "url": "https://www.omdbapi.com/",
+        "retrievedAt": "2026-12-15T08:45:08.138Z",
+        "license": "OMDb API Terms"
+      },
       "letterboxd": null
     },
     "releaseYear": 1983,
@@ -5911,7 +6288,8 @@
     },
     "originalLanguages": [
       "English"
-    ]
+    ],
+    "imdbRating": 8.3
   },
   {
     "id": "Q271189",
@@ -5986,7 +6364,13 @@
       "wikimediaSitelinks": 83
     },
     "ratingSources": {
-      "imdb": null,
+      "imdb": {
+        "provider": "IMDb",
+        "rating": 7.7,
+        "url": "https://www.omdbapi.com/",
+        "retrievedAt": "2026-12-15T08:45:07.452Z",
+        "license": "OMDb API Terms"
+      },
       "letterboxd": null
     },
     "releaseYear": 1940,
@@ -6029,7 +6413,8 @@
     },
     "originalLanguages": [
       "English"
-    ]
+    ],
+    "imdbRating": 7.7
   },
   {
     "id": "Q105031",
@@ -6171,7 +6556,13 @@
       "wikimediaSitelinks": 82
     },
     "ratingSources": {
-      "imdb": null,
+      "imdb": {
+        "provider": "IMDb",
+        "rating": 6.6,
+        "url": "https://www.omdbapi.com/",
+        "retrievedAt": "2026-12-15T08:45:08.265Z",
+        "license": "OMDb API Terms"
+      },
       "letterboxd": null
     },
     "releaseYear": 2002,
@@ -6204,7 +6595,8 @@
     },
     "originalLanguages": [
       "English"
-    ]
+    ],
+    "imdbRating": 6.6
   },
   {
     "id": "Q182153",
@@ -6507,7 +6899,13 @@
       "wikimediaSitelinks": 81
     },
     "ratingSources": {
-      "imdb": null,
+      "imdb": {
+        "provider": "IMDb",
+        "rating": 7.2,
+        "url": "https://www.omdbapi.com/",
+        "retrievedAt": "2026-12-15T08:45:11.628Z",
+        "license": "OMDb API Terms"
+      },
       "letterboxd": null
     },
     "releaseYear": 2009,
@@ -6540,7 +6938,8 @@
     },
     "originalLanguages": [
       "English"
-    ]
+    ],
+    "imdbRating": 7.2
   },
   {
     "id": "Q190086",
@@ -6875,7 +7274,13 @@
       "wikimediaSitelinks": 80
     },
     "ratingSources": {
-      "imdb": null,
+      "imdb": {
+        "provider": "IMDb",
+        "rating": 8.4,
+        "url": "https://www.omdbapi.com/",
+        "retrievedAt": "2026-12-15T08:45:11.703Z",
+        "license": "OMDb API Terms"
+      },
       "letterboxd": null
     },
     "releaseYear": 1981,
@@ -6904,7 +7309,8 @@
     },
     "originalLanguages": [
       "English"
-    ]
+    ],
+    "imdbRating": 8.4
   },
   {
     "id": "Q19355",
@@ -6928,7 +7334,13 @@
       "wikimediaSitelinks": 80
     },
     "ratingSources": {
-      "imdb": null,
+      "imdb": {
+        "provider": "IMDb",
+        "rating": 8.6,
+        "url": "https://www.omdbapi.com/",
+        "retrievedAt": "2026-12-15T08:45:12.721Z",
+        "license": "OMDb API Terms"
+      },
       "letterboxd": null
     },
     "releaseYear": 1997,
@@ -6960,7 +7372,8 @@
     "originalLanguages": [
       "Italian",
       "German"
-    ]
+    ],
+    "imdbRating": 8.6
   },
   {
     "id": "Q20751338",
@@ -7104,7 +7517,13 @@
       "wikimediaSitelinks": 79
     },
     "ratingSources": {
-      "imdb": null,
+      "imdb": {
+        "provider": "IMDb",
+        "rating": 8.3,
+        "url": "https://www.omdbapi.com/",
+        "retrievedAt": "2026-12-15T08:45:12.956Z",
+        "license": "OMDb API Terms"
+      },
       "letterboxd": null
     },
     "releaseYear": 1962,
@@ -7138,7 +7557,8 @@
     },
     "originalLanguages": [
       "English"
-    ]
+    ],
+    "imdbRating": 8.3
   },
   {
     "id": "Q25139",
@@ -7217,7 +7637,13 @@
       "wikimediaSitelinks": 79
     },
     "ratingSources": {
-      "imdb": null,
+      "imdb": {
+        "provider": "IMDb",
+        "rating": 6.9,
+        "url": "https://www.omdbapi.com/",
+        "retrievedAt": "2026-12-15T08:45:12.622Z",
+        "license": "OMDb API Terms"
+      },
       "letterboxd": null
     },
     "releaseYear": 2011,
@@ -7250,7 +7676,8 @@
     },
     "originalLanguages": [
       "English"
-    ]
+    ],
+    "imdbRating": 6.9
   },
   {
     "id": "Q47221",
@@ -7511,7 +7938,13 @@
       "wikimediaSitelinks": 78
     },
     "ratingSources": {
-      "imdb": null,
+      "imdb": {
+        "provider": "IMDb",
+        "rating": 8,
+        "url": "https://www.omdbapi.com/",
+        "retrievedAt": "2026-12-15T09:14:50.789Z",
+        "license": "OMDb API Terms"
+      },
       "letterboxd": null
     },
     "releaseYear": 2010,
@@ -7543,7 +7976,8 @@
     },
     "originalLanguages": [
       "English"
-    ]
+    ],
+    "imdbRating": 8
   },
   {
     "id": "Q163038",
@@ -7567,7 +8001,13 @@
       "wikimediaSitelinks": 78
     },
     "ratingSources": {
-      "imdb": null,
+      "imdb": {
+        "provider": "IMDb",
+        "rating": 8.5,
+        "url": "https://www.omdbapi.com/",
+        "retrievedAt": "2026-12-15T09:08:58.278Z",
+        "license": "OMDb API Terms"
+      },
       "letterboxd": null
     },
     "releaseYear": 1960,
@@ -7609,7 +8049,8 @@
     },
     "originalLanguages": [
       "English"
-    ]
+    ],
+    "imdbRating": 8.5
   },
   {
     "id": "Q171669",
@@ -7632,7 +8073,13 @@
       "wikimediaSitelinks": 78
     },
     "ratingSources": {
-      "imdb": null,
+      "imdb": {
+        "provider": "IMDb",
+        "rating": 8.6,
+        "url": "https://www.omdbapi.com/",
+        "retrievedAt": "2026-12-15T08:45:13.678Z",
+        "license": "OMDb API Terms"
+      },
       "letterboxd": null
     },
     "releaseYear": 1975,
@@ -7664,7 +8111,8 @@
     },
     "originalLanguages": [
       "English"
-    ]
+    ],
+    "imdbRating": 8.6
   },
   {
     "id": "Q180098",
@@ -28605,7 +29053,13 @@
       "wikimediaSitelinks": 59
     },
     "ratingSources": {
-      "imdb": null,
+      "imdb": {
+        "provider": "IMDb",
+        "rating": 7.6,
+        "url": "https://www.omdbapi.com/",
+        "retrievedAt": "2026-12-15T08:55:38.477Z",
+        "license": "OMDb API Terms"
+      },
       "letterboxd": null
     },
     "releaseYear": 2000,
@@ -28640,7 +29094,8 @@
     },
     "originalLanguages": [
       "English"
-    ]
+    ],
+    "imdbRating": 7.6
   },
   {
     "id": "Q156608",
@@ -30783,7 +31238,13 @@
       "wikimediaSitelinks": 58
     },
     "ratingSources": {
-      "imdb": null,
+      "imdb": {
+        "provider": "IMDb",
+        "rating": 5.3,
+        "url": "https://www.omdbapi.com/",
+        "retrievedAt": "2026-12-15T08:56:05.090Z",
+        "license": "OMDb API Terms"
+      },
       "letterboxd": null
     },
     "releaseYear": 2006,
@@ -30817,7 +31278,8 @@
     },
     "originalLanguages": [
       "English"
-    ]
+    ],
+    "imdbRating": 5.3
   },
   {
     "id": "Q19590955",
@@ -30842,8 +31304,20 @@
       "wikimediaSitelinks": 58
     },
     "ratingSources": {
-      "imdb": null,
-      "letterboxd": null
+      "imdb": {
+        "provider": "IMDb",
+        "rating": 7.8,
+        "url": "https://www.omdbapi.com/",
+        "retrievedAt": "2026-12-15T09:16:43.510Z",
+        "license": "OMDb API Terms"
+      },
+      "letterboxd": {
+        "provider": "Letterboxd",
+        "rating": 3.85,
+        "url": "https://letterboxd.com/film/rogue-one-a-star-wars-story/",
+        "retrievedAt": "2026-12-15T09:38:43.929Z",
+        "license": "Letterboxd Terms of Use"
+      }
     },
     "releaseYear": 2016,
     "runtimeMinutes": 133,
@@ -30874,7 +31348,9 @@
     },
     "originalLanguages": [
       "English"
-    ]
+    ],
+    "imdbRating": 7.8,
+    "letterboxdRating": 3.85
   },
   {
     "id": "Q200889",
@@ -173980,7 +174456,13 @@
         "retrievedAt": "2026-12-15T07:18:00.869Z",
         "license": "OMDb API Terms"
       },
-      "letterboxd": null
+      "letterboxd": {
+        "provider": "Letterboxd",
+        "rating": 3.7,
+        "url": "https://letterboxd.com/film/fjord-2026/",
+        "retrievedAt": "2026-12-15T09:54:17.454Z",
+        "license": "Letterboxd Terms of Use"
+      }
     },
     "releaseYear": 2026,
     "runtimeMinutes": 146,
@@ -174012,7 +174494,8 @@
       "English",
       "Romanian",
       "Norwegian"
-    ]
+    ],
+    "letterboxdRating": 3.7
   },
   {
     "id": "Q1471325",

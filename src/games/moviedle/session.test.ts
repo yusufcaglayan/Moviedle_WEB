@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createLocalMovieRepository } from '../../data/movies';
+import { letterboxdRating, parseMovie } from '../../data/movies/movie';
 import { getDailyPuzzle } from './domain/daily';
 import { loadSession } from './session';
 import { saveProgress, storageKey, type ProgressStorage } from './storage';
@@ -46,5 +47,39 @@ describe('oturum yükleme', () => {
 
   it('manifestteki film yoksa sessizce başka film seçmez', async () => {
     await expect(loadSession(repository, null, { ...puzzle, movieId: 'missing' })).rejects.toThrow('katalogda bulunamadı');
+  });
+
+  it('günün hedefinin eksik Letterboxd puanını yüklerken mevcut IMDb puanını yeniden sorgulamaz', async () => {
+    const target = parseMovie({
+      ...syntheticMovie,
+      id: 'Q123',
+      title: 'Daily target',
+      imdbRating: 8.4,
+      letterboxdRating: null,
+      externalIds: { imdb: 'tt1234567', tmdb: null },
+    });
+    let hydrationCalls = 0;
+    const hydratedRepository = createLocalMovieRepository([target], async (candidate) => {
+      hydrationCalls += 1;
+      return {
+        ...candidate,
+        letterboxdRating: letterboxdRating(4.2),
+        ratingSources: {
+          imdb: candidate.ratingSources?.imdb ?? null,
+          letterboxd: {
+            provider: 'Letterboxd',
+            rating: 4.2,
+            url: 'https://letterboxd.com/film/daily-target/',
+            retrievedAt: '2026-12-15T00:00:00.000Z',
+            license: 'Letterboxd Terms of Use',
+          },
+        },
+      };
+    });
+
+    const session = await loadSession(hydratedRepository, null, { ...puzzle, movieId: target.id });
+    expect(session.target.letterboxdRating).toBe(4.2);
+    expect(session.target.imdbRating).toBe(8.4);
+    expect(hydrationCalls).toBe(1);
   });
 });

@@ -72,6 +72,7 @@ function PuzzleGame({ puzzle, repository, refreshDay, language, storage }: { puz
   const onAnimationComplete = useCallback(() => {}, []);
   const [session, setSession] = useState<GameSession | null>(null);
   const [selected, setSelected] = useState<Movie | null>(null);
+  const [hydrating, setHydrating] = useState(false);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
   const [storageFailed, setStorageFailed] = useState(false);
@@ -161,21 +162,28 @@ function PuzzleGame({ puzzle, repository, refreshDay, language, storage }: { puz
     setSelected(null);
     setStorageFailed(!saveProgress(storage, puzzle, progress));
   }
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (dayKey(new Date()) !== puzzle.date) { refreshDay(); return; }
-    if (!session || !selected) return;
-    const result = submitGuess(session.progress, puzzle, selected.id);
-    if (!result.ok) {
-      setMessage(result.reason === 'duplicate' ? t('You already guessed this film.', 'Bu filmi zaten tahmin ettiniz.') : t('This game is complete.', 'Bu oyun tamamlandı.'));
-      return;
+    if (!session || !selected || hydrating) return;
+    setHydrating(true);
+    try {
+      const needsHydration = selected.imdbRating === null || selected.letterboxdRating === null;
+      const guess = needsHydration ? await repository.findById(selected.id) ?? selected : selected;
+      const result = submitGuess(session.progress, puzzle, guess.id);
+      if (!result.ok) {
+        setMessage(result.reason === 'duplicate' ? t('You already guessed this film.', 'Bu filmi zaten tahmin ettiniz.') : t('This game is complete.', 'Bu oyun tamamlandı.'));
+        return;
+      }
+      quietUntil.current = event.timeStamp + 1500;
+      setSession({ ...session, progress: result.progress, guesses: [...session.guesses, guess] });
+      setStorageFailed(!saveProgress(storage, puzzle, result.progress));
+      setRuns((previous) => new Map(previous).set(guess.id, { id: result.progress.guessIds.length, reducedMotion: false }));
+      setSelected(null);
+      setMessage(t(`Ticket added: ${guess.title}.`, `${guess.title} tahmini eklendi.`));
+    } finally {
+      setHydrating(false);
     }
-    quietUntil.current = event.timeStamp + 1500;
-    setSession({ ...session, progress: result.progress, guesses: [...session.guesses, selected] });
-    setStorageFailed(!saveProgress(storage, puzzle, result.progress));
-    setRuns((previous) => new Map(previous).set(selected.id, { id: result.progress.guessIds.length, reducedMotion: false }));
-    setSelected(null);
-    setMessage(t(`Ticket added: ${selected.title}.`, `${selected.title} tahmini eklendi.`));
   }
   // Phones: the keyboard covers the lower half of the screen. Typing happens in the
   // docked box at the top, whose clue strip repeats the newest ticket, so dock it first.
@@ -198,8 +206,8 @@ function PuzzleGame({ puzzle, repository, refreshDay, language, storage }: { puz
           {docked && session.guesses.length > 0 && <ClueStrip language={language}
             ticket={movieTicketData(session.guesses.at(-1)!, session.target, session.guesses.length, language)} />}
           <MovieSearch key={session.progress.guessIds.length}
-            repository={repository} language={language} guessedIds={session.progress.guessIds} disabled={completed} onSelect={setSelected} />
-          <button className={`md-submit${selected ? ' is-ready' : ''}`} type="submit" disabled={completed || !selected}>{t('Guess', 'Tahmin et')}</button>
+            repository={repository} language={language} guessedIds={session.progress.guessIds} disabled={completed || hydrating} onSelect={setSelected} />
+          <button className={`md-submit${selected ? ' is-ready' : ''}`} type="submit" disabled={completed || hydrating || !selected}>{t('Guess', 'Tahmin et')}</button>
         </form></div>
         <p className="md-rules">{t('Unlimited guesses. Each film can be guessed once.', 'Sınırsız tahmin hakkı. Her film yalnızca bir kez tahmin edilebilir.')}</p>
         {won ? <div className="md-result md-result-win" role="status" aria-live="polite"><small>{t('Film found', 'Film bulundu')}</small>{session.target.title}<span>{t(`Found in ${guessCount} guesses. See you at the next screening.`, `${guessCount} tahminde bildin. Yeni seansta görüşürüz.`)}</span></div>
