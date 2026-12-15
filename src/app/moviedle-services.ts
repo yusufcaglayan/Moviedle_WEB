@@ -4,13 +4,7 @@ import { imdbRating, letterboxdRating, type Movie } from '../data/movies/movie';
 import dailyManifest from '../games/moviedle/daily-manifest.json';
 import type { DailyManifest } from '../games/moviedle/domain/daily';
 import { letterboxdPageUrls, parseLetterboxdJsonLd } from './letterboxd-rating';
-
-async function fetchImdbRating(movie: Movie): Promise<number | null> {
-  const response = await fetch(`/api/omdb-rating?i=${encodeURIComponent(movie.externalIds!.imdb!)}`);
-  if (!response.ok) throw new Error(`IMDb isteği başarısız: HTTP ${response.status}`);
-  const data = await response.json() as { rating: number | null };
-  return data.rating;
-}
+import { fetchImdbRating } from './rating-services';
 
 async function fetchLetterboxdRating(movie: Movie): Promise<{ rating: number; url: string } | null> {
   for (const url of letterboxdPageUrls(movie.title, movie.releaseYear)) {

@@ -93,10 +93,12 @@ export function generateBoard(movies: readonly Movie[], categories: readonly Cat
     return ids.length >= rules.minSolutions && ids.filter((id) => known.has(id)).length >= rules.minKnownSolutions;
   };
   const people = (chosen: readonly Category[]) => chosen.filter((category) => PEOPLE.has(category.kind)).length;
+  const ratings = (chosen: readonly Category[]) => chosen.filter((category) => category.kind === 'rating').length;
   const fits = (axis: readonly Category[], chosen: readonly Category[], next: Category) =>
     !chosen.some((category) => category.id === next.id)
     && axis.filter((category) => category.kind === next.kind).length < 2
-    && (!PEOPLE.has(next.kind) || people(chosen) < 2);
+    && (!PEOPLE.has(next.kind) || people(chosen) < 2)
+    && (next.kind !== 'rating' || ratings(chosen) < 1);
 
   for (let attempt = 0; attempt < attempts; attempt += 1) {
     const rows: Category[] = [];

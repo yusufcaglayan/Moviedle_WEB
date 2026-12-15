@@ -30,9 +30,10 @@ const KIND_TAG: Record<CategoryKind, { en: string; tr: string }> = {
   language: { en: 'Language', tr: 'Dil' },
   runtime: { en: 'Runtime', tr: 'Süre' },
   title: { en: 'Title', tr: 'Film adı' },
+  rating: { en: 'Rating', tr: 'Puan' },
 };
 
-export function CinemaGridPage({ movies, categories, seed }: Props) {
+export function CinemaGridPage({ repository, movies, categories, seed }: Props) {
   const { language, setLanguage } = useGameLanguage();
   const t = translator(language);
   const [boardSeed, setBoardSeed] = useState(() => seed ?? randomSeed());
@@ -41,6 +42,7 @@ export function CinemaGridPage({ movies, categories, seed }: Props) {
   const [match, setMatch] = useState<MatchState>(() => newMatch());
   const [selectedCell, setSelectedCell] = useState<number | null>(null);
   const [selectedMovie, setSelectedMovie] = useState<Movie | null>(null);
+  const [submitting, setSubmitting] = useState(false);
   const [resetKey, setResetKey] = useState(0);
   const [showAnswers, setShowAnswers] = useState(false);
   const answerRef = useRef<HTMLElement>(null);
@@ -135,7 +137,7 @@ export function CinemaGridPage({ movies, categories, seed }: Props) {
     setSelectedCell(cell);
   }
 
-  function handleSubmit(event: FormEvent) {
+  async function handleSubmit(event: FormEvent) {
     event.preventDefault();
     const typed = resolverRef.current ? resolverRef.current() : selectedMovie;
     if (selectedCell === null || !typed) return;
@@ -143,14 +145,20 @@ export function CinemaGridPage({ movies, categories, seed }: Props) {
     // the title, so take the one that fits this square if either does.
     const fits = (candidate: Movie) => rowOf(selectedCell).matches(candidate) && columnOf(selectedCell).matches(candidate);
     const answer = fits(typed) ? typed : movies.find((candidate) => candidate.title === typed.title && !match.usedMovieIds.includes(candidate.id) && fits(candidate)) ?? typed;
-    const outcome = submitAnswer(match, board, selectedCell, answer);
-    if (!outcome.ok) return;
-    if (outcome.state.history.at(-1)?.kind === 'claim') playStamp(); else playMiss();
-    setMatch(outcome.state);
-    setSelectedMovie(null);
-    setResetKey((key) => key + 1);
-    // Right or wrong, the turn changes hands: the next player picks a square of their own.
-    setSelectedCell(null);
+    setSubmitting(true);
+    try {
+      const hydrated = await repository.findById(answer.id);
+      const outcome = submitAnswer(match, board, selectedCell, hydrated ?? answer);
+      if (!outcome.ok) return;
+      if (outcome.state.history.at(-1)?.kind === 'claim') playStamp(); else playMiss();
+      setMatch(outcome.state);
+      setSelectedMovie(null);
+      setResetKey((key) => key + 1);
+      // Right or wrong, the turn changes hands: the next player picks a square of their own.
+      setSelectedCell(null);
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   function handlePass() {
@@ -310,7 +318,7 @@ export function CinemaGridPage({ movies, categories, seed }: Props) {
                 <div ref={slotRef} className={`cg-form-slot${docked ? ' is-docked' : ''}`}><form onSubmit={handleSubmit} className="cg-form">
                   {docked && <button type="button" className="cg-dock-close" aria-label={t('Close the answer box', 'Cevap kutusunu kapat')} onClick={() => setSelectedCell(null)}>
                     <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8m0-8-8 8" /></svg></button>}
-                  <GridMovieSearch movies={movies} excludedIds={match.usedMovieIds} disabled={selectedCell === null} resetKey={resetKey}
+                  <GridMovieSearch movies={movies} excludedIds={match.usedMovieIds} disabled={selectedCell === null || submitting} resetKey={resetKey}
                     label={selectedCell === null
                       ? t(`${playerName(match.turn)}: pick an empty square first`, `${playerName(match.turn)}: önce boş bir kare seç`)
                       : t(`${playerName(match.turn)}, name a film for ${cellName(selectedCell)}`, `${playerName(match.turn)}, ${cellName(selectedCell)} için film yaz`)}
@@ -320,7 +328,7 @@ export function CinemaGridPage({ movies, categories, seed }: Props) {
                       <button type="button" className="cg-text-btn" onClick={handlePass}>{t('Pass Turn', 'Pas Geç')}</button>
                       <button type="button" className="cg-text-btn" onClick={startNewMatch}>{t('New Board', 'Yeni Tahta')}</button>
                     </div>
-                    <button type="submit" className={`cg-submit${selectedMovie ? ' is-ready' : ''}`} disabled={selectedCell === null || !selectedMovie}>{t('Claim square', 'Kareyi al')}</button>
+                    <button type="submit" className={`cg-submit${selectedMovie ? ' is-ready' : ''}`} disabled={selectedCell === null || !selectedMovie || submitting}>{t('Claim square', 'Kareyi al')}</button>
                   </GridMovieSearch>
                 </form></div>
               )}

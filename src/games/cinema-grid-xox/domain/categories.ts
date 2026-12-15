@@ -1,12 +1,11 @@
 import type { Movie } from '../../../data/movies';
 
 /**
- * Grid categories are built only from catalog fields that are complete for (nearly)
- * every film: year, genres, directors, original language, runtime, first-billed
- * actor and English title. Ratings and studios are not used: they are empty or
- * inconsistent for too many films, which would make correct answers look wrong.
+ * Grid categories are built from catalog fields that are complete for (nearly)
+ * every film, plus the sourced IMDb rating category. Ratings and studios are
+ * otherwise omitted because they are empty or inconsistent for too many films.
  */
-export type CategoryKind = 'decade' | 'genre' | 'director' | 'actor' | 'language' | 'runtime' | 'title';
+export type CategoryKind = 'decade' | 'genre' | 'director' | 'actor' | 'language' | 'runtime' | 'title' | 'rating';
 
 export interface Category {
   readonly id: string;
@@ -79,6 +78,7 @@ export function buildCategories(movies: readonly Movie[]): Category[] {
     { id: 'title:one-word', kind: 'title', label: { en: 'One-word title', tr: 'Tek kelimelik ad' }, matches: (movie) => words(movie).length === 1 },
     { id: 'title:number', kind: 'title', label: { en: 'Title contains a digit', tr: 'Adında rakam var' }, matches: (movie) => /\d/.test(movie.englishTitle ?? movie.title) },
     { id: 'title:the', kind: 'title', label: { en: 'Title starts with ‘The’', tr: 'Adı ‘The’ ile başlar' }, matches: (movie) => /^the\s/i.test(movie.englishTitle ?? movie.title) },
+    { id: 'rating:imdb-7.5', kind: 'rating', label: { en: 'IMDb rating 7.5 or higher', tr: 'IMDb puanı 7.5 veya üzeri' }, matches: (movie) => movie.imdbRating !== null && movie.imdbRating >= 7.5 },
   ];
   const count = (values: readonly string[]) => values.reduce((map, value) => map.set(value, (map.get(value) ?? 0) + 1), new Map<string, number>());
   const directors = count(movies.flatMap((movie) => movie.directors ?? []));
