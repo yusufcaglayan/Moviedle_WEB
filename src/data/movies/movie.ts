@@ -13,6 +13,7 @@ export const letterboxdRating = (value: number): LetterboxdRating => rating(valu
 
 export interface RatingSource {
   readonly provider: 'IMDb' | 'Letterboxd';
+  readonly rating: number;
   readonly url: string;
   readonly retrievedAt: string;
   readonly license: string;
@@ -60,8 +61,8 @@ export function parseMovie(input: unknown): Movie {
     }
   }
   if (value.originalLanguages !== undefined && value.originalLanguages !== null && (!Array.isArray(value.originalLanguages) || !value.originalLanguages.every((item: unknown) => typeof item === 'string' && item.trim()))) throw new Error('Invalid original languages.');
-  if (value.imdbRating !== null && typeof value.imdbRating !== 'number') throw new Error('Geçersiz IMDb puanı.');
-  if (value.letterboxdRating !== null && typeof value.letterboxdRating !== 'number') throw new Error('Geçersiz Letterboxd puanı.');
+  if (value.imdbRating !== undefined && value.imdbRating !== null && typeof value.imdbRating !== 'number') throw new Error('Geçersiz IMDb puanı.');
+  if (value.letterboxdRating !== undefined && value.letterboxdRating !== null && typeof value.letterboxdRating !== 'number') throw new Error('Geçersiz Letterboxd puanı.');
   if (value.aliases !== undefined && (!Array.isArray(value.aliases) || !value.aliases.every((item) => typeof item === 'string' && item.trim()))) throw new Error('Invalid aliases.');
   if (value.originalTitle !== undefined && value.originalTitle !== null && (typeof value.originalTitle !== 'string' || !value.originalTitle.trim())) throw new Error('Invalid original title.');
   if (value.englishTitle !== undefined && value.englishTitle !== null && (typeof value.englishTitle !== 'string' || !value.englishTitle.trim())) throw new Error('Invalid English title.');
@@ -80,9 +81,10 @@ export function parseMovie(input: unknown): Movie {
     if (!sources) throw new Error('Invalid rating sources.');
     for (const [key, provider] of [['imdb', 'IMDb'], ['letterboxd', 'Letterboxd']]) {
       const source = sources[key!] as Record<string, unknown> | null;
-      if (source !== null && (!source || source.provider !== provider || typeof source.url !== 'string' || !source.url.startsWith('https://') || typeof source.retrievedAt !== 'string' || !Number.isFinite(Date.parse(source.retrievedAt)) || typeof source.license !== 'string' || !source.license.trim())) throw new Error('Invalid rating provenance.');
+      if (source !== null && (!source || source.provider !== provider || typeof source.rating !== 'number' || source.rating < 0 || source.rating > (key === 'imdb' ? 10 : 5) || typeof source.url !== 'string' || !source.url.startsWith('https://') || typeof source.retrievedAt !== 'string' || !Number.isFinite(Date.parse(source.retrievedAt)) || typeof source.license !== 'string' || !source.license.trim())) throw new Error('Invalid rating provenance.');
     }
   }
+  const ratingSources = value.ratingSources as { imdb: RatingSource | null; letterboxd: RatingSource | null } | undefined;
   return {
     id: (value.id as string).trim().replace(/^q(?=\d+$)/, 'Q'),
     title: ((value.englishTitle ?? value.title) as string).normalize('NFKC').trim(),
@@ -92,8 +94,8 @@ export function parseMovie(input: unknown): Movie {
     releaseYear: value.releaseYear as number | null,
     runtimeMinutes: value.runtimeMinutes as number | null,
     ...(value.runtimeVariants === undefined ? {} : { runtimeVariants: value.runtimeVariants as readonly number[] }),
-    imdbRating: value.imdbRating === null ? null : imdbRating(value.imdbRating as number),
-    letterboxdRating: value.letterboxdRating === null ? null : letterboxdRating(value.letterboxdRating as number),
+    imdbRating: ratingSources?.imdb ? imdbRating(ratingSources.imdb.rating) : value.imdbRating == null ? null : imdbRating(value.imdbRating as number),
+    letterboxdRating: ratingSources?.letterboxd ? letterboxdRating(ratingSources.letterboxd.rating) : value.letterboxdRating == null ? null : letterboxdRating(value.letterboxdRating as number),
     genres: value.genres as readonly string[] | null,
     directors: value.directors as readonly string[] | null,
     productionCountries: value.productionCountries as readonly string[] | null,

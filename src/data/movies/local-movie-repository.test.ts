@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createLocalMovieRepository } from './local-movie-repository';
 import { parseMovie } from './movie';
 import { syntheticMovie } from '../../games/moviedle/test-fixtures';
+import { imdbRating } from './movie';
 
 describe('popular-first search', () => {
   it('ranks popularity before synthetic test ratings and uses rating only to break a popularity tie', async () => {
@@ -17,5 +18,21 @@ describe('popular-first search', () => {
     expect(movie.title).toBe('TEST ONLY: English title');
     expect((await createLocalMovieRepository([movie]).searchByTitle('yerel ad'))[0]?.id).toBe(movie.id);
     expect((await createLocalMovieRepository([movie]).searchByTitle('ozgun ad'))[0]?.id).toBe(movie.id);
+  });
+  it('hydrates a missing IMDb rating before returning search results', async () => {
+    const movie = parseMovie({ ...syntheticMovie, id: 'Q100', title: 'Rating hydration', imdbRating: null, externalIds: { imdb: 'tt1234567', tmdb: null } });
+    const repository = createLocalMovieRepository([movie], async (candidate) => ({
+      ...candidate,
+      imdbRating: imdbRating(8.4),
+      ratingSources: {
+        imdb: { provider: 'IMDb', rating: 8.4, url: 'https://www.omdbapi.com/', retrievedAt: '2026-12-15T00:00:00.000Z', license: 'OMDb API Terms' },
+        letterboxd: null,
+      },
+    }));
+
+    const result = await repository.searchByTitle('Rating hydration');
+    expect(result[0]?.imdbRating).toBe(8.4);
+    expect((await repository.findById('Q100'))?.imdbRating).toBe(8.4);
+    expect((await repository.findById('Q100'))?.ratingSources?.imdb?.rating).toBe(8.4);
   });
 });
