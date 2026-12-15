@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { movieCatalog } from '../../../data/movies/catalog';
+import { imdbRating } from '../../../data/movies/movie';
 import { DEFAULT_BOARD_RULES, generateBoard, pairKey } from './board';
 import { buildCategories } from './categories';
 
@@ -10,11 +11,13 @@ const CROSSABLE = new Set(['genre']);
 
 describe('Cinema Grid board generation', () => {
   it('builds categories only from complete catalog fields', () => {
-    expect(new Set(categories.map((category) => category.kind))).toEqual(new Set(['decade', 'genre', 'director', 'actor', 'language', 'title']));
+    expect(new Set(categories.map((category) => category.kind))).toEqual(new Set(['decade', 'genre', 'director', 'actor', 'language', 'title', 'rating']));
     expect(new Set(categories.map((category) => category.id)).size).toBe(categories.length);
     const horror = categories.find((category) => category.id === 'genre:horror')!;
     expect(horror.matches(byId.get('Q186341')!)).toBe(true); // The Shining
     expect(categories.find((category) => category.id === 'director:Christopher Nolan')!.matches(byId.get('Q25188')!)).toBe(true); // Inception
+    expect(categories.find((category) => category.id === 'rating:imdb-7.5')!.matches(byId.get('Q36479')!)).toBe(true); // The Lion King
+    expect(categories.find((category) => category.id === 'rating:imdb-7.5')!.matches({ ...byId.get('Q36479')!, imdbRating: imdbRating(7.5) })).toBe(true);
   });
 
   it('every square of 500 boards has enough valid, well-known films and no impossible pairing', () => {
@@ -23,6 +26,7 @@ describe('Cinema Grid board generation', () => {
       const all = [...board.rows, ...board.columns];
       expect(new Set(all.map((category) => category.id)).size).toBe(6);
       expect(all.filter((category) => PEOPLE.has(category.kind)).length).toBeLessThanOrEqual(2);
+      expect(all.filter((category) => category.kind === 'rating').length).toBeLessThanOrEqual(1);
       for (const row of board.rows) for (const column of board.columns) {
         // e.g. never “UK production × French production” or “1980s × 1990s”
         expect(row.kind === column.kind && !CROSSABLE.has(row.kind), `${row.id} × ${column.id} (seed ${seed})`).toBe(false);

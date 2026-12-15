@@ -1848,7 +1848,13 @@
         "retrievedAt": "2026-12-15T07:21:15.995Z",
         "license": "OMDb API Terms"
       },
-      "letterboxd": null
+      "letterboxd": {
+        "provider": "Letterboxd",
+        "rating": 4.55,
+        "url": "https://letterboxd.com/film/schindlers-list/",
+        "retrievedAt": "2026-12-15T10:03:03.049Z",
+        "license": "Letterboxd Terms of Use"
+      }
     },
     "releaseYear": 1993,
     "runtimeMinutes": 195,
@@ -1883,7 +1889,8 @@
     },
     "originalLanguages": [
       "English"
-    ]
+    ],
+    "letterboxdRating": 4.55
   },
   {
     "id": "Q162255",
@@ -6126,7 +6133,13 @@
       "wikimediaSitelinks": 83
     },
     "ratingSources": {
-      "imdb": null,
+      "imdb": {
+        "provider": "IMDb",
+        "rating": 7.6,
+        "url": "https://www.omdbapi.com/",
+        "retrievedAt": "2026-12-15T11:39:29.397Z",
+        "license": "OMDb API Terms"
+      },
       "letterboxd": null
     },
     "releaseYear": 2006,
@@ -6161,7 +6174,8 @@
     },
     "originalLanguages": [
       "English"
-    ]
+    ],
+    "imdbRating": 7.6
   },
   {
     "id": "Q161678",
@@ -11655,7 +11669,13 @@
       "wikimediaSitelinks": 72
     },
     "ratingSources": {
-      "imdb": null,
+      "imdb": {
+        "provider": "IMDb",
+        "rating": 8.2,
+        "url": "https://www.omdbapi.com/",
+        "retrievedAt": "2026-12-15T11:41:36.090Z",
+        "license": "OMDb API Terms"
+      },
       "letterboxd": null
     },
     "releaseYear": 1971,
@@ -11702,7 +11722,8 @@
     "originalLanguages": [
       "English",
       "Nadsat"
-    ]
+    ],
+    "imdbRating": 8.2
   },
   {
     "id": "Q182944",
@@ -16879,7 +16900,13 @@
       "wikimediaSitelinks": 67
     },
     "ratingSources": {
-      "imdb": null,
+      "imdb": {
+        "provider": "IMDb",
+        "rating": 8.3,
+        "url": "https://www.omdbapi.com/",
+        "retrievedAt": "2026-12-15T11:38:55.353Z",
+        "license": "OMDb API Terms"
+      },
       "letterboxd": null
     },
     "releaseYear": 2004,
@@ -16913,7 +16940,8 @@
     },
     "originalLanguages": [
       "English"
-    ]
+    ],
+    "imdbRating": 8.3
   },
   {
     "id": "Q221202",
@@ -92300,8 +92328,20 @@
       "wikimediaSitelinks": 43
     },
     "ratingSources": {
-      "imdb": null,
-      "letterboxd": null
+      "imdb": {
+        "provider": "IMDb",
+        "rating": 7.2,
+        "url": "https://www.omdbapi.com/",
+        "retrievedAt": "2026-12-15T10:03:51.227Z",
+        "license": "OMDb API Terms"
+      },
+      "letterboxd": {
+        "provider": "Letterboxd",
+        "rating": 3.89,
+        "url": "https://letterboxd.com/film/the-brutalist/",
+        "retrievedAt": "2026-12-15T10:03:51.698Z",
+        "license": "Letterboxd Terms of Use"
+      }
     },
     "releaseYear": 2024,
     "runtimeMinutes": 215,
@@ -92330,7 +92370,9 @@
     },
     "originalLanguages": [
       "English"
-    ]
+    ],
+    "imdbRating": 7.2,
+    "letterboxdRating": 3.89
   },
   {
     "id": "Q10384115",
@@ -174186,7 +174228,13 @@
       "wikimediaSitelinks": 0
     },
     "ratingSources": {
-      "imdb": null,
+      "imdb": {
+        "provider": "IMDb",
+        "rating": 7.1,
+        "url": "https://www.omdbapi.com/",
+        "retrievedAt": "2026-12-15T11:41:06.734Z",
+        "license": "OMDb API Terms"
+      },
       "letterboxd": null
     },
     "releaseYear": 2003,
@@ -174219,7 +174267,8 @@
     },
     "originalLanguages": [
       "English"
-    ]
+    ],
+    "imdbRating": 7.1
   },
   {
     "id": "Q1197936",
@@ -175128,8 +175177,20 @@
       "wikimediaSitelinks": 0
     },
     "ratingSources": {
-      "imdb": null,
-      "letterboxd": null
+      "imdb": {
+        "provider": "IMDb",
+        "rating": 8,
+        "url": "https://www.omdbapi.com/",
+        "retrievedAt": "2026-12-15T10:02:05.021Z",
+        "license": "OMDb API Terms"
+      },
+      "letterboxd": {
+        "provider": "Letterboxd",
+        "rating": 4.29,
+        "url": "https://letterboxd.com/film/secrets-lies/",
+        "retrievedAt": "2026-12-15T10:02:05.397Z",
+        "license": "Letterboxd Terms of Use"
+      }
     },
     "releaseYear": 1996,
     "runtimeMinutes": 142,
@@ -175156,6 +175217,8 @@
     },
     "originalLanguages": [
       "English"
-    ]
+    ],
+    "imdbRating": 8,
+    "letterboxdRating": 4.29
   }
 ]
