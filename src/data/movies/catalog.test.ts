@@ -54,9 +54,21 @@ describe('kaynaklı yerel katalog', () => {
     if (!first) throw new Error('Katalog eksik');
     expect(() => parseMovie({ ...first, runtimeMinutes: -1 })).toThrow();
     expect(() => parseMovie({ ...first, genres: ['Drama', 42] })).toThrow();
-    expect(() => parseMovie({ ...first, imdbRating: undefined })).toThrow();
+    expect(() => parseMovie({ ...first, imdbRating: '8.4' })).toThrow();
     expect(() => parseMovie({ ...first, title: '' })).toThrow();
     expect(() => parseMovie({ ...first, releaseYear: NaN })).toThrow();
+  });
+
+  it('IMDb puanını ratingSources kaynağından türetir', () => {
+    const sourceOnly = parseMovie({
+      ...movieCatalog[0],
+      imdbRating: undefined,
+      ratingSources: {
+        imdb: { provider: 'IMDb', rating: 8.4, url: 'https://www.omdbapi.com/', retrievedAt: '2026-12-15T00:00:00.000Z', license: 'OMDb API Terms' },
+        letterboxd: null,
+      },
+    });
+    expect(sourceOnly.imdbRating).toBe(8.4);
   });
 
   it('arama boşluğu ve harf büyüklüğünden bağımsız çalışır; bulunamayan ID null verir', async () => {
