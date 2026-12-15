@@ -45,8 +45,23 @@ describe('kaynaklı yerel katalog', () => {
     expect(aliases.filter((movie) => movie.id === example.id)).toHaveLength(1);
   });
 
-  it('doğrulanmamış puanları gerçek veri olarak sunmaz', () => {
-    expect(movieCatalog.every((movie) => movie.imdbRating === null && movie.letterboxdRating === null)).toBe(true);
+  it('yalnızca kaynaklı IMDb ve Letterboxd puanlarını gerçek veri olarak sunar', () => {
+    for (const movie of movieCatalog) {
+      if (movie.imdbRating === null) {
+        expect(movie.ratingSources?.imdb).toBeNull();
+      } else {
+        expect(movie.ratingSources?.imdb?.rating).toBe(movie.imdbRating);
+        expect(movie.ratingSources?.imdb?.provider).toBe('IMDb');
+        expect(movie.ratingSources?.imdb?.url).toBe('https://www.omdbapi.com/');
+      }
+      if (movie.letterboxdRating === null) {
+        expect(movie.ratingSources?.letterboxd).toBeNull();
+      } else {
+        expect(movie.ratingSources?.letterboxd?.rating).toBe(movie.letterboxdRating);
+        expect(movie.ratingSources?.letterboxd?.provider).toBe('Letterboxd');
+        expect(movie.ratingSources?.letterboxd?.url).toMatch(/^https:\/\/letterboxd\.com\/film\//);
+      }
+    }
   });
 
   it('sağlayıcı sınırında eksik/geçersiz alanları reddeder', () => {

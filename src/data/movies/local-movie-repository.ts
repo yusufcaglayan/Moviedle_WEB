@@ -14,7 +14,7 @@ export function createLocalMovieRepository(movies: readonly Movie[], hydrateMiss
   return {
     findById: async (id) => {
       const movie = byId.get(id.trim().replace(/^q(?=\d+$)/, 'Q')) ?? null;
-      if (!movie || movie.imdbRating !== null || !movie.externalIds?.imdb || !hydrateMissingRating) return movie;
+      if (!movie || (movie.imdbRating !== null && movie.letterboxdRating !== null) || !hydrateMissingRating) return movie;
       const hydrated = await hydrateMissingRating(movie);
       if (!hydrated) return movie;
       entries = entries.map((entry) => entry.id === hydrated.id ? hydrated : entry);
@@ -29,18 +29,7 @@ export function createLocalMovieRepository(movies: readonly Movie[], hydrateMiss
           || (b.imdbRating ?? -1) - (a.imdbRating ?? -1)
           || (b.letterboxdRating ?? -1) - (a.letterboxdRating ?? -1)
           || a.title.localeCompare(b.title, 'en') || a.id.localeCompare(b.id));
-      if (!hydrateMissingRating) return matches;
-      const candidates = matches.filter((movie) => movie.imdbRating === null && movie.externalIds?.imdb).slice(0, 15);
-      if (!candidates.length) return matches;
-      const hydrated = await Promise.all(candidates.map(async (movie) => await hydrateMissingRating(movie) ?? movie));
-      const hydratedById = new Map(hydrated.map((movie) => [movie.id, movie]));
-      entries = entries.map((movie) => hydratedById.get(movie.id) ?? movie);
-      for (const movie of hydrated) byId.set(movie.id, movie);
-      return entries.filter((movie) => [movie.title, ...(movie.aliases ?? [])].some((name) => normalizeTitle(name).includes(normalized)))
-        .sort((a, b) => (b.popularity?.wikimediaSitelinks ?? 0) - (a.popularity?.wikimediaSitelinks ?? 0)
-          || (b.imdbRating ?? -1) - (a.imdbRating ?? -1)
-          || (b.letterboxdRating ?? -1) - (a.letterboxdRating ?? -1)
-          || a.title.localeCompare(b.title, 'en') || a.id.localeCompare(b.id));
+      return matches;
     },
   };
 }

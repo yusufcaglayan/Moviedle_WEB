@@ -54,8 +54,15 @@ bu görevde yapılmadı; statik dist/ çıktısı SPA yönlendirmesiyle barınd�
   Yıl, 40–300 dk süre, tür, yönetmen, ülke ve oyuncu ipucu zorunludur; stüdyo değildir.
   Elle ekleme/çıkarma: scripts/data/daily-pool-curation.json. Yenilemek için
   node scripts/build-daily-pool.mjs, sonra prepare-catalog.mjs --replace-future.
-- IMDb ve Letterboxd alanları ayrı ölçeklerle korunur, tüm gerçek puanlar null.
-  Uydurma puan kullanılmaz. Oyunda Unavailable / Veri yok ve ? gösterilir.
+- IMDb ve Letterboxd alanları ayrı ölçeklerle korunur. Arama sırasında sağlayıcı
+  sorgusu yapılmaz; kullanıcı Guess'e bastığında seçilen filmin puanı `null` ise
+  geliştirme sunucusu tek OMDb ve/veya Letterboxd isteği gönderir. Letterboxd
+  sayfası Vite proxy üzerinden alınır ve JSON-LD `aggregateRating` değeri ayrıştırılır.
+  Canlı oturumda `movies.json` dosyasını değiştirmez, böylece HMR ile sayfa
+  yenilenmez. Sayfa refresh veya sekme kapanışında bekleyen puanlar `movies.json`
+  içine kalıcı olarak yazılır; server kapanışında da bu işlem tamamlanır.
+  Kaynaklı puanlar Oyunda kullanılır, kaynağı olmayan puanlar Unavailable /
+  Veri yok ve ? olarak gösterilir.
 - Kaynak revizyonları movies.json ve provenance.json içinde saklanır.
   Bunlar resmî Wikidata beyanlarıdır; her alanın bağımsız editoryal teyidi değildir.
 
@@ -98,6 +105,12 @@ zamanına özeldir. Gerçek TMDB verisi alınmadı. İleride kullanım hakkı ve
 gereklilikleri tamamlanınca TMDB_READ_ACCESS_TOKEN ortam değişkeniyle kullanılabilir.
 Anahtarı VITE_ önekiyle tanımlamayın veya kaynak koduna yazmayın.
 .env.example yalnızca değişken adını içerir; .env dosyaları git dışında tutulur.
+OMDb anahtarı için `.env.local` dosyasına `OMDB_API_KEY=...` ekleyin.
+Başarılı OMDb veya Letterboxd yanıtı canlı oturumda `movies.json.tmp` dosyasına
+yazılır;
+sayfa refresh/sekmeyi kapatma beacon'ı veya Vite server kapanışıyla atomik olarak
+`movies.json` üzerine yeniden adlandırılır. Böylece oyun sırasında sayfa
+bölünmez, refresh/restart sonrası tekrar sorgu yapılmaz.
 TMDB sonucu mevcut Wikidata kaydını otomatik değiştirmez; alanlar ve kaynak
 kimlikleri incelenerek birleştirilmelidir.
 

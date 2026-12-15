@@ -95,7 +95,7 @@ Adaptör seri kuyruk, çağrılar arasında en az 300 ms, 429/Retry-After ve sı
 deneme kullanır. Testler ağ çağırmayan, açıkça sentetik yanıtlarla çalışır.
 Gerçek anahtarla entegrasyon henüz doğrulanmadı.
 
-## IMDb ve Letterboxd — kullanılmayan puanlar
+## IMDb ve Letterboxd — geliştirici oturumunda artımlı puanlar
 
 [IMDb resmî veri setleri](https://developer.imdb.com/non-commercial-datasets/)
 kişisel/ticari olmayan koşullara bağlıdır; erişilebilir olmak bu oyunda yeniden
@@ -104,8 +104,10 @@ yapılmadı. Ticari/yeniden yayımlama izni alınmadan puanlar etkinleştirilmey
 
 [Letterboxd API](https://letterboxd.com/api-beta/access/) başvuru ve onaya bağlıdır;
 [koşulları](https://letterboxd.com/legal/terms-of-use/) ayrıca geçerlidir.
-Proje için onay yok, API çağrısı veya scraping yok. Letterboxd'un TMDB kullanması,
-TMDB vote_average değerini Letterboxd puanı sayma hakkı vermez.
+Bu geliştirme akışı resmi API yerine Letterboxd film sayfasındaki JSON-LD
+`aggregateRating` değerini Vite proxy üzerinden okur. Üretim build'ine veya
+tarayıcıya anahtar eklenmez. Kullanım hakları ve yeniden yayımlama onayı
+doğrulanmadan bu yöntem üretim verisi olarak kabul edilmez.
 
 Movie modeli IMDb/10 ve Letterboxd/5 için ayrı branded sayısal türleri ve
 ratingSources.imdb / ratingSources.letterboxd içinde provider, URL,
