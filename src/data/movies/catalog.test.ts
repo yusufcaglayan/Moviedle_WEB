@@ -3,6 +3,10 @@ import rawMovies from './catalog/movies.json';
 import { dailyAnswerPool, movieCatalog } from './catalog';
 import { createLocalMovieRepository } from './local-movie-repository';
 import { parseMovie } from './movie';
+import dailyPool from './catalog/daily-answer-pool.json';
+import runtimeOverrides from './catalog/runtime-overrides.json';
+import curation from '../../../scripts/data/daily-pool-curation.json';
+import { isDailyAnswer } from './pools';
 
 describe('kaynaklı yerel katalog', () => {
   it('en az 2000 benzersiz gerçek film kaydı ve doğrulanabilir revizyon bağlantısı içerir', () => {
@@ -41,8 +45,23 @@ describe('kaynaklı yerel katalog', () => {
     expect(aliases.filter((movie) => movie.id === example.id)).toHaveLength(1);
   });
 
-  it('doğrulanmamış puanları gerçek veri olarak sunmaz', () => {
-    expect(movieCatalog.every((movie) => movie.imdbRating === null && movie.letterboxdRating === null)).toBe(true);
+  it('yalnızca kaynaklı IMDb ve Letterboxd puanlarını gerçek veri olarak sunar', () => {
+    for (const movie of movieCatalog) {
+      if (movie.imdbRating === null) {
+        expect(movie.ratingSources?.imdb).toBeNull();
+      } else {
+        expect(movie.ratingSources?.imdb?.rating).toBe(movie.imdbRating);
+        expect(movie.ratingSources?.imdb?.provider).toBe('IMDb');
+        expect(movie.ratingSources?.imdb?.url).toBe('https://www.omdbapi.com/');
+      }
+      if (movie.letterboxdRating === null) {
+        expect(movie.ratingSources?.letterboxd).toBeNull();
+      } else {
+        expect(movie.ratingSources?.letterboxd?.rating).toBe(movie.letterboxdRating);
+        expect(movie.ratingSources?.letterboxd?.provider).toBe('Letterboxd');
+        expect(movie.ratingSources?.letterboxd?.url).toMatch(/^https:\/\/letterboxd\.com\/film\//);
+      }
+    }
   });
 
   it('sağlayıcı sınırında eksik/geçersiz alanları reddeder', () => {
@@ -50,9 +69,21 @@ describe('kaynaklı yerel katalog', () => {
     if (!first) throw new Error('Katalog eksik');
     expect(() => parseMovie({ ...first, runtimeMinutes: -1 })).toThrow();
     expect(() => parseMovie({ ...first, genres: ['Drama', 42] })).toThrow();
-    expect(() => parseMovie({ ...first, imdbRating: undefined })).toThrow();
+    expect(() => parseMovie({ ...first, imdbRating: '8.4' })).toThrow();
     expect(() => parseMovie({ ...first, title: '' })).toThrow();
     expect(() => parseMovie({ ...first, releaseYear: NaN })).toThrow();
+  });
+
+  it('IMDb puanını ratingSources kaynağından türetir', () => {
+    const sourceOnly = parseMovie({
+      ...movieCatalog[0],
+      imdbRating: undefined,
+      ratingSources: {
+        imdb: { provider: 'IMDb', rating: 8.4, url: 'https://www.omdbapi.com/', retrievedAt: '2026-12-15T00:00:00.000Z', license: 'OMDb API Terms' },
+        letterboxd: null,
+      },
+    });
+    expect(sourceOnly.imdbRating).toBe(8.4);
   });
 
   it('arama boşluğu ve harf büyüklüğünden bağımsız çalışır; bulunamayan ID null verir', async () => {
@@ -61,5 +92,28 @@ describe('kaynaklı yerel katalog', () => {
     expect(results.map((movie) => movie.id)).toContain('Q104123');
     await expect(repository.searchByTitle('')).resolves.toEqual([]);
     await expect(repository.findById('not-real')).resolves.toBeNull();
+  });
+
+  it('keeps the full guess catalog while the daily pool holds about 500 recognisable films', () => {
+    expect(movieCatalog).toHaveLength(3151);
+    expect(dailyAnswerPool.length).toBeGreaterThanOrEqual(480);
+    expect(dailyAnswerPool.length).toBeLessThanOrEqual(520);
+    expect(dailyAnswerPool.every((movie) => isDailyAnswer(movie))).toBe(true);
+    expect(dailyPool.films.map((film) => film.id).sort()).toEqual(dailyAnswerPool.map((movie) => movie.id).sort());
+    for (const id of Object.keys(curation.include)) expect(dailyAnswerPool.some((movie) => movie.id === id)).toBe(true);
+    for (const id of Object.keys(curation.exclude)) {
+      expect(dailyAnswerPool.some((movie) => movie.id === id)).toBe(false);
+      expect(movieCatalog.some((movie) => movie.id === id)).toBe(true);
+    }
+  });
+
+  it('fills conflicting runtimes from the sourced override list without replacing Wikidata values', () => {
+    const raw = new Map(rawMovies.map((movie) => [movie.id, movie]));
+    for (const [id, minutes] of Object.entries(runtimeOverrides.runtimeMinutes)) {
+      expect(raw.get(id)?.runtimeMinutes).toBeNull();
+      expect(movieCatalog.find((movie) => movie.id === id)?.runtimeMinutes).toBe(minutes);
+    }
+    expect(movieCatalog.find((movie) => movie.id === 'Q127367')?.runtimeMinutes).toBe(178);
+    expect(movieCatalog.find((movie) => movie.id === 'Q134773')?.runtimeMinutes).toBe(142);
   });
 });

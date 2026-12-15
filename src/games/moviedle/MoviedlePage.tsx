@@ -1,16 +1,19 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react';
 import type { Movie, MovieRepository } from '../../data/movies';
 import { AnimatedMovieTicket, type Run } from '../../shared/ui/movie-ticket/AnimatedMovieTicket';
 import { translator, useGameLanguage, type TicketLanguage } from '../../shared/ui/movie-ticket/language';
 import { movieTicketData } from './components/movie-ticket-data';
+import { ClueStrip } from './components/ClueStrip';
 import { MovieSearch } from './components/MovieSearch';
+import { GameHeader } from '../../shared/ui/game-header/GameHeader';
 import { HintPanel } from './components/HintPanel';
 import { GiveUpControl } from './components/GiveUpControl';
+import { TicketInfo } from './components/TicketInfo';
 import { dayKey, formatCountdown, getDailyPuzzle, millisecondsToNextPuzzle, type DailyManifest, type DailyPuzzle } from './domain/daily';
 import { isCompleted, isWon, revealAnswer, submitGuess } from './domain/game';
-import { nextHint } from './domain/hints';
+import { MAX_HINTS, nextHint } from './domain/hints';
 import { browserStorage, loadSession, type GameSession } from './session';
-import { saveProgress, type ProgressStorage } from './storage';
+import { saveProgress, storageKey, type ProgressStorage } from './storage';
 import './moviedle.css';
 
 export interface MoviedlePageProps { repository: MovieRepository; manifest: DailyManifest; progressStorage?: ProgressStorage | null }
@@ -32,16 +35,34 @@ export function MoviedlePage({ repository, manifest, progressStorage }: Moviedle
   }, []);
   const puzzle = getDailyPuzzle(now, manifest);
   return (
-    <div className="ticket-preview ta-page moviedle" lang={language}><div className="tp-shell">
-      <header className="tp-header"><a className="tp-brand" href="/moviedle">guess<span>it</span><span className="tp-brand-period">.</span></a><nav className="tp-language" aria-label={t('Language', 'Dil')}><button aria-pressed={language === 'en'} onClick={() => setLanguage('en')}>EN</button><button aria-pressed={language === 'tr'} onClick={() => setLanguage('tr')}>TR</button></nav></header>
-      <main><section className="tp-intro"><div><span className="tp-eyebrow">{t('THE DAILY FILM PUZZLE', 'GÜNLÜK FİLM BULMACASI')} · {puzzle?.date ?? dayKey(now)}</span><h1>{t('Daily ', 'Günlük ')}<em>Moviedle</em></h1><p className="tp-intro-copy">{t('One film in mind. The clues are on your ticket.', 'Bir film aklımızda. İpuçları biletinde.')}<br />{t('Trust your cinema memory. Take a guess.', 'Sinema hafızana güven. Bir tahmin yap.')}</p></div>
-      <div className="tp-session"><span>{t('NEXT SCREENING IN', 'YENİ SEANSA')}</span><strong><time aria-label={t('Time remaining', 'Kalan süre')}>{formatCountdown(millisecondsToNextPuzzle(now))}</time></strong><span>00:00 UTC</span></div></section>
-      <p className="live-rating-note">{t('IMDb & Letterboxd: licensed ratings are not available yet. These clues are marked unavailable.', 'IMDb ve Letterboxd: henüz lisanslı puan kaynağı yok. Bu ipuçları veri eksik olarak işaretlenir.')}</p>
-      {import.meta.env.DEV && progressStorage === undefined && <p className="live-rules"><a href="/dev/moviedle">{t('Open test playground — reset and replay', 'Test sayfasını aç — sıfırla ve tekrar oyna')}</a></p>}
-      {puzzle ? <PuzzleGame key={puzzle.id} puzzle={puzzle} repository={repository} language={language} storage={progressStorage === undefined ? browserStorage() : progressStorage} refreshDay={() => setNow(new Date())} />
-        : <p role="status">{t('No puzzle has been published for this date. Please return after the schedule is updated.', 'Bu tarih için bulmaca yayımlanmamış. Takvim güncellendikten sonra tekrar gelin.')}</p>}
-      </main><footer className="tp-footer"><span>GUESSIT — FOR THE LOVE OF CINEMA.</span><a href="https://www.wikidata.org/wiki/Wikidata:Licensing">{t('Film metadata: Wikidata · CC0', 'Film verileri: Wikidata · CC0')}</a></footer>
-    </div></div>
+    <div className="ticket-preview ta-page moviedle" lang={language}>
+      <GameHeader activeGame="moviedle" language={language} onLanguageChange={setLanguage} help={<ol>
+        <li>{t('Search for a film and select it from the list, then submit your guess.', 'Bir film ara, listeden seç ve tahminini gönder.')}</li>
+        <li>{t('Compare the clues on your ticket. Arrows point towards the hidden value.', 'Biletindeki ipuçlarını karşılaştır. Oklar gizli filmin değerine yönelir.')}</li>
+        <li>{t('Ask the usher for up to three hints. You have unlimited guesses.', 'Görevliden en fazla üç ipucu alabilirsin. Tahmin hakkın sınırsız.')}</li>
+        <li>{t('Find the daily film to win. A new screening starts at 00:00 UTC.', 'Günlük filmi bul ve kazan. Yeni seans 00:00 UTC’de başlar.')}</li>
+      </ol>} />
+      <main className="md-main">
+        <section className="md-intro">
+          <span className="md-eyebrow">{t('The daily film puzzle', 'Günlük film bulmacası')} · {puzzle?.date ?? dayKey(now)}</span>
+          <h1 className="md-title">{t('Daily ', 'Günlük ')}<em>Moviedle</em></h1>
+          <p className="md-sub">{t('One film in mind. The clues are on your ticket. Trust your cinema memory and take a guess.', 'Bir film aklımızda. İpuçları biletinde. Sinema hafızana güven, bir tahmin yap.')}</p>
+          <div className="md-session" role="timer" aria-label={t('Next screening', 'Yeni seans')}>
+            <span className="md-session-label">{t('Next screening in', 'Yeni seansa')}</span>
+            <strong><time aria-label={t('Time remaining', 'Kalan süre')}>{formatCountdown(millisecondsToNextPuzzle(now))}</time></strong>
+            <span className="md-session-stub">00:00 UTC</span>
+          </div>
+        </section>
+        {import.meta.env.DEV && progressStorage === undefined && <p className="md-dev-link"><a href="/dev/moviedle">{t('Open test playground', 'Test sayfasını aç')}</a>{puzzle && <button type="button" onClick={() => {
+          // DEV only: forget today's progress on this device so the daily game can be replayed.
+          try { window.localStorage.removeItem(storageKey(puzzle)); } catch { /* storage blocked */ }
+          window.location.reload();
+        }}>{t('Reset today’s game (dev)', 'Bugünkü oyunu sıfırla (test)')}</button>}</p>}
+        {puzzle ? <PuzzleGame key={puzzle.id} puzzle={puzzle} repository={repository} language={language} storage={progressStorage === undefined ? browserStorage() : progressStorage} refreshDay={() => setNow(new Date())} />
+          : <p className="md-empty-day" role="status">{t('No puzzle has been published for this date. Please return after the schedule is updated.', 'Bu tarih için bulmaca yayımlanmamış. Takvim güncellendikten sonra tekrar gelin.')}</p>}
+      </main>
+      <footer className="md-footer"><span>guessit — {t('for the love of cinema', 'sinema sevgisiyle')}</span><a href="https://www.wikidata.org/wiki/Wikidata:Licensing">{t('Film metadata: Wikidata · CC0', 'Film verileri: Wikidata · CC0')}</a></footer>
+    </div>
   );
 }
 
@@ -51,9 +72,65 @@ function PuzzleGame({ puzzle, repository, refreshDay, language, storage }: { puz
   const onAnimationComplete = useCallback(() => {}, []);
   const [session, setSession] = useState<GameSession | null>(null);
   const [selected, setSelected] = useState<Movie | null>(null);
+  const [hydrating, setHydrating] = useState(false);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
   const [storageFailed, setStorageFailed] = useState(false);
+  const loaded = session !== null;
+  const completedNow = session ? isCompleted(session.progress, puzzle) : false;
+  const slot = useRef<HTMLDivElement>(null);
+  const deck = useRef<HTMLOListElement>(null);
+  const guessTotal = session?.guesses.length ?? 0;
+  // Give every ticket in the deck the height of the tallest, so the stacked steps line up.
+  useLayoutEffect(() => {
+    const element = deck.current;
+    if (!element) return;
+    const measure = () => {
+      element.style.removeProperty('--paper-h');
+      const heights = [...element.querySelectorAll<HTMLElement>('.ta-source > .ta-paper')].map((paper) => paper.offsetHeight);
+      if (heights.length) element.style.setProperty('--paper-h', `${Math.max(...heights)}px`);
+    };
+    measure();
+    window.addEventListener('resize', measure);
+    return () => window.removeEventListener('resize', measure);
+  }, [guessTotal, language]);
+  const [docked, setDocked] = useState(false);
+  const quietUntil = useRef(0);
+  // Once the guess box scrolls away under the header it docks there, so a new
+  // guess never needs a scroll back up. The slot keeps its height meanwhile.
+  useEffect(() => {
+    const element = slot.current;
+    if (!loaded || completedNow || !element) { setDocked(false); return; }
+    let height = 0;
+    let lastY = window.scrollY;
+    const update = () => {
+      // On phones the header scrolls away; the box then docks at the very top.
+      const headerBottom = Math.max(0, document.querySelector('.game-header')?.getBoundingClientRect().bottom ?? 0);
+      const rect = element.getBoundingClientRect();
+      if (!element.classList.contains('is-docked')) height = rect.height;
+      const past = rect.top + height < headerBottom + 8;
+      element.style.minHeight = past ? `${height}px` : '';
+      element.style.setProperty('--md-dock-top', `${headerBottom + 10}px`);
+      element.classList.toggle('is-docked', past);
+      // Phones: while scrolling down through the tickets the docked box tucks away;
+      // scrolling up, focusing it, or a fresh guess brings it back.
+      const y = window.scrollY;
+      const phone = window.matchMedia?.('(max-width: 760px)').matches ?? false;
+      if (!past || !phone || element.contains(document.activeElement) || performance.now() < quietUntil.current || y < lastY - 8) element.classList.remove('is-tucked');
+      else if (y > lastY + 8) element.classList.add('is-tucked');
+      if (Math.abs(y - lastY) > 8) lastY = y;
+      setDocked(past);
+    };
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    return () => {
+      window.removeEventListener('scroll', update);
+      window.removeEventListener('resize', update);
+      element.classList.remove('is-docked', 'is-tucked');
+      element.style.minHeight = '';
+    };
+  }, [loaded, completedNow]);
   useEffect(() => {
     let current = true;
     loadSession(repository, storage, puzzle).then((loaded) => {
@@ -64,8 +141,8 @@ function PuzzleGame({ puzzle, repository, refreshDay, language, storage }: { puz
     return () => { current = false; };
   }, [puzzle, repository, storage]);
 
-  if (error) return <p role="alert">{error}</p>;
-  if (!session) return <p role="status">{t('Loading the screening…', 'Seans yükleniyor…')}</p>;
+  if (error) return <p className="md-empty-day" role="alert">{error}</p>;
+  if (!session) return <p className="md-empty-day" role="status">{t('Loading the screening…', 'Seans yükleniyor…')}</p>;
   const completed = isCompleted(session.progress, puzzle);
   const won = isWon(session.progress, puzzle);
   function handleHint() {
@@ -85,43 +162,90 @@ function PuzzleGame({ puzzle, repository, refreshDay, language, storage }: { puz
     setSelected(null);
     setStorageFailed(!saveProgress(storage, puzzle, progress));
   }
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (dayKey(new Date()) !== puzzle.date) { refreshDay(); return; }
-    if (!session || !selected) return;
-    const result = submitGuess(session.progress, puzzle, selected.id);
-    if (!result.ok) {
-      setMessage(result.reason === 'duplicate' ? t('You already guessed this film.', 'Bu filmi zaten tahmin ettiniz.') : t('This game is complete.', 'Bu oyun tamamlandı.'));
-      return;
+    if (!session || !selected || hydrating) return;
+    setHydrating(true);
+    try {
+      const needsHydration = selected.imdbRating === null || selected.letterboxdRating === null;
+      const guess = needsHydration ? await repository.findById(selected.id) ?? selected : selected;
+      const result = submitGuess(session.progress, puzzle, guess.id);
+      if (!result.ok) {
+        setMessage(result.reason === 'duplicate' ? t('You already guessed this film.', 'Bu filmi zaten tahmin ettiniz.') : t('This game is complete.', 'Bu oyun tamamlandı.'));
+        return;
+      }
+      quietUntil.current = event.timeStamp + 1500;
+      setSession({ ...session, progress: result.progress, guesses: [...session.guesses, guess] });
+      setStorageFailed(!saveProgress(storage, puzzle, result.progress));
+      setRuns((previous) => new Map(previous).set(guess.id, { id: result.progress.guessIds.length, reducedMotion: false }));
+      setSelected(null);
+      setMessage(t(`Ticket added: ${guess.title}.`, `${guess.title} tahmini eklendi.`));
+    } finally {
+      setHydrating(false);
     }
-    setSession({ ...session, progress: result.progress, guesses: [...session.guesses, selected] });
-    setStorageFailed(!saveProgress(storage, puzzle, result.progress));
-    setRuns((previous) => new Map(previous).set(selected.id, { id: result.progress.guessIds.length, reducedMotion: false }));
-    setSelected(null);
-    setMessage(t(`Ticket added: ${selected.title}.`, `${selected.title} tahmini eklendi.`));
   }
+  // Phones: the keyboard covers the lower half of the screen. Typing happens in the
+  // docked box at the top, whose clue strip repeats the newest ticket, so dock it first.
+  function dockForTyping() {
+    const element = slot.current;
+    if (!element || !window.matchMedia?.('(max-width: 760px)').matches) return;
+    element.classList.remove('is-tucked');
+    if (element.classList.contains('is-docked')) return;
+    const header = document.querySelector('.game-header');
+    const headerBottom = header && getComputedStyle(header).position === 'sticky' ? header.getBoundingClientRect().bottom : 0;
+    const rect = element.getBoundingClientRect();
+    window.scrollBy({ top: rect.bottom - headerBottom + 4, behavior: 'instant' });
+  }
+  const hintsUsed = Math.min(session.progress.hintKeys?.length ?? 0, MAX_HINTS);
+  const guessCount = session.progress.guessIds.length;
   return (
-    <>
-      <p className="live-rules">{t('Unlimited guesses. Each film can be guessed once.', 'Sınırsız tahmin hakkı. Her film yalnızca bir kez tahmin edilebilir.')}</p>
-      <form className="live-search-form" onSubmit={handleSubmit}>
-        <MovieSearch key={session.progress.guessIds.length}
-          repository={repository} language={language} guessedIds={session.progress.guessIds} disabled={completed} onSelect={setSelected} />
-        <button type="submit" disabled={completed || !selected}>{t('Guess', 'Tahmin et')} →</button>
-      </form>
-      <HintPanel target={session.target} guesses={session.guesses} used={session.progress.hintKeys ?? []} completed={completed} language={language} onHint={handleHint} />
-      <p className={won ? 'live-win' : completed ? 'live-reveal' : 'live-status'} role="status" aria-live="polite">{won ? t(`You’re in! ${session.target.title} — found in ${session.progress.guessIds.length} guesses.`, `Tebrikler! ${session.target.title} — ${session.progress.guessIds.length} tahminde bildiniz.`) : completed ? t(`Answer: ${session.target.title} (${session.target.releaseYear}). Answer revealed; no win recorded. Come back for the next screening.`, `Cevap: ${session.target.title} (${session.target.releaseYear}). Cevap açıldı; kazanmış sayılmadın. Yeni seansta tekrar dene.`) : message}</p>
-      {storageFailed && <p role="alert">{t('Progress could not be saved. Refreshing may lose recent guesses.', 'İlerleme kaydedilemedi. Yenilerseniz son tahminler kaybolabilir.')}</p>}
-      <section className="tp-collection" aria-labelledby="guesses-title">
-        <div className="tp-collection-heading"><h2 id="guesses-title">{t('Your ticket collection', 'Bilet koleksiyonun')} <span>{session.progress.guessIds.length}</span></h2></div>
-        <p className="live-legend">{t('✓ Match · ≈ Partial genre match · × Mismatch · ? Insufficient data. Arrows point towards the hidden value.', '✓ Eşleşme · ≈ Kısmi tür eşleşmesi · × Uyuşmazlık · ? Veri eksik. Oklar gizli filmin değerine yönelir.')}</p>
-        <p className="live-legend">{t('Up to 3 genres and 2 studios are printed. Comparisons use the complete sets.', 'Biletlerde en fazla 3 tür ve 2 stüdyo gösterilir. Karşılaştırma tam kümelerle yapılır.')}</p>
-        {session.guesses.length === 0 ? <p className="live-empty">{t('Your first ticket is waiting. Search for a film above.', 'İlk biletin seni bekliyor. Yukarıdan bir film ara.')}</p> : (
-          <ol className="live-ticket-list">
-            {[...session.guesses].reverse().map((guess, index) => <li key={guess.id}><AnimatedMovieTicket kind={guess.id === session.target.id ? 'correct' : 'wrong'} run={runs.get(guess.id) ?? null} restored={!runs.has(guess.id)} onComplete={onAnimationComplete} language={language} guess={movieTicketData(guess, session.target, session.guesses.length - index, language)} screening={puzzle.date} /></li>)}
-          </ol>
-        )}
+    <div className={`md-layout${won ? ' is-won' : completed ? ' is-revealed' : ''}`}>
+      <section className="md-play" aria-label={t('Your guess', 'Tahminin')}>
+        <div className="md-guess-slot" ref={slot} onFocus={(event) => { if (event.target instanceof HTMLInputElement) dockForTyping(); }}><form className={`md-guess live-search-form${docked ? ' is-docked' : ''}`} onSubmit={handleSubmit}>
+          {docked && session.guesses.length > 0 && <ClueStrip language={language}
+            ticket={movieTicketData(session.guesses.at(-1)!, session.target, session.guesses.length, language)} />}
+          <MovieSearch key={session.progress.guessIds.length}
+            repository={repository} language={language} guessedIds={session.progress.guessIds} disabled={completed || hydrating} onSelect={setSelected} />
+          <button className={`md-submit${selected ? ' is-ready' : ''}`} type="submit" disabled={completed || hydrating || !selected}>{t('Guess', 'Tahmin et')}</button>
+        </form></div>
+        <p className="md-rules">{t('Unlimited guesses. Each film can be guessed once.', 'Sınırsız tahmin hakkı. Her film yalnızca bir kez tahmin edilebilir.')}</p>
+        {won ? <div className="md-result md-result-win" role="status" aria-live="polite"><small>{t('Film found', 'Film bulundu')}</small>{session.target.title}<span>{t(`Found in ${guessCount} guesses. See you at the next screening.`, `${guessCount} tahminde bildin. Yeni seansta görüşürüz.`)}</span></div>
+          : completed ? <div className="md-result" role="status" aria-live="polite"><small>{t('Answer revealed', 'Cevap açıklandı')}</small>{session.target.title} ({session.target.releaseYear})<span>{t('No win recorded. Come back for the next screening.', 'Kazanmış sayılmadın. Yeni seansta tekrar dene.')}</span></div>
+          : <p className={`md-toast${message ? ' is-visible' : ''}`} role="status" aria-live="polite">{message}</p>}
+        {storageFailed && <p className="md-toast md-toast-error is-visible" role="alert">{t('Progress could not be saved. Refreshing may lose recent guesses.', 'İlerleme kaydedilemedi. Yenilerseniz son tahminler kaybolabilir.')}</p>}
+        <section className="md-card md-stats" aria-labelledby="md-stats-title">
+          <h2 id="md-stats-title">{t('Today’s screening', 'Bugünkü seans')}</h2>
+          <dl>
+            <div><dt>{t('Guesses', 'Tahmin')}</dt><dd>{guessCount}</dd></div>
+            <div><dt>{t('Hints', 'İpucu')}</dt><dd>{hintsUsed}<small>/{MAX_HINTS}</small></dd></div>
+            <div><dt>{t('Status', 'Durum')}</dt><dd className="md-stat-state">{won ? t('Found', 'Bulundu') : completed ? t('Revealed', 'Açıklandı') : t('Playing', 'Oyunda')}</dd></div>
+          </dl>
+        </section>
       </section>
-      <GiveUpControl completed={completed} language={language} onReveal={handleReveal} />
-    </>
+      <aside className="md-side">
+        <section className="md-card md-usher" aria-labelledby="md-usher-title">
+          <h2 id="md-usher-title">{t('The usher', 'Görevli')}</h2>
+          <HintPanel target={session.target} guesses={session.guesses} used={session.progress.hintKeys ?? []} completed={completed} language={language} onHint={handleHint} />
+        </section>
+        <GiveUpControl completed={completed} language={language} onReveal={handleReveal} />
+      </aside>
+      <section className="md-collection" aria-labelledby="guesses-title">
+        <h2 id="guesses-title">{t('Your ticket collection', 'Bilet koleksiyonun')} <span>{guessCount}</span></h2>
+        {session.guesses.length === 0 ? <div className="md-empty"><span aria-hidden="true">ADMIT ONE</span><p>{t('Your first ticket is waiting. Search for a film above.', 'İlk biletin seni bekliyor. Yukarıdan bir film ara.')}</p></div> : (<>
+          <ol ref={deck} className="md-deck" style={{ '--count': session.guesses.length, '--shift': `${Math.min(24, Math.floor(180 / Math.max(1, session.guesses.length - 1)))}px` } as CSSProperties}>
+            {session.guesses.map((guess, index) => {
+              const depth = session.guesses.length - 1 - index;
+              const ticket = movieTicketData(guess, session.target, index + 1, language);
+              return <li key={guess.id} className={depth === 0 ? 'is-front' : undefined} style={{ '--depth': depth } as CSSProperties} tabIndex={depth === 0 ? undefined : 0}>
+                <AnimatedMovieTicket kind={guess.id === session.target.id ? 'correct' : 'wrong'} run={runs.get(guess.id) ?? null} restored={!runs.has(guess.id)} onComplete={onAnimationComplete} language={language} guess={ticket} screening={puzzle.date} overlay={<TicketInfo language={language} />} />
+                {depth > 0 && <span className="md-deck-tab" aria-hidden="true"><b>{ticket.number}</b>{guess.title}</span>}
+              </li>;
+            })}
+          </ol>
+          {session.guesses.length > 1 && <p className="md-deck-help">{t('Hover over the tickets underneath to look at your earlier guesses.', 'Eski tahminlerine bakmak için alttaki biletlerin üzerine gel.')}</p>}
+        </>)}
+      </section>
+    </div>
   );
 }

@@ -48,10 +48,21 @@ bu görevde yapılmadı; statik dist/ çıktısı SPA yönlendirmesiyle barınd�
 ## Katalog ve günlük cevaplar
 
 - Guessable Movies: 2.846 film; 80 üretim ülkesi, 1910’lardan 2020’lere dönemler.
-- Daily Answer Pool: 347 film; yıl, süre, tür, yönetmen, ülke ve stüdyo dolu;
-  40–300 dk ve en az 60 Wikimedia sitelink şartı.
-- IMDb ve Letterboxd alanları ayrı ölçeklerle korunur, tüm gerçek puanlar null.
-  Uydurma puan kullanılmaz. Oyunda Unavailable / Veri yok ve ? gösterilir.
+- Daily Answer Pool: 500 film (src/data/movies/catalog/daily-answer-pool.json). Sıralama iki kaynaklı
+  sayının ortalamasıdır: son 60 günün İngilizce + Türkçe Wikipedia görüntülenmesi ve
+  Wikimedia sitelink sayısı; son iki yılın filmleri yalnız görüntülenmeyle sıralanır.
+  Yıl, 40–300 dk süre, tür, yönetmen, ülke ve oyuncu ipucu zorunludur; stüdyo değildir.
+  Elle ekleme/çıkarma: scripts/data/daily-pool-curation.json. Yenilemek için
+  node scripts/build-daily-pool.mjs, sonra prepare-catalog.mjs --replace-future.
+- IMDb ve Letterboxd alanları ayrı ölçeklerle korunur. Arama sırasında sağlayıcı
+  sorgusu yapılmaz; kullanıcı Guess'e bastığında seçilen filmin puanı `null` ise
+  geliştirme sunucusu tek OMDb ve/veya Letterboxd isteği gönderir. Letterboxd
+  sayfası Vite proxy üzerinden alınır ve JSON-LD `aggregateRating` değeri ayrıştırılır.
+  Canlı oturumda `movies.json` dosyasını değiştirmez, böylece HMR ile sayfa
+  yenilenmez. Sayfa refresh veya sekme kapanışında bekleyen puanlar `movies.json`
+  içine kalıcı olarak yazılır; server kapanışında da bu işlem tamamlanır.
+  Kaynaklı puanlar Oyunda kullanılır, kaynağı olmayan puanlar Unavailable /
+  Veri yok ve ? olarak gösterilir.
 - Kaynak revizyonları movies.json ve provenance.json içinde saklanır.
   Bunlar resmî Wikidata beyanlarıdır; her alanın bağımsız editoryal teyidi değildir.
 
@@ -60,8 +71,10 @@ bu görevde yapılmadı; statik dist/ çıktısı SPA yönlendirmesiyle barınd�
 [Teslim ve doğrulama raporu](docs/moviedle-release.md)
 
 Gün sınırı 00:00 UTC. Sabit manifest 2026-11-01–2029-12-31 arasını kapsar.
-2026-11-05 ve önceki beş yayımlanmış kayıt sabit tarih-ID arşiviyle korunur.
-Gelecek cevaplar 180 gün içinde tekrarlanmaz. Manifest bittiğinde rastgele cevap
+Bugün ve önceki yayımlanmış günler daily-manifest-history.json ile sabitlenir.
+Takvim deste mantığıyla dağıtılır: her havuz filmi, hiçbir film tekrar etmeden önce
+bir kez gelir; tekrarlar arasında en az 180 gün vardır. Hiç cevap olmamış yeni filmler
+(son iki yıl) en popülerden başlayarak iki günde bir öne alınır. Manifest bittiğinde rastgele cevap
 üretilmez; yeni bulmaca yayımlanmadığı gösterilir. Yayımlama sorumlusu süre
 bitmeden yeni tarihleri eklemelidir.
 
@@ -83,13 +96,21 @@ yeniden çalıştırın; mevcut katalogdaki ID'leri ve yayımlanmış eşlemeler
 Eski import-wikidata.mjs komutu da genişletilmiş içe aktarıcıya yönlenir.
 prepare-catalog.mjs varsayılan olarak mevcut manifesti koruyarak sona ekler.
 --replace-future yalnızca yayımlanmamış takvimi bilinçli olarak yeniden hazırlamak
-içindir; 2026-11-05 ve öncesini değiştiremez.
+içindir; bugünü ve geçmiş günleri değiştiremez.
+Süre sürümleri çelişen 45 film için İngilizce Wikipedia sinema süresi
+src/data/movies/catalog/runtime-overrides.json'dadır; movies.json değişmez.
 
 TMDB adaptörü scripts/providers/tmdb.mjs altında bağımsız ve içe aktarma
 zamanına özeldir. Gerçek TMDB verisi alınmadı. İleride kullanım hakkı ve atıf
 gereklilikleri tamamlanınca TMDB_READ_ACCESS_TOKEN ortam değişkeniyle kullanılabilir.
 Anahtarı VITE_ önekiyle tanımlamayın veya kaynak koduna yazmayın.
 .env.example yalnızca değişken adını içerir; .env dosyaları git dışında tutulur.
+OMDb anahtarı için `.env.local` dosyasına `OMDB_API_KEY=...` ekleyin.
+Başarılı OMDb veya Letterboxd yanıtı canlı oturumda `movies.json.tmp` dosyasına
+yazılır;
+sayfa refresh/sekmeyi kapatma beacon'ı veya Vite server kapanışıyla atomik olarak
+`movies.json` üzerine yeniden adlandırılır. Böylece oyun sırasında sayfa
+bölünmez, refresh/restart sonrası tekrar sorgu yapılmaz.
 TMDB sonucu mevcut Wikidata kaydını otomatik değiştirmez; alanlar ve kaynak
 kimlikleri incelenerek birleştirilmelidir.
 

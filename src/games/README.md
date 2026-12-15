@@ -1,11 +1,15 @@
 # Oyun modülleri
 
 - `moviedle/`: günlük oyun; saf domain, kayıt, oturum ve geçici ekranı içerir.
-- `cinema-grid-xox/`, `actordle/`, `time-attack/`, `blur-battle/`: sonraki aşamalar.
+- `cinema-grid-xox/`: Cinema Grid XOX, `/cinema-grid` rotası. Aynı cihazda iki kişilik
+  3×3 film tahtası. `domain/categories.ts` kategorileri, `domain/board.ts` her karesi
+  çözülebilir tahtayı (en az 3 film, 2'si tanınmış), `domain/match.ts` sıra, kazanma ve
+  beraberlik kurallarını içerir. `?board=<sayı>` aynı tahtayı yeniden açar.
+- `actordle/`, `time-attack/`, `blur-battle/`: sonraki aşamalar.
 
 Her oyun kendi dizininde geliştirilecek. Gerektikçe `components/`, `domain/`,
-`hooks/` ve modülün dışa açılan `index.ts` dosyası eklenebilir. Gelecek oyun
-dizinleri henüz boştur. Moviedle `/` ve `/moviedle` yollarından açılır.
+`hooks/` ve modülün dışa açılan `index.ts` dosyası eklenebilir. Henüz yapılmayan oyun
+dizinleri boştur. Moviedle `/` ve `/moviedle` yollarından açılır.
 
 Bağımlılık yönü: `app → games → shared / data sözleşmeleri`.
 Bir oyun diğer oyunun iç dosyalarını import etmemeli. Paylaşılması gereken UI

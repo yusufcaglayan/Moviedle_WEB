@@ -1,4 +1,4 @@
-import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from 'react';
+import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
 import { admittedPerforation, couponPerforation, mainPerforation, mainPerforationEdge, couponPerforationEdge, tearGeometry } from './ticket-tear';
 import { playPaperMotion } from './paper-motion';
 import { translator, type TicketLanguage as PreviewLanguage } from './language';
@@ -41,7 +41,8 @@ function Paper({ guess, language, admitted = false, couponRef, stampRef, mainRef
   </div>;
 }
 
-export function AnimatedMovieTicket({ kind, run, onComplete, language, guess, restored = false, screening = 'DAILY' }: { kind: Kind; run: Run | null; onComplete: (kind: Kind) => void; language: PreviewLanguage; guess: TicketGuess; restored?: boolean; screening?: string }) {
+/** `overlay` is drawn on top of the ticket stage (outside the torn paper copies), e.g. an info button over the stub. */
+export function AnimatedMovieTicket({ kind, run, onComplete, language, guess, restored = false, screening = 'DAILY', overlay }: { kind: Kind; run: Run | null; onComplete: (kind: Kind) => void; language: PreviewLanguage; guess: TicketGuess; restored?: boolean; screening?: string; overlay?: ReactNode }) {
   const id = `tear-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
   const source = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
@@ -137,7 +138,7 @@ export function AnimatedMovieTicket({ kind, run, onComplete, language, guess, re
   const correctActive = kind === 'correct' && (run !== null || restored);
   const variables = { '--ta-top-clip': `url(#${id}-top)`, '--ta-bottom-clip': `url(#${id}-bottom)` } as CSSProperties;
   return <article className="ta-history-entry" data-kind={kind} data-played={run !== null || restored} data-settled={settled} aria-label={`${guess.title} ${t('ticket', 'bileti')}`}>
-    <div className="ta-entry-label"><span>{guess.number} / {kind === 'wrong' ? 'TICKET DESTROYED' : 'TICKET ADMITTED'}</span><span>{run || restored ? settled ? kind === 'wrong' ? t('TORN · SAVED IN HISTORY', 'YIRTILMIŞ · GEÇMİŞTE SAKLI') : t('ADMITTED · FILM FOUND', 'GİRİŞ ONAYLANDI · FİLM BULUNDU') : t('TEARING IN PROGRESS', 'KÂĞIT YIRTILIYOR') : t('READY TO TEST', 'TEST BEKLİYOR')}</span></div>
+    <div className="ta-entry-label"><span>{guess.number} / {kind === 'wrong' ? t('TICKET DESTROYED', 'BİLET YIRTILDI') : t('TICKET ADMITTED', 'BİLET GEÇERLİ')}</span><span>{run || restored ? settled ? kind === 'wrong' ? t('TORN · SAVED IN HISTORY', 'YIRTILMIŞ · GEÇMİŞTE SAKLI') : t('ADMITTED · FILM FOUND', 'GİRİŞ ONAYLANDI · FİLM BULUNDU') : t('TEARING IN PROGRESS', 'KÂĞIT YIRTILIYOR') : t('READY TO TEST', 'TEST BEKLİYOR')}</span></div>
     <div ref={stage} data-phase={restored ? 'complete' : undefined} className={`ta-ticket-stage${wrongActive ? ' ta-is-torn' : ''}${correctActive ? ' ta-is-admitted' : ''}`} style={variables}>
       <svg className="ta-definitions" aria-hidden="true" width="0" height="0"><defs><clipPath id={`${id}-top`} clipPathUnits="objectBoundingBox"><path ref={topPath} /></clipPath><clipPath id={`${id}-bottom`} clipPathUnits="objectBoundingBox"><path ref={bottomPath} /></clipPath><clipPath id={`${id}-main`} clipPathUnits="objectBoundingBox"><path d={mainPerforation} /></clipPath><clipPath id={`${id}-coupon`} clipPathUnits="objectBoundingBox"><path d={couponPerforation} /></clipPath><clipPath id={`${id}-bridge`} clipPathUnits="objectBoundingBox"><rect ref={bridgeClip} x="0" y="0" width="1" height="1" /></clipPath></defs></svg>
       <div ref={source} className="ta-source"><Paper screening={screening} guess={guess} language={language} admitted={kind === 'correct' && settled} couponRef={coupon} stampRef={stamp} mainRef={main} guideRef={guide} {...(correctActive ? { mainCut: `${id}-main`, couponCut: `${id}-coupon` } : {})} /></div>
@@ -146,6 +147,7 @@ export function AnimatedMovieTicket({ kind, run, onComplete, language, guess, re
         <div className="ta-fragment ta-fragment-bottom" ref={bottom}><Paper screening={screening} guess={guess} language={language} /><svg className="ta-fibre-edge" viewBox="0 0 1 1" preserveAspectRatio="none"><path ref={bottomEdge} fill="none" stroke="#c4b491" strokeWidth="1.4" vectorEffect="non-scaling-stroke" /></svg></div>
       </div>
       <svg className="ta-paper-bridge" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true"><g ref={bridge} clipPath={`url(#${id}-bridge)`}><rect ref={bridgePaper} fill="#f0e8d7" /><rect ref={bridgeCoupon} fill="#e6deca" /><path ref={bridgePerforation} fill="none" stroke="#a4a18a" strokeWidth="1" strokeDasharray="2 3" vectorEffect="non-scaling-stroke" /></g></svg>
+      {overlay}
     </div>
     <p className={`ta-entry-status${kind === 'correct' && settled ? ' ta-win-message' : ''}`} role="status">{!run && !restored ? t('One whole ticket. The numbered stub is still attached.', 'Bilet sağlam. Numaralı kontrol kuponu hâlâ bağlı.') : !settled ? t('Hold. Pull. Tear…', 'Tut. Çek. Yırt…') : kind === 'wrong' ? t('Not this film. Your clues stay with you.', 'Bu film değil. İpuçların sende kalıyor.') : t('✓ You’re in. Film found — enjoy the show.', '✓ Giriş onaylandı. Filmi buldun — iyi seyirler.')}</p>
   </article>;

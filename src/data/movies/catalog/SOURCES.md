@@ -10,7 +10,7 @@ Hiçbir sağlayıcıya kullanıcı tahminleri gönderilmez; oyun sırasında API
 2.824 film, popülerlik sırasıyla resmî SPARQL’den seçildi (güvenlik sınırı 3.500).
 Mevcut katalog ID’leri de korunarak birleşim alındı. Tahmin kataloğunda doğrulanmış
 başlık ve yıl yeterlidir; diğer alanların eksikliği popüler bir filmi dışlamaz.
-Günlük cevap havuzunun daha sıkı metadata koşulları ayrı uygulanır: 347 film.
+Günlük cevap havuzu ayrıca seçilir: 500 film (Wikipedia görüntülenmesi + sitelink; bkz. README).
 
 Önceki veri kaybının bir nedeni Wikidata’nın ortak dil (mul) etiketleriydi.
 wbgetentities çağrıları languagefallback=1 kullanır; önbellek birleştirmesi dil
@@ -45,6 +45,9 @@ editoryal doğrulandığı anlamına gelmez.
   varsa o seçilir. Çözülemeyen farklı sürüm sürelerinde runtimeMinutes null kalır;
   doğrulanmış runtimeVariants bilette aralık olarak gösterilir ve karşılaştırılmaz.
 - P136 tür, P57 yönetmen, P495 üretim ülkesi, P272 yapım şirketi.
+- P364 özgün dil (scripts/add-original-languages.mjs): preferred beyan varsa o,
+  yoksa normal beyanlar. Varyantlar ana dile katlanır (Amerikan/İngiliz İngilizcesi
+  → İngilizce, Mandarin/Kanton → Çince). Oyunlarda ülke yerine dil kullanılır.
   Dağıtım şirketi yapım stüdyosu olarak kullanılmaz.
 - Preferred/normal beyanlar; deprecated dışlanır. Çözülemeyen etiket veya
   bilinmeyen beyan varsa eksik bir kümeyi tam gibi sunmak yerine null.
@@ -62,7 +65,7 @@ arayüz dilinden etkilenmez. P1476/P364/P218 ile özgün ad ayrıca metadata ve
 arama aliası olarak korunur (2.844 kayıt). Yerel adlarla arama yapılabilir.
 P161 (ve animasyonlarda P725) üzerinden, P1545 sıra bilgisi varsa ilk sıradaki
 oyuncu ilk ipucu için alınır. castHints tam oyuncu listesi değildir. 2.841 kayıtta
-oyuncu ipucu vardır; mevcut 347 günlük adayın hepsinde bulunur.
+oyuncu ipucu vardır; 500 günlük cevabın hepsinde bulunur.
 
 Türler Wikidata'nın ayrıntılı alt türlerini içerir; tek bir ortak tür bile
 motorun mevcut kısmi eşleşme kuralına tabidir.
@@ -92,7 +95,7 @@ Adaptör seri kuyruk, çağrılar arasında en az 300 ms, 429/Retry-After ve sı
 deneme kullanır. Testler ağ çağırmayan, açıkça sentetik yanıtlarla çalışır.
 Gerçek anahtarla entegrasyon henüz doğrulanmadı.
 
-## IMDb ve Letterboxd — kullanılmayan puanlar
+## IMDb ve Letterboxd — geliştirici oturumunda artımlı puanlar
 
 [IMDb resmî veri setleri](https://developer.imdb.com/non-commercial-datasets/)
 kişisel/ticari olmayan koşullara bağlıdır; erişilebilir olmak bu oyunda yeniden
@@ -101,11 +104,32 @@ yapılmadı. Ticari/yeniden yayımlama izni alınmadan puanlar etkinleştirilmey
 
 [Letterboxd API](https://letterboxd.com/api-beta/access/) başvuru ve onaya bağlıdır;
 [koşulları](https://letterboxd.com/legal/terms-of-use/) ayrıca geçerlidir.
-Proje için onay yok, API çağrısı veya scraping yok. Letterboxd'un TMDB kullanması,
-TMDB vote_average değerini Letterboxd puanı sayma hakkı vermez.
+Bu geliştirme akışı resmi API yerine Letterboxd film sayfasındaki JSON-LD
+`aggregateRating` değerini Vite proxy üzerinden okur. Üretim build'ine veya
+tarayıcıya anahtar eklenmez. Kullanım hakları ve yeniden yayımlama onayı
+doğrulanmadan bu yöntem üretim verisi olarak kabul edilmez.
 
 Movie modeli IMDb/10 ve Letterboxd/5 için ayrı branded sayısal türleri ve
 ratingSources.imdb / ratingSources.letterboxd içinde provider, URL,
 retrievedAt, license alanlarını korur. Gerçek oyunda puan yoksa Unavailable /
 Veri yok ve unknown durumu vardır. Tamamen doğru filmde dahi bu iki alan
 puan uydurularak yeşile çevrilmez. Sentetik puanlar sadece test/DEV önizlemelerinde.
+
+## Box Office oyunu — hasılat ve afişler (14 Aralık 2026)
+
+`box-office.json`, `node scripts/add-box-office.mjs` ile üretilir; katalogdaki filmler
+için dünya geneli hasılat (ABD doları, enflasyona göre düzeltilmemiş) ve afiş içerir.
+
+- **Hasılat:** Filmin İngilizce Wikipedia makalesindeki bilgi kutusunun `gross` alanı
+  (yalnızca $ tutarları; başka para birimi okunmaz, birden çok tutar varsa en büyüğü).
+  Bilgi kutusunda kullanılabilir tutar yoksa Wikidata P2142 (P3005 = dünya geneli,
+  birim USD) kullanılır. Her kayıtta `grossSource` hangisinin kullanıldığını söyler.
+  İki kaynak 1,5 kattan fazla ayrışınca betik listeyi yazdırır. Wikipedia metni
+  CC BY-SA 4.0, Wikidata CC0'dır; burada yalnızca rakam (olgu) alınır.
+- **Seyirci sayısı kullanılmadı:** Wikidata'da bilet/izleyici sayısı yalnızca dağınık
+  ülkeler için var, dünya geneli güvenilir bir kaynak bulunamadı.
+- **Afiş:** İngilizce Wikipedia makalesinin baş görseli (PageImages API). Dosyalar
+  indirilmez, Wikimedia sunucusundan gösterilir; çoğu adil kullanım (non-free)
+  gerekçesiyle yüklenmiştir ve oyun altbilgisi makaleye bağlantı verir.
+- Oyunda yalnızca yeterince tanınan (≥45 sitelink) ve ≥5 milyon $ hasılatlı filmler çıkar.
+- İstekler seri, 2 sn aralıklı, maxlag=5, `scripts/.wikidata-cache` önbelleğiyle.
