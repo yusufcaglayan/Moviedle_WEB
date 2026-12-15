@@ -1,4 +1,4 @@
-import { useEffect, useId, useState, type KeyboardEvent } from 'react';
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import type { Movie, MovieRepository } from '../../../data/movies';
 import { translator, type TicketLanguage } from '../../../shared/ui/movie-ticket/language';
 
@@ -14,8 +14,10 @@ interface Props {
 export function MovieSearch({ repository, guessedIds, disabled, onSelect, language = 'en' }: Props) {
   const t = translator(language);
   const id = useId();
+  const inputRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
+  const [placement, setPlacement] = useState<'below' | 'above'>('below');
   const [active, setActive] = useState(0);
   const [result, setResult] = useState<{ query: string; movies: readonly Movie[]; error: boolean }>({ query: '', movies: [], error: false });
   useEffect(() => {
@@ -36,6 +38,14 @@ export function MovieSearch({ repository, guessedIds, disabled, onSelect, langua
     setOpen(false);
     onSelect(movie);
   }
+  function updatePlacement() {
+    const input = inputRef.current;
+    if (!input) return;
+    const rect = input.getBoundingClientRect();
+    const below = window.innerHeight - rect.bottom;
+    const above = rect.top;
+    setPlacement(below < 220 && above > below ? 'above' : 'below');
+  }
   function handleKey(event: KeyboardEvent<HTMLInputElement>) {
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault();
@@ -49,18 +59,18 @@ export function MovieSearch({ repository, guessedIds, disabled, onSelect, langua
     }
   }
   return (
-    <div className="movie-search" onBlur={(event) => {
+    <div className="movie-search" data-placement={placement} onBlur={(event) => {
       if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
     }}>
       <label htmlFor={`${id}-input`}>{t('Search for a film', 'Film adı ara')}</label>
       <div className="movie-search-field">
       <svg className="movie-search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4.5 4.5" /></svg>
-      <input id={`${id}-input`} placeholder={t('e.g. Inception', 'örn. Inception')} type="search" role="combobox" autoComplete="off" autoFocus={guessedIds.length > 0 && !disabled && !(typeof window !== 'undefined' && window.matchMedia?.('(max-width: 760px)').matches)}
+      <input ref={inputRef} id={`${id}-input`} placeholder={t('e.g. Inception', 'örn. Inception')} type="search" role="combobox" autoComplete="off" autoFocus={guessedIds.length > 0 && !disabled && !(typeof window !== 'undefined' && window.matchMedia?.('(max-width: 760px)').matches)}
         value={query} disabled={disabled} aria-autocomplete="list" aria-expanded={expanded}
         aria-controls={`${id}-results`} aria-describedby={`${id}-help`}
         aria-activedescendant={expanded && activeOption ? `${id}-${activeOption.id}` : undefined}
-        onChange={(event) => { setQuery(event.target.value); setOpen(true); setActive(0); onSelect(null); }}
-        onFocus={() => setOpen(true)} onKeyDown={handleKey} />
+        onChange={(event) => { setQuery(event.target.value); setOpen(true); setActive(0); onSelect(null); updatePlacement(); }}
+        onFocus={() => { setOpen(true); updatePlacement(); }} onKeyDown={handleKey} />
       <ul id={`${id}-results`} role="listbox" aria-label={t('Film suggestions', 'Film önerileri')} hidden={!expanded}>
         {options.map((movie, index) => (
           <li id={`${id}-${movie.id}`} key={movie.id} role="option" aria-selected={index === active}

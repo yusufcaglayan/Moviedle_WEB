@@ -15,6 +15,11 @@ export const routes: RouteObject[] = [
     hydrateFallbackElement: <p role="status">Box Office…</p>,
     lazy: async () => ({ Component: (await import('./BoxOfficeRoute')).BoxOfficeRoute }),
   },
+  {
+    path: '/blur-battle',
+    hydrateFallbackElement: <p role="status">Blur Battle…</p>,
+    lazy: async () => ({ Component: (await import('./BlurBattleRoute')).BlurBattleRoute }),
+  },
   // Old name of FilmTacToe; kept so earlier links still work.
   {
     path: '/cinema-grid',

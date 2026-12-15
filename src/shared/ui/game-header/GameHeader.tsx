@@ -4,9 +4,9 @@ import { ReelLink } from '../reel-change/ReelLink';
 import { useSound } from '../reel-change/sound';
 import './game-header.css';
 
-type Game = 'moviedle' | 'filmtactoe' | 'box-office' | 'trivia';
+type Game = 'moviedle' | 'filmtactoe' | 'box-office' | 'blur-battle' | 'trivia';
 interface Props {
-  readonly activeGame: 'moviedle' | 'filmtactoe' | 'box-office';
+  readonly activeGame: 'moviedle' | 'filmtactoe' | 'box-office' | 'blur-battle';
   readonly language: TicketLanguage;
   readonly onLanguageChange: (language: TicketLanguage) => void;
   readonly help: ReactNode;
@@ -17,6 +17,7 @@ function GameIcon({ game }: { game: Game }) {
     {game === 'moviedle' && <><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M7 3v18M17 3v18M3 8h4M3 16h4M17 8h4M17 16h4M10 8l5 4-5 4z" /></>}
     {game === 'filmtactoe' && <><path d="M8.5 3v18M15.5 3v18M3 8.5h18M3 15.5h18" /><path className="gh-ink-pink" d="m3.5 3.5 3 3m0-3-3 3" /><circle className="gh-ink-orange" cx="12" cy="12" r="2" /><path className="gh-ink-pink" d="m17.5 17.5 3 3m0-3-3 3" /></>}
     {game === 'box-office' && <><path d="M3 7h18v4a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4zM16 7v2m0 3v1m0 3v2M6 4h12" /><path d="M8 11h4m-4 3h3" /></>}
+    {game === 'blur-battle' && <><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M8 4v16M16 4v16" /><circle cx="12" cy="12" r="3" /><path d="m11 11 2 2m0-2-2 2" /></>}
     {game === 'trivia' && <><path d="M6 3h12v4h3v14H3V7h3zM6 3l3 4m3-4 3 4m3-4 3 4M3 7h18M10 11a2 2 0 1 1 3 1.7c-.7.4-1 1-1 1.8M12 18h.01" /></>}
   </svg>;
 }
@@ -34,6 +35,7 @@ export function GameHeader({ activeGame, language, onLanguageChange, help }: Pro
       <ReelLink to="/moviedle" reelTitle="Moviedle" reel={1} aria-current={activeGame === 'moviedle' ? 'page' : undefined}><GameIcon game="moviedle" /><span>Moviedle</span></ReelLink>
       <ReelLink to="/filmtactoe" reelTitle="FilmTacToe" reel={2} aria-current={activeGame === 'filmtactoe' ? 'page' : undefined}><GameIcon game="filmtactoe" /><span>FilmTacToe</span></ReelLink>
       <ReelLink to="/box-office" reelTitle="Box Office" reel={3} aria-current={activeGame === 'box-office' ? 'page' : undefined}><GameIcon game="box-office" /><span>Box Office</span></ReelLink>
+      <ReelLink to="/blur-battle" reelTitle="Blur Battle" reel={4} aria-current={activeGame === 'blur-battle' ? 'page' : undefined}><GameIcon game="blur-battle" /><span>Blur Battle</span></ReelLink>
       <span className="gh-soon" aria-disabled="true" title={t('Coming soon', 'Yakında')}><GameIcon game="trivia" /><span>Trivia</span><small>{t('soon', 'yakında')}</small></span>
     </nav>
     <div className="gh-tools">

@@ -28,6 +28,9 @@ describe('uygulama yönlendirmesi', () => {
     expect(matchRoutes(routes, '/filmtactoe')?.at(-1)?.route.path).toBe('/filmtactoe');
     expect(matchRoutes(routes, '/cinema-grid')?.at(-1)?.route.path).toBe('/cinema-grid');
   });
+  it('serves Blur Battle on its own route', () => {
+    expect(matchRoutes(routes, '/blur-battle')?.at(-1)?.route.path).toBe('/blur-battle');
+  });
   it('provides a separate development playground route', () => {
     expect(matchRoutes(routes, '/dev/moviedle')?.at(-1)?.route.path).toBe('/dev/moviedle');
   });
