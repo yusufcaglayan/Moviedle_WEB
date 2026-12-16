@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { translator, useGameLanguage, type TicketLanguage } from '../../shared/ui/movie-ticket/language';
 import { GameHeader } from '../../shared/ui/game-header/GameHeader';
+import { GameBadge } from '../../shared/ui/game-header/GameBadge';
 import { playMiss, playStamp } from '../../shared/ui/reel-change/sound';
 import { playCountTicks } from './count-sound';
 import { formatUsd, formatUsdShort, isRight, pickNext, type BoxOfficeFilm, type Guess } from './domain/game';
@@ -19,6 +20,8 @@ const BEST_KEY = 'guessit:box-office:best';
 const COUNT_MS = 1100;
 const HOLD_MS = 750;
 const SLIDE_MS = 700;
+/** Every this many right guesses in a row is a new level on the streak reel. */
+const MILESTONE = 5;
 
 type Phase = 'guess' | 'reveal' | 'slide' | 'over';
 
@@ -134,6 +137,8 @@ export function BoxOfficePage({ films, random = Math.random }: Props) {
     window.scrollTo?.({ top: 0, behavior: reducedMotion() ? 'auto' : 'smooth' });
   }
 
+  const level = Math.floor(streak / MILESTONE) + 1;
+  const nextMilestone = level * MILESTONE;
   const year = (film: BoxOfficeFilm) => film.releaseYear ? ` (${film.releaseYear})` : '';
   const grossLabel = t('worldwide gross', 'dünya geneli hasılat');
 
@@ -150,14 +155,13 @@ export function BoxOfficePage({ films, random = Math.random }: Props) {
           {revealed
             ? (
               <div className="bo-figure">
-                <span className="bo-figure-label">{grossLabel}</span>
+                <span className="bo-figure-label">{grossLabel}:</span>
                 <span className="bo-figure-value" aria-live={counting ? 'off' : undefined}>{formatUsd(counting ? shown : film.worldwideGrossUsd, language)}</span>
                 <span className="bo-figure-short">{formatUsdShort(film.worldwideGrossUsd, language)}</span>
               </div>
             )
             : (
               <div className="bo-ask">
-                <span className="bo-figure-label">{t('grossed', 'hasılatı')}</span>
                 <div className="bo-choices" role="group" aria-label={t(`Did ${film.title} gross more or less than ${known.title}?`, `${film.title}, ${known.title} filminden daha mı çok, daha mı az hasılat yaptı?`)}>
                   <button ref={slot === 'challenger' ? higherRef : undefined} type="button" className="bo-choice bo-higher" disabled={slot !== 'challenger' || phase !== 'guess'} tabIndex={slot === 'incoming' ? -1 : undefined} onClick={() => choose('higher')}>
                     <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4 3.5 12h13z" /></svg>{t('Higher', 'Daha Yüksek')}
@@ -166,7 +170,7 @@ export function BoxOfficePage({ films, random = Math.random }: Props) {
                     <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 16 3.5 8h13z" /></svg>{t('Lower', 'Daha Düşük')}
                   </button>
                 </div>
-                <span className="bo-than">{t(`than ${known.title}`, `${known.title} filmine göre`)}</span>
+                <span className="bo-than">{t(`Than ${known.title} (${formatUsdShort(known.worldwideGrossUsd, 'en')})`, `${known.title} filmine göre (${formatUsdShort(known.worldwideGrossUsd, 'tr')})`)}</span>
               </div>
             )}
         </div>
@@ -193,6 +197,7 @@ export function BoxOfficePage({ films, random = Math.random }: Props) {
 
       <main className="bo-main">
         <section className="bo-intro">
+          <GameBadge number={4} name={GAME_NAME} />
           <p className="bo-eyebrow">{t('Higher or lower · worldwide gross', 'Yüksek mi düşük mü · dünya hasılatı')}</p>
           <h1 className="bo-title" aria-label={GAME_NAME}><span aria-hidden="true">Box <em>Office</em></span></h1>
           <p className="bo-sub">{t('Which film made more at the box office? Keep guessing right to build your streak.', 'Hangi film gişede daha çok kazandı? Doğru bildikçe serin uzar.')}</p>
@@ -217,6 +222,13 @@ export function BoxOfficePage({ films, random = Math.random }: Props) {
               : <svg viewBox="0 0 24 24"><path d="m6.5 6.5 11 11m0-11-11 11" /></svg>}
           </span>
         </div>
+
+        {phase !== 'over' && (
+          <div className="bo-progress" aria-hidden="true">
+            <div className="bo-reel"><span style={{ width: `${(streak % MILESTONE) / MILESTONE * 100}%` }} /></div>
+            <p><b>{t(`${streak} in a row`, `Üst üste ${streak}`)}</b> · {t(`Next milestone: ${nextMilestone} wins (Level ${level + 1})`, `Sıradaki hedef: ${nextMilestone} galibiyet (Seviye ${level + 1})`)}</p>
+          </div>
+        )}
 
         <p className="bo-status" role="status">
           {phase === 'over'

@@ -2609,8 +2609,20 @@
       "wikimediaSitelinks": 97
     },
     "ratingSources": {
-      "imdb": null,
-      "letterboxd": null
+      "imdb": {
+        "provider": "IMDb",
+        "rating": 8.8,
+        "url": "https://www.omdbapi.com/",
+        "retrievedAt": "2026-12-16T05:25:42.909Z",
+        "license": "OMDb API Terms"
+      },
+      "letterboxd": {
+        "provider": "Letterboxd",
+        "rating": 4.24,
+        "url": "https://letterboxd.com/film/inception/",
+        "retrievedAt": "2026-12-16T05:25:43.338Z",
+        "license": "Letterboxd Terms of Use"
+      }
     },
     "releaseYear": 2010,
     "runtimeMinutes": 148,
@@ -2650,7 +2662,9 @@
       "English",
       "Japanese",
       "French"
-    ]
+    ],
+    "imdbRating": 8.8,
+    "letterboxdRating": 4.24
   },
   {
     "id": "Q2875",
@@ -8431,8 +8445,20 @@
       "wikimediaSitelinks": 78
     },
     "ratingSources": {
-      "imdb": null,
-      "letterboxd": null
+      "imdb": {
+        "provider": "IMDb",
+        "rating": 8.2,
+        "url": "https://www.omdbapi.com/",
+        "retrievedAt": "2026-12-16T05:25:36.559Z",
+        "license": "OMDb API Terms"
+      },
+      "letterboxd": {
+        "provider": "Letterboxd",
+        "rating": 4.2,
+        "url": "https://letterboxd.com/film/amelie/",
+        "retrievedAt": "2026-12-16T05:25:36.978Z",
+        "license": "Letterboxd Terms of Use"
+      }
     },
     "releaseYear": 2001,
     "runtimeMinutes": 122,
@@ -8467,7 +8493,9 @@
     },
     "originalLanguages": [
       "French"
-    ]
+    ],
+    "imdbRating": 8.2,
+    "letterboxdRating": 4.2
   },
   {
     "id": "Q4941",
@@ -24096,8 +24124,20 @@
       "wikimediaSitelinks": 62
     },
     "ratingSources": {
-      "imdb": null,
-      "letterboxd": null
+      "imdb": {
+        "provider": "IMDb",
+        "rating": 7.1,
+        "url": "https://www.omdbapi.com/",
+        "retrievedAt": "2026-12-16T05:32:15.881Z",
+        "license": "OMDb API Terms"
+      },
+      "letterboxd": {
+        "provider": "Letterboxd",
+        "rating": 3.68,
+        "url": "https://letterboxd.com/film/jumanji/",
+        "retrievedAt": "2026-12-16T05:32:16.172Z",
+        "license": "Letterboxd Terms of Use"
+      }
     },
     "releaseYear": 1995,
     "runtimeMinutes": 101,
@@ -24127,7 +24167,9 @@
     },
     "originalLanguages": [
       "English"
-    ]
+    ],
+    "imdbRating": 7.1,
+    "letterboxdRating": 3.68
   },
   {
     "id": "Q232774",
@@ -39446,8 +39488,20 @@
       "wikimediaSitelinks": 55
     },
     "ratingSources": {
-      "imdb": null,
-      "letterboxd": null
+      "imdb": {
+        "provider": "IMDb",
+        "rating": 6.9,
+        "url": "https://www.omdbapi.com/",
+        "retrievedAt": "2026-12-16T04:59:14.131Z",
+        "license": "OMDb API Terms"
+      },
+      "letterboxd": {
+        "provider": "Letterboxd",
+        "rating": 3.17,
+        "url": "https://letterboxd.com/film/jumanji-welcome-to-the-jungle/",
+        "retrievedAt": "2026-12-16T04:59:14.692Z",
+        "license": "Letterboxd Terms of Use"
+      }
     },
     "releaseYear": 2017,
     "runtimeMinutes": 119,
@@ -39478,7 +39532,9 @@
     },
     "originalLanguages": [
       "English"
-    ]
+    ],
+    "imdbRating": 6.9,
+    "letterboxdRating": 3.17
   },
   {
     "id": "Q220955",
@@ -108677,8 +108733,20 @@
       "wikimediaSitelinks": 41
     },
     "ratingSources": {
-      "imdb": null,
-      "letterboxd": null
+      "imdb": {
+        "provider": "IMDb",
+        "rating": 8.1,
+        "url": "https://www.omdbapi.com/",
+        "retrievedAt": "2026-12-16T05:25:39.719Z",
+        "license": "OMDb API Terms"
+      },
+      "letterboxd": {
+        "provider": "Letterboxd",
+        "rating": 4.5,
+        "url": "https://letterboxd.com/film/la-haine/",
+        "retrievedAt": "2026-12-16T05:25:40.343Z",
+        "license": "Letterboxd Terms of Use"
+      }
     },
     "releaseYear": 1995,
     "runtimeMinutes": 96,
@@ -108709,7 +108777,9 @@
     },
     "originalLanguages": [
       "French"
-    ]
+    ],
+    "imdbRating": 8.1,
+    "letterboxdRating": 4.5
   },
   {
     "id": "Q467076",

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { MovieRepository } from '../../data/movies';
 import { translator, useGameLanguage } from '../../shared/ui/movie-ticket/language';
 import { GameHeader } from '../../shared/ui/game-header/GameHeader';
+import { GameBadge } from '../../shared/ui/game-header/GameBadge';
 import BlurBattle from './blurBattle';
 import { pickFilm, type BlurBattleFilm } from './domain/game';
 import './blur-battle.css';
@@ -24,12 +25,17 @@ export function BlurBattlePage({ films, repository, random = Math.random }: Prop
   const lastScrollYRef = useRef(0);
 
   useEffect(() => { document.title = `${GAME_NAME} · GuessIt`; }, []);
+  /** Poster width that lets the whole game (attempt chips to help line) fit under the header. */
   function posterFitWidth(stage: HTMLElement): number | null {
-    const controls = stage.querySelector<HTMLElement>('.bb-controls');
-    if (!controls) return null;
+    const game = stage.querySelector<HTMLElement>('.bb-game');
+    const shell = stage.querySelector<HTMLElement>('.bb-canvas-shell');
+    const mat = stage.querySelector<HTMLElement>('.bb-poster-mat');
+    if (!game || !shell || !mat) return null;
     const headerBottom = document.querySelector('.game-header')?.getBoundingClientRect().bottom ?? 0;
     const availableHeight = window.innerHeight - headerBottom - 24;
-    return Math.min(520, Math.max(80, (availableHeight - controls.getBoundingClientRect().height - 26) * 2 / 3));
+    const around = game.offsetHeight - mat.offsetHeight;
+    const sideChrome = shell.offsetWidth - mat.offsetWidth;
+    return Math.min(360, Math.max(180, (availableHeight - around) * 2 / 3 + sideChrome));
   }
   useEffect(() => {
     lastScrollYRef.current = window.scrollY;
@@ -54,40 +60,6 @@ export function BlurBattlePage({ films, repository, random = Math.random }: Prop
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  function focusGame() {
-    const stage = stageRef.current;
-    const game = stage?.querySelector<HTMLElement>('.bb-game');
-    const controls = game?.querySelector<HTMLElement>('.bb-controls');
-    if (!stage || !game || !controls) return;
-
-    const width = posterFitWidth(stage);
-    if (width !== null) stage.style.setProperty('--bb-poster-fit-width', `${width}px`);
-
-    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
-    const headerBottom = document.querySelector('.game-header')?.getBoundingClientRect().bottom ?? 0;
-    const top = window.scrollY + game.getBoundingClientRect().top - headerBottom - 12;
-    autoScrollingRef.current = true;
-    window.requestAnimationFrame(() => {
-      if (reducedMotion) {
-        window.scrollTo({ top: Math.max(0, top), behavior: 'auto' });
-        autoScrollingRef.current = false;
-        return;
-      }
-      const start = window.scrollY;
-      const distance = Math.max(0, top) - start;
-      const duration = 650;
-      const startTime = performance.now();
-      const easeInOut = (value: number) => value < .5 ? 4 * value ** 3 : 1 - (-2 * value + 2) ** 3 / 2;
-      const step = (now: number) => {
-        const progress = Math.min(1, (now - startTime) / duration);
-        window.scrollTo({ top: start + distance * easeInOut(progress), behavior: 'auto' });
-        if (progress < 1) window.requestAnimationFrame(step);
-        else autoScrollingRef.current = false;
-      };
-      window.requestAnimationFrame(step);
-    });
-  }
-
   function playAgain() {
     setFilm(pickFilm(films, random));
     setRound((value) => value + 1);
@@ -108,19 +80,14 @@ export function BlurBattlePage({ films, repository, random = Math.random }: Prop
 
       <main className="bb-main">
         <section className="bb-intro">
+          <GameBadge number={3} name={GAME_NAME} />
           <p className="bb-eyebrow">{t('A poster guessing game', 'Bir afiş tahmin oyunu')}</p>
           <h1 className="bb-title" aria-label={GAME_NAME}><span aria-hidden="true">Blur <em>Battle</em></span></h1>
           <p className="bb-sub">{t('Can you name the movie before the poster comes into focus?', 'Poster netleşmeden filmi tanıyabilir misin?')}</p>
         </section>
 
         <div ref={stageRef} className="bb-stage">
-          <div className="bb-stage-note">
-            <span>{t('Poster', 'Afiş')}</span>
-            <button type="button" className="bb-stage-callout" onClick={focusGame}>
-              {t('Guess the movie', 'Filmi tahmin et')}
-            </button>
-          </div>
-          <BlurBattle key={round} posterUrl={film.poster} answer={film.title} answerId={film.id} repository={repository} language={language} onPlayAgain={playAgain} />
+          <BlurBattle key={round} posterUrl={film.poster} answer={film.title} answerId={film.id} answerYear={film.releaseYear ?? null} repository={repository} language={language} onPlayAgain={playAgain} />
         </div>
       </main>
 

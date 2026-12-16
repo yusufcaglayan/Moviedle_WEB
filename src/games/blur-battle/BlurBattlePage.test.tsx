@@ -13,8 +13,9 @@ describe('Blur Battle page', () => {
     expect(html).toContain('href="/blur-battle"');
     expect(html).toContain('aria-current="page"');
     expect(html).toContain('bb-canvas-shell');
-    expect(html).toContain('bb-stage-callout');
-    expect(html).toContain('NOW SHOWING');
+    expect(html).toContain('03 · Blur Battle');
+    expect(html).toContain('Attempt 1 of 5');
+    expect(html).toContain('Blurred reveal in progress');
     expect(html).toContain('role="combobox"');
     expect(html).toMatch(/<canvas[^>]+width="360"[^>]+height="540"/);
   });

@@ -8,6 +8,8 @@ export interface BlurBattleProps {
   readonly posterUrl: string;
   readonly answer: string;
   readonly answerId: string;
+  /** Release year of the answer; lets wrong guesses say "too old" or "too recent". */
+  readonly answerYear?: number | null;
   readonly repository: MovieRepository;
   readonly maxGuesses?: number;
   readonly language?: TicketLanguage;
@@ -23,6 +25,7 @@ export default function BlurBattle({
   posterUrl,
   answer,
   answerId,
+  answerYear = null,
   repository,
   maxGuesses = 5,
   language = 'tr',
@@ -126,11 +129,33 @@ export default function BlurBattle({
 
   const blurAmount = Math.max(0, 14 - renderedAttempts * 3);
   const pixelResolution = pixelCount(renderedAttempts);
+  const focus = isRevealed ? 100 : Math.round(renderedAttempts / Math.max(1, maxGuesses - 1) * 100);
+  const yearNote = (movie: Movie) => {
+    if (!answerYear || !movie.releaseYear || movie.id === answerId) return null;
+    if (movie.releaseYear > answerYear) return t('Too recent', 'Çok yeni');
+    if (movie.releaseYear < answerYear) return t('Too old', 'Çok eski');
+    return t('Same year', 'Aynı yıl');
+  };
 
   return (
     <section className="bb-game" aria-label={t('Blur Battle guessing game', 'Blur Battle tahmin oyunu')}>
-      <div className="bb-canvas-shell">
-        <span className="bb-frame-plaque" aria-hidden="true">{t('NOW SHOWING', 'ŞİMDİ GÖSTERİMDE')}</span>
+      <div className="bb-meta">
+        <span className="bb-attempt">
+          {status === 'playing'
+            ? t(`Attempt ${attemptCount + 1} of ${maxGuesses}`, `Tahmin ${attemptCount + 1} / ${maxGuesses}`)
+            : status === 'won' ? t('Solved', 'Bulundu') : t('Revealed', 'Açıklandı')}
+        </span>
+        <span className="bb-resolution">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3" /><circle cx="12" cy="12" r="3" /></svg>
+          {isRevealed ? t('Full resolution', 'Tam çözünürlük') : t(`Pixel resolution: ${pixelResolution}`, `Piksel çözünürlüğü: ${pixelResolution}`)}
+        </span>
+      </div>
+
+      <div className={`bb-canvas-shell${isRevealed ? ' is-revealed' : ''}`}>
+        <i className="bb-corner bb-corner-tl" aria-hidden="true" />
+        <i className="bb-corner bb-corner-tr" aria-hidden="true" />
+        <i className="bb-corner bb-corner-bl" aria-hidden="true" />
+        <i className="bb-corner bb-corner-br" aria-hidden="true" />
         <div className="bb-poster-mat">
           <canvas
             ref={canvasRef}
@@ -153,10 +178,19 @@ export default function BlurBattle({
             </div>
           )}
         </div>
+        <span className="bb-frame-caption" aria-hidden="true">
+          {isRevealed ? t('Fully in focus', 'Tamamen net') : t('Blurred reveal in progress', 'Bulanık gösterim sürüyor')}
+        </span>
+      </div>
+
+      <div className="bb-focus" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" /><path d="m12 3.5 3 7.2M20.1 9.4l-7.6 1.4M17.6 18.4l-5-5.8M8.4 19.7l2.4-7.3M3.6 13.3l6.9-3.1M7 5.2l4.3 6" /></svg>
+        <span className="bb-focus-track"><span style={{ width: `${focus}%` }} /></span>
+        <svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" /></svg>
       </div>
 
       <div className="bb-controls">
-        <p className="bb-status" role="status">
+        <p className={`bb-status${status === 'playing' ? ' bb-sr-only' : ''}`} role="status">
           {status === "playing"
             ? t(`Guess ${attemptCount + 1}/${maxGuesses} · pixel resolution ${pixelResolution}`, `Tahmin ${attemptCount + 1}/${maxGuesses} · piksel çözünürlüğü ${pixelResolution}`)
             : status === "won"
@@ -180,11 +214,35 @@ export default function BlurBattle({
           </form>
         )}
 
-        {guesses.length > 0 && (
-          <div className="bb-guesses">
-            <span>{t('Guesses', 'Tahminler')}</span>
-            {guesses.map((movie) => <span key={movie.id} className="bb-guess">{movie.title}</span>)}
-          </div>
+        {(guesses.length > 0 || status === 'playing') && (
+          <ol className="bb-log" aria-label={t('Guesses', 'Tahminler')}>
+            {guesses.map((movie, index) => {
+              const correct = movie.id === answerId;
+              const note = yearNote(movie);
+              return (
+                <li key={movie.id} className={correct ? 'is-correct' : 'is-wrong'}>
+                  <span className="bb-log-n">{index + 1} ·</span>
+                  <span className="bb-log-title">{movie.title}{movie.releaseYear ? ` (${movie.releaseYear})` : ''}</span>
+                  <span className="bb-log-verdict">
+                    — <b>{correct ? `✓ ${t('Correct', 'Doğru')}` : `✕ ${t('Incorrect', 'Yanlış')}`}</b>{note && <span> ({note})</span>}
+                  </span>
+                </li>
+              );
+            })}
+            {status === 'playing' && (
+              <li className="is-current">
+                <span className="bb-log-n">{attemptCount + 1} ·</span>
+                <span className="bb-log-title">{selected ? selected.title : t('Your next guess…', 'Sıradaki tahminin…')}</span>
+              </li>
+            )}
+          </ol>
+        )}
+
+        {status === 'playing' && (
+          <p className="bb-help">
+            {attemptCount + 2 <= maxGuesses && <>{t(`Next focus increase at Attempt ${attemptCount + 2}. `, `Bir sonraki netleşme ${attemptCount + 2}. tahminde. `)}</>}
+            {t('Keyboard: ↑ ↓ to select, Enter to guess.', 'Klavye: seçmek için ↑ ↓, tahmin için Enter.')}
+          </p>
         )}
 
         {status !== 'playing' && onPlayAgain && (
