@@ -69,7 +69,6 @@ function CluePaper({ kind, guess, language, screening, variant, slots }: {
 }) {
   const t = translator(language);
   const { mainRef, couponRef, stampRef, guideRef, mainCut, couponCut } = slots;
-  const matches = guess.features.filter((feature) => feature.status === 'match').length;
   const close = guess.features.some((feature) => feature.status === 'match' || feature.status === 'partial');
   const state = kind === 'correct' ? 'found' : close ? 'partial' : 'incorrect';
   const compact = guess.features.filter((feature) => COMPACT_KEYS.includes(feature.key));
@@ -82,7 +81,6 @@ function CluePaper({ kind, guess, language, screening, variant, slots }: {
         <header className="ct-head">
           <span className="ct-number">{guess.number}<i aria-hidden="true"> · </i></span>
           <h3>{guess.title}</h3>
-          <span className="ct-score" aria-label={t(`${matches} of ${guess.features.length} clues match`, `${guess.features.length} ipucundan ${matches} tanesi eşleşiyor`)}>{matches}/{guess.features.length}</span>
         </header>
         {variant === 'full' ? <>
           <Cells features={guess.features.slice(0, 4)} full t={t} />

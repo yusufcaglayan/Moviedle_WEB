@@ -35,7 +35,6 @@ export function TicketInfo({ language }: { language: TicketLanguage }) {
         <span><b className="md-key md-key-miss" aria-hidden="true">✕</b>{t('Mismatch', 'Uyuşmazlık')}</span>
         <span><b className="md-key md-key-unknown" aria-hidden="true">?</b>{t('Insufficient data', 'Veri eksik')}</span>
         <span><b className="md-key md-key-arrow" aria-hidden="true">▲▼</b>{t('Arrows point towards the hidden value', 'Oklar gizli filmin değerine yönelir')}</span>
-        <span><b className="md-key md-key-score" aria-hidden="true">3/8</b>{t('How many clues match the hidden film', 'Gizli filmle eşleşen ipucu sayısı')}</span>
       </span>
       <small>{t('Up to 3 genres and 2 studios are printed. Comparisons use the complete sets.', 'Biletlerde en fazla 3 tür ve 2 stüdyo gösterilir. Karşılaştırma tam kümelerle yapılır.')}</small>
       <small>{t('IMDb & Letterboxd ratings are loaded only when a film is guessed; unavailable values remain unknown.', 'IMDb ve Letterboxd puanları yalnızca film tahmin edildiğinde yüklenir; eksik değerler veri yok olarak kalır.')}</small>

@@ -38,13 +38,12 @@
 .ct-partial .ct-pill { color: #6b4409; background: #f0dbad; }
 .ct-found .ct-pill { color: var(--ct-green); background: #cfe2c8; }
 
-/* Heading: number · Title ……… score */
+/* Heading: number · Title */
 .ct-head { display: flex; align-items: baseline; gap: 4px 12px; margin: 0 22px 0 30px; padding: 24px 178px 14px 0; border-bottom: 1px solid var(--ct-rule); }
 .ct-found .ct-head { padding-right: 0; }
 .ct-number { flex: none; font: 700 24px/1 var(--ct-serif); letter-spacing: -.5px; color: #a14a36; }
 .ct-number i { font-style: normal; color: #b39274; }
 .ct h3 { flex: 1; min-width: 0; margin: 0; font: 700 32px/1.05 var(--ct-serif); letter-spacing: -1.2px; overflow-wrap: anywhere; }
-.ct-score { flex: none; font: 700 22px/1 var(--ct-serif); letter-spacing: -.5px; font-variant-numeric: tabular-nums; }
 
 /* Clue grids: ruled columns, value + mark, verdict chip. The full ticket has two
    rows of four; the tear guide sits exactly on the line between them. */
@@ -113,7 +112,7 @@
 /* Info dot (how to read the ticket) at the top of the stub. */
 .ct-entry { --ct-stub: 132px; }
 .ct-entry .ta-ticket-stage > .md-info { right: calc(var(--ct-stub) / 2 - 17px); top: 18px; bottom: auto; }
-/* Once the stub has gone, the dot moves onto the ticket beside the score. */
+/* Once the stub has gone, the dot moves onto the ticket's top right corner. */
 .ct-entry .ta-ticket-stage.ta-is-admitted > .md-info { right: calc(var(--ct-stub) + 22px); top: 22px; }
 .ct-entry .ta-is-admitted .ct-found.ct-full .ct-head { padding-right: 44px; }
 
@@ -123,7 +122,7 @@
 .ct-compact .ct-head, .ct-strip .ct-head { padding: 18px 146px 10px 0; }
 .ct-compact.ct-found .ct-head, .ct-strip.ct-found .ct-head { padding-right: 0; }
 .ct-compact h3, .ct-strip h3 { font-size: 23px; letter-spacing: -.8px; }
-.ct-compact .ct-number, .ct-compact .ct-score, .ct-strip .ct-number, .ct-strip .ct-score { font-size: 19px; }
+.ct-compact .ct-number, .ct-strip .ct-number { font-size: 19px; }
 .ct-compact.ct .ct-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); padding-bottom: 12px; }
 .ct-compact .ct-cell { gap: 3px; padding: 10px 12px 6px; }
 .ct-compact .ct-cell:first-child { padding-left: 0; }
@@ -144,14 +143,28 @@
 .ct-strip .ct-stub { flex-direction: row; gap: 10px; padding-block: 12px; }
 .ct-strip .ct-stub-number { font-size: 28px; letter-spacing: -1px; }
 
+/* Laptop widths, where the ticket sits beside the side panel and its four columns get narrow:
+   the mark moves up beside the label so words like "adventure" are not split mid-word. */
+@media (min-width: 1101px) and (max-width: 1360px) {
+  .ct-full .ct-cell { position: relative; padding-inline: 10px; }
+  .ct-full .ct-cell dt { padding-right: 24px; }
+  .ct-full .ct-mark { position: absolute; top: 12px; right: 6px; }
+  .ct-full .ct-value { font-size: 15.5px; }
+  /* Older tickets in the deck: one line per label, the mark in the corner, values cut with "…" not mid-word. */
+  .ct-compact .ct-cell { position: relative; padding-inline: 8px; }
+  .ct-compact .ct-cell:first-child { padding-left: 0; }
+  .ct-compact .ct-cell dt { padding-right: 18px; font-size: 10px; letter-spacing: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ct-compact .ct-mark { position: absolute; top: 8px; right: 4px; width: 16px; height: 16px; }
+  .ct-compact .ct-value { font-size: 13px; overflow-wrap: normal; hyphens: none; -webkit-line-clamp: 2; }
+}
+
 @media (max-width: 760px) {
   .ct, .ct-entry { --ct-stub: 70px; }
   .ct-main::after { inset: 8px 6px 8px 12px; }
   .ct-stub::after { inset: 8px 6px 8px 4px; }
   .ct-head { flex-wrap: wrap; margin: 0 14px 0 22px; padding: 18px 0 10px; }
   .ct h3 { flex-basis: 100%; order: 3; font-size: 25px; letter-spacing: -.8px; }
-  .ct-number, .ct-score { font-size: 18px; }
-  .ct-score { margin-left: auto; }
+  .ct-number { font-size: 18px; }
   .ct .ct-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0 14px 0 22px; }
   .ct-cell { padding: 11px 10px 12px; }
   .ct-cell:nth-child(odd) { padding-left: 0; border-left: 0; }

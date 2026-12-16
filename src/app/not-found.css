@@ -1,0 +1,11 @@
+.not-found { min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 40px 20px; text-align: center;
+  background: radial-gradient(ellipse 60% 45% at 50% 0%, #2a261f 0%, #0000 70%), #171512; color: #ece4d4;
+  font: 17px/1.5 Inter, 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif; }
+.not-found h1, .not-found p { margin: 0; }
+.nf-brand { margin-bottom: 18px; font: 700 34px/1 Georgia, serif; color: #f6efe0; text-decoration: none; }
+.nf-brand span { color: #d9a35b; }
+.nf-code { font: 700 15px/1 'Courier New', monospace; letter-spacing: .2em; color: #d9a35b; }
+.not-found h1 { font: 700 clamp(38px, 6vw, 64px)/1.05 Georgia, serif; letter-spacing: -.03em; }
+.not-found p:not(.nf-code) { color: #cfc7b8; }
+.nf-back { margin-top: 12px; padding: 12px 24px; border-radius: 7px; font-weight: 700; color: #2a2116; text-decoration: none; background: linear-gradient(#fbf3df, #e8d6b0); box-shadow: 0 6px 16px #0008; }
+.nf-back:focus-visible, .nf-brand:focus-visible { outline: 2px solid #d9a35b; outline-offset: 3px; }

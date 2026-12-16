@@ -6,7 +6,10 @@
   çözülebilir tahtayı (en az 3 film, 2'si tanınmış), `domain/match.ts` sıra, kazanma ve
   beraberlik kurallarını içerir. `?board=<sayı>` aynı tahtayı yeniden açar.
 - `blur-battle/`: bulanık afişten film adını tahmin eden `/blur-battle` oyunu.
-- `actordle/`, `time-attack/`: sonraki aşamalar.
+- `actordle/`: `/actordle` rotasında günlük oyuncu tahmini (Loldle mantığı). Veri
+  `scripts/build-actors.mjs` ile Wikidata'dan üretilen `src/data/actors/actors.json`;
+  `domain/game.ts` karşılaştırma (yeşil/turuncu/kırmızı), günlük yıldız ve aramayı içerir.
+- `time-attack/`: sonraki aşama.
 
 Her oyun kendi dizininde geliştirilecek. Gerektikçe `components/`, `domain/`,
 `hooks/` ve modülün dışa açılan `index.ts` dosyası eklenebilir. Henüz yapılmayan oyun
