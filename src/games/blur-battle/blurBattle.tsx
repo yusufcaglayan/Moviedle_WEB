@@ -178,6 +178,7 @@ export default function BlurBattle({
             </div>
           )}
         </div>
+        <span className="bb-edge-code" aria-hidden="true">GUESSIT ▸ 5247 · {String(renderedAttempts + 1).padStart(2, '0')}A</span>
         <span className="bb-frame-caption" aria-hidden="true">
           {isRevealed ? t('Fully in focus', 'Tamamen net') : t('Blurred reveal in progress', 'Bulanık gösterim sürüyor')}
         </span>

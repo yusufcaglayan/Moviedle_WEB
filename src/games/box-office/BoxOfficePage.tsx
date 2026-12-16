@@ -140,7 +140,16 @@ export function BoxOfficePage({ films, random = Math.random }: Props) {
   const level = Math.floor(streak / MILESTONE) + 1;
   const nextMilestone = level * MILESTONE;
   const year = (film: BoxOfficeFilm) => film.releaseYear ? ` (${film.releaseYear})` : '';
-  const grossLabel = t('worldwide gross', 'dünya geneli hasılat');
+  const grossLabel = t('Worldwide box office gross', 'Dünya geneli gişe hasılatı');
+  /** Films are numbered in the order this run dealt them: FILM 01, FILM 02… */
+  const order = [...run.seen];
+  const filmNumber = (film: BoxOfficeFilm) => String(order.indexOf(film.id) + 1).padStart(2, '0');
+  const directedBy = (film: BoxOfficeFilm) => {
+    const names = film.directors ?? [];
+    if (!names.length) return null;
+    const list = names.slice(0, 2).join(' & ') + (names.length > 2 ? ` +${names.length - 2}` : '');
+    return t(`Directed by ${list}`, `Yönetmen: ${list}`);
+  };
 
   const card = (film: BoxOfficeFilm, slot: 'known' | 'challenger' | 'incoming') => {
     const revealed = slot === 'known' || (slot === 'challenger' && phase !== 'guess');
@@ -149,14 +158,20 @@ export function BoxOfficePage({ films, random = Math.random }: Props) {
     return (
       <article key={film.id} className={`bo-card bo-card-${slot}${verdict ? ` is-${verdict}` : ''}`} aria-hidden={slot === 'incoming' ? true : undefined}
         aria-label={slot === 'incoming' ? undefined : `${film.title}${year(film)}`}>
-        <Poster film={film} language={language} />
+        <div className="bo-frame">
+          <i className="bo-corner bo-corner-tl" aria-hidden="true" /><i className="bo-corner bo-corner-tr" aria-hidden="true" />
+          <span className="bo-edge bo-edge-top" aria-hidden="true">FILM {filmNumber(film)}{film.releaseYear ? ` · ${film.releaseYear}` : ''}{slot !== 'known' && <span className="bo-edge-ask"> · {t('Guess higher or lower', 'Yüksek mi düşük mü')}</span>}</span>
+          <span className="bo-edge bo-edge-left" aria-hidden="true">FRAME 24 <b>▸</b> {filmNumber(film)}</span>
+          <span className="bo-edge bo-edge-right" aria-hidden="true">GUESSIT 5219</span>
+          <Poster film={film} language={language} />
+        </div>
         <div className="bo-card-body">
-          <div className="bo-heading"><h2 className="bo-film">{film.title}</h2>{film.releaseYear && <span className="bo-year">{film.releaseYear}</span>}</div>
+          <div className="bo-heading"><h2 className="bo-film">{film.title}</h2><span className="bo-director">{directedBy(film) ?? (film.releaseYear ? String(film.releaseYear) : '')}</span></div>
           {revealed
             ? (
               <div className="bo-figure">
-                <span className="bo-figure-label">{grossLabel}:</span>
                 <span className="bo-figure-value" aria-live={counting ? 'off' : undefined}>{formatUsd(counting ? shown : film.worldwideGrossUsd, language)}</span>
+                <span className="bo-figure-label">{grossLabel}</span>
                 <span className="bo-figure-short">{formatUsdShort(film.worldwideGrossUsd, language)}</span>
               </div>
             )
@@ -170,7 +185,7 @@ export function BoxOfficePage({ films, random = Math.random }: Props) {
                     <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 16 3.5 8h13z" /></svg>{t('Lower', 'Daha Düşük')}
                   </button>
                 </div>
-                <span className="bo-than">{t(`Than ${known.title} (${formatUsdShort(known.worldwideGrossUsd, 'en')})`, `${known.title} filmine göre (${formatUsdShort(known.worldwideGrossUsd, 'tr')})`)}</span>
+                <span className="bo-than">{t(`Than ${known.title} (${formatUsd(known.worldwideGrossUsd, 'en')})`, `${known.title} filmine göre (${formatUsd(known.worldwideGrossUsd, 'tr')})`)}</span>
               </div>
             )}
         </div>

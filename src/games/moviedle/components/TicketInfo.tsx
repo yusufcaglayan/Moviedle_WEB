@@ -13,7 +13,7 @@ export function TicketInfo({ language }: { language: TicketLanguage }) {
   const place = (event: { currentTarget: HTMLElement }) => {
     const box = event.currentTarget.getBoundingClientRect();
     const tip = event.currentTarget.querySelector<HTMLElement>('.md-info-tip');
-    const ticket = event.currentTarget.closest('.ta-history-entry')?.querySelector('.ta-ticket-stage')?.getBoundingClientRect();
+    const ticket = event.currentTarget.closest('.ta-ticket-stage')?.getBoundingClientRect();
     const header = document.querySelector('.game-header')?.getBoundingClientRect().bottom ?? 0;
     const edge = Math.max(box.right, ticket?.right ?? box.right);
     const room = window.innerWidth - edge - 36;
@@ -32,9 +32,10 @@ export function TicketInfo({ language }: { language: TicketLanguage }) {
       <span className="md-info-keys">
         <span><b className="md-key md-key-match" aria-hidden="true">✓</b>{t('Match', 'Eşleşme')}</span>
         <span><b className="md-key md-key-partial" aria-hidden="true">≈</b>{t('Partial genre match', 'Kısmi tür eşleşmesi')}</span>
-        <span><b className="md-key md-key-miss" aria-hidden="true">×</b>{t('Mismatch', 'Uyuşmazlık')}</span>
+        <span><b className="md-key md-key-miss" aria-hidden="true">✕</b>{t('Mismatch', 'Uyuşmazlık')}</span>
         <span><b className="md-key md-key-unknown" aria-hidden="true">?</b>{t('Insufficient data', 'Veri eksik')}</span>
-        <span><b className="md-key md-key-arrow" aria-hidden="true">↑↓</b>{t('Arrows point towards the hidden value', 'Oklar gizli filmin değerine yönelir')}</span>
+        <span><b className="md-key md-key-arrow" aria-hidden="true">▲▼</b>{t('Arrows point towards the hidden value', 'Oklar gizli filmin değerine yönelir')}</span>
+        <span><b className="md-key md-key-score" aria-hidden="true">3/8</b>{t('How many clues match the hidden film', 'Gizli filmle eşleşen ipucu sayısı')}</span>
       </span>
       <small>{t('Up to 3 genres and 2 studios are printed. Comparisons use the complete sets.', 'Biletlerde en fazla 3 tür ve 2 stüdyo gösterilir. Karşılaştırma tam kümelerle yapılır.')}</small>
       <small>{t('IMDb & Letterboxd ratings are loaded only when a film is guessed; unavailable values remain unknown.', 'IMDb ve Letterboxd puanları yalnızca film tahmin edildiğinde yüklenir; eksik değerler veri yok olarak kalır.')}</small>

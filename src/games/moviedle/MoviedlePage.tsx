@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react';
 import type { Movie, MovieRepository } from '../../data/movies';
-import { AnimatedMovieTicket, type Run } from '../../shared/ui/movie-ticket/AnimatedMovieTicket';
+import { ClueTicket, type TicketRun as Run } from './components/ClueTicket';
+import { UsherIcon } from './components/UsherIcon';
 import { translator, useGameLanguage, type TicketLanguage } from '../../shared/ui/movie-ticket/language';
 import { movieTicketData } from './components/movie-ticket-data';
 import { ClueStrip } from './components/ClueStrip';
@@ -14,6 +15,8 @@ import { isCompleted, isWon, revealAnswer, submitGuess } from './domain/game';
 import { MAX_HINTS, nextHint } from './domain/hints';
 import { browserStorage, loadSession, type GameSession } from './session';
 import { saveProgress, storageKey, type ProgressStorage } from './storage';
+// Page base (box sizing, film grain, screen-reader helper) shared with the ticket previews.
+import '../../shared/ui/movie-ticket/ticket-preview.css';
 import './moviedle.css';
 
 /** "Dec 16, 2026" / "16 Ara 2026" for a YYYY-MM-DD screening day. */
@@ -21,17 +24,6 @@ function screeningDate(day: string, language: TicketLanguage): string {
   const date = new Date(`${day}T00:00:00Z`);
   if (Number.isNaN(date.getTime())) return day;
   return new Intl.DateTimeFormat(language === 'tr' ? 'tr-TR' : 'en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }).format(date);
-}
-
-/** The usher, cap and all, beside the hint button. */
-function UsherIcon() {
-  return <svg className="md-usher-icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
-    <path className="md-usher-cap" d="M13 15.5c0-4 5-7 11-7s11 3 11 7v2.5H13z" />
-    <path className="md-usher-brim" d="M11 18h26v3H11z" />
-    <circle className="md-usher-face" cx="24" cy="27" r="7" />
-    <path className="md-usher-coat" d="M10 46c0-8 6-12 14-12s14 4 14 12z" />
-    <path className="md-usher-trim" d="M24 34v12M20 38h-3M31 38h-3" />
-  </svg>;
 }
 
 export interface MoviedlePageProps { repository: MovieRepository; manifest: DailyManifest; progressStorage?: ProgressStorage | null }
@@ -97,21 +89,13 @@ function PuzzleGame({ puzzle, repository, refreshDay, language, storage }: { puz
   const loaded = session !== null;
   const completedNow = session ? isCompleted(session.progress, puzzle) : false;
   const slot = useRef<HTMLDivElement>(null);
-  const deck = useRef<HTMLOListElement>(null);
-  const guessTotal = session?.guesses.length ?? 0;
-  // Give every ticket in the deck the height of the tallest, so the stacked steps line up.
-  useLayoutEffect(() => {
-    const element = deck.current;
-    if (!element) return;
-    const measure = () => {
-      element.style.removeProperty('--paper-h');
-      const heights = [...element.querySelectorAll<HTMLElement>('.ta-source > .ta-paper')].map((paper) => paper.offsetHeight);
-      if (heights.length) element.style.setProperty('--paper-h', `${Math.max(...heights)}px`);
-    };
-    measure();
-    window.addEventListener('resize', measure);
-    return () => window.removeEventListener('resize', measure);
-  }, [guessTotal, language]);
+  // Older tickets lie folded to one row; the player can open any of them.
+  const [opened, setOpened] = useState<ReadonlySet<string>>(() => new Set());
+  const toggleTicket = (id: string) => setOpened((previous) => {
+    const next = new Set(previous);
+    if (!next.delete(id)) next.add(id);
+    return next;
+  });
   const [docked, setDocked] = useState(false);
   const quietUntil = useRef(0);
   // Once the guess box scrolls away under the header it docks there, so a new
@@ -264,17 +248,21 @@ function PuzzleGame({ puzzle, repository, refreshDay, language, storage }: { puz
           <span>{t(`${guessCount} collected`, `${guessCount} bilet`)}{!completed && <> · {t('Unlimited attempts', 'Sınırsız hak')}</>}</span>
         </div>
         {session.guesses.length === 0 ? <div className="md-empty"><span aria-hidden="true">ADMIT ONE</span><p>{t('Your first ticket is waiting. Search for a film above.', 'İlk biletin seni bekliyor. Yukarıdan bir film ara.')}</p></div> : (<>
-          <ol ref={deck} className="md-deck" style={{ '--count': session.guesses.length, '--shift': `${Math.min(24, Math.floor(180 / Math.max(1, session.guesses.length - 1)))}px` } as CSSProperties}>
+          <ol className="md-deck" style={{ '--count': session.guesses.length } as CSSProperties}>
             {session.guesses.map((guess, index) => {
               const depth = session.guesses.length - 1 - index;
               const ticket = movieTicketData(guess, session.target, index + 1, language);
-              return <li key={guess.id} className={depth === 0 ? 'is-front' : undefined} style={{ '--depth': depth } as CSSProperties} tabIndex={depth === 0 ? undefined : 0}>
-                <AnimatedMovieTicket kind={guess.id === session.target.id ? 'correct' : 'wrong'} run={runs.get(guess.id) ?? null} restored={!runs.has(guess.id)} onComplete={onAnimationComplete} language={language} guess={ticket} screening={puzzle.date} overlay={<TicketInfo language={language} />} />
-                {depth > 0 && <span className="md-deck-tab" aria-hidden="true"><b>{ticket.number}</b>{guess.title}</span>}
+              const open = depth === 0 || opened.has(guess.id);
+              return <li key={guess.id} className={depth === 0 ? 'is-front' : open ? 'is-open' : undefined} style={{ '--depth': depth } as CSSProperties}>
+                <ClueTicket kind={guess.id === session.target.id ? 'correct' : 'wrong'} variant={open ? 'full' : depth > 4 ? 'strip' : 'compact'}
+                  run={runs.get(guess.id) ?? null} restored={!runs.has(guess.id)} onComplete={onAnimationComplete} language={language} guess={ticket} screening={puzzle.date}
+                  overlay={depth === 0 ? <TicketInfo language={language} /> : undefined} />
+                {depth > 0 && <button type="button" className="md-deck-toggle" aria-expanded={open} onClick={() => toggleTicket(guess.id)}
+                  aria-label={open ? t(`Fold ticket ${ticket.number}, ${guess.title}`, `${ticket.number} numaralı bileti katla: ${guess.title}`) : t(`Show every clue on ticket ${ticket.number}, ${guess.title}`, `${ticket.number} numaralı biletin tüm ipuçlarını göster: ${guess.title}`)} />}
               </li>;
             })}
           </ol>
-          {session.guesses.length > 1 && <p className="md-deck-help">{t('Hover over the tickets underneath to look at your earlier guesses.', 'Eski tahminlerine bakmak için alttaki biletlerin üzerine gel.')}</p>}
+          {session.guesses.length > 1 && <p className="md-deck-help">{t('Click an earlier ticket to see all of its clues.', 'Tüm ipuçlarını görmek için eski bir bilete tıkla.')}</p>}
         </>)}
       </section>
     </div>

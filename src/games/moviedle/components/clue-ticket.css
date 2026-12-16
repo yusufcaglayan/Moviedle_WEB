@@ -1,0 +1,199 @@
+/* Moviedle guess ticket: cream admit-one paper with scalloped ends, a printed
+   frame, a perforated numbered stub and rubber stamps. Type is the approved
+   ticket's: Georgia titles and numbers, Courier print, Arial values.
+   Main part and stub are separate sheets so the stub can tear off; a wrong
+   ticket rips across at .ct-tear-guide (shared/ui/movie-ticket motions). */
+.ct {
+  --ct-ink: #252b27; --ct-soft: #3d4536; --ct-print: #414b3b; --ct-rule: #c9b893;
+  --ct-red: #812d23; --ct-green: #174b35; --ct-amber: #69430a; --ct-grey: #5e625a;
+  --ct-stub: 132px; --ct-hole: var(--bg, #191816);
+  --ct-serif: Georgia, 'Times New Roman', serif; --ct-mono: 'Courier New', Courier, monospace; --ct-sans: Arial, Helvetica, sans-serif;
+  --ct-grain: url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .36 0 0 0 0 .22 0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  color: var(--ct-ink);
+}
+.ct-paper { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) var(--ct-stub); filter: drop-shadow(0 14px 18px #00000094) drop-shadow(0 2px 2px #00000059); }
+.ct-main, .ct-stub { position: relative; min-width: 0; background: var(--ct-grain), radial-gradient(ellipse 80% 100% at 10% 0%, #fffbeecc, #fffbee00 65%), linear-gradient(170deg, #f3e9d0, #ebdec0); }
+.ct-stub { background: var(--ct-grain), linear-gradient(170deg, #efe4c8, #e7d9b8); }
+/* Scalloped short edges, like a roll ticket cut from the strip. */
+.ct-main {
+  -webkit-mask: radial-gradient(circle at 0 50%, #0000 5.5px, #000 6px) left / 51% 15px repeat-y, linear-gradient(#000, #000) right / 50% 100% no-repeat;
+  mask: radial-gradient(circle at 0 50%, #0000 5.5px, #000 6px) left / 51% 15px repeat-y, linear-gradient(#000, #000) right / 50% 100% no-repeat;
+}
+.ct-stub {
+  -webkit-mask: linear-gradient(#000, #000) left / 50% 100% no-repeat, radial-gradient(circle at 100% 50%, #0000 5.5px, #000 6px) right / 51% 15px repeat-y;
+  mask: linear-gradient(#000, #000) left / 50% 100% no-repeat, radial-gradient(circle at 100% 50%, #0000 5.5px, #000 6px) right / 51% 15px repeat-y;
+}
+/* The printed frame inside each sheet. */
+.ct-main::after, .ct-stub::after { content: ''; position: absolute; inset: 10px 8px 10px 16px; border: 1px solid var(--ct-rule); border-radius: 2px; pointer-events: none; }
+.ct-stub::after { inset: 10px 14px 10px 8px; }
+/* Punched notches where the perforation meets the long edges. */
+.ct-paper::after { content: ''; position: absolute; top: -9px; bottom: -9px; right: calc(var(--ct-stub) - 9px); width: 18px; pointer-events: none;
+  background: radial-gradient(circle at 50% 0, var(--ct-hole) 8px, #0000 8.5px) top / 18px 18px no-repeat, radial-gradient(circle at 50% 100%, var(--ct-hole) 8px, #0000 8.5px) bottom / 18px 18px no-repeat; }
+.ct-stub { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 22px 18px 22px 10px; border-left: 1px dashed #a4a18a; text-align: center; transform-origin: 0% 100%; }
+/* Full tickets keep the stub print low, clear of the rip line between the clue rows. */
+.ct-full .ct-stub { justify-content: flex-end; padding-bottom: 30px; }
+.ct-stub-number { font: 64px/1 var(--ct-serif); letter-spacing: -3px; color: #a14a36; }
+.ct-admit { font: 9px/1.4 var(--ct-mono); letter-spacing: 2px; color: var(--ct-print); }
+.ct-pill { margin-top: 4px; padding: 3px 8px; border-radius: 2px; font: 700 10px/1.3 var(--ct-mono); letter-spacing: 1px; text-transform: uppercase; color: #8f2f22; background: #efcdbf; }
+.ct-partial .ct-pill { color: #6b4409; background: #f0dbad; }
+.ct-found .ct-pill { color: var(--ct-green); background: #cfe2c8; }
+
+/* Heading: number · Title ……… score */
+.ct-head { display: flex; align-items: baseline; gap: 4px 12px; margin: 0 22px 0 30px; padding: 24px 178px 14px 0; border-bottom: 1px solid var(--ct-rule); }
+.ct-found .ct-head { padding-right: 0; }
+.ct-number { flex: none; font: 700 24px/1 var(--ct-serif); letter-spacing: -.5px; color: #a14a36; }
+.ct-number i { font-style: normal; color: #b39274; }
+.ct h3 { flex: 1; min-width: 0; margin: 0; font: 700 32px/1.05 var(--ct-serif); letter-spacing: -1.2px; overflow-wrap: anywhere; }
+.ct-score { flex: none; font: 700 22px/1 var(--ct-serif); letter-spacing: -.5px; font-variant-numeric: tabular-nums; }
+
+/* Clue grids: ruled columns, value + mark, verdict chip. The full ticket has two
+   rows of four; the tear guide sits exactly on the line between them. */
+.ct .ct-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0 22px 0 30px; }
+.ct .ct-grid + .ct-tear-guide + .ct-grid { border-top: 1px solid var(--ct-rule); }
+.ct-tear-guide { height: 40px; margin: -20px 0; pointer-events: none; }
+.ct-cell { display: grid; align-content: start; gap: 6px; min-width: 0; padding: 14px 14px 16px; border-left: 1px solid var(--ct-rule); }
+.ct-cell:first-child { padding-left: 0; border-left: 0; }
+.ct-cell dt { font: 12px/1.3 var(--ct-mono); letter-spacing: .1px; text-transform: uppercase; color: var(--ct-soft); }
+.ct-cell dd { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; min-width: 0; margin: 0; }
+.ct-value { min-width: 0; font: 600 17px/1.4 var(--ct-sans); overflow-wrap: break-word; hyphens: auto; }
+.ct-match { color: var(--ct-green); }
+.ct-partial { color: var(--ct-amber); }
+.ct-miss { color: var(--ct-red); }
+.ct-unknown { color: var(--ct-grey); }
+.ct-mark { flex: none; display: grid; place-items: center; width: 21px; height: 21px; margin-top: 1px; border-radius: 50%; color: #fff8ea; font: 700 12px/1 var(--ct-sans); }
+.ct-match .ct-mark { background: var(--ct-green); }
+.ct-partial .ct-mark { background: #a8702a; }
+.ct-miss .ct-mark { background: #a83a2a; }
+.ct-unknown .ct-mark { background: #7a7a6e; }
+.ct-arrow .ct-mark { width: auto; background: none; color: #a8702a; font-size: 15px; }
+.ct .ct-chip { justify-self: start; padding: 2px 7px; border-radius: 2px; font: 700 10px/1.4 var(--ct-mono); letter-spacing: 1px; text-transform: uppercase; color: #fff6e6; background: #a83a2a; }
+.ct-match .ct-chip { background: var(--ct-green); }
+.ct-partial .ct-chip, .ct-arrow .ct-chip { background: #a8702a; }
+.ct-unknown .ct-chip { background: #7a7a6e; }
+.ct .ct-foot { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0 22px 0 30px; padding: 12px 0 22px; border-top: 1px solid var(--ct-rule); font: 9px/1.5 var(--ct-mono); letter-spacing: .2px; text-transform: uppercase; color: var(--ct-print); }
+
+/* Rubber stamps. A wrong ticket is stamped INCORRECT; the found film gets a round seal. */
+.ct-stamp { position: absolute; z-index: 2; top: 18px; right: 26px; display: flex; align-items: center; gap: 8px; padding: 6px 14px; border: 3px solid currentColor; border-radius: 4px;
+  box-shadow: inset 0 0 0 2px #0000, inset 0 0 0 3px currentColor; color: #b13a28; font: 700 16px/1 var(--ct-sans); letter-spacing: 2px; text-transform: uppercase; white-space: nowrap;
+  text-shadow: 0 0 1px currentColor; transform: rotate(-7deg); opacity: .86; mix-blend-mode: multiply; pointer-events: none; }
+.ct-stamp::before { content: '✕'; font-size: 14px; }
+/* The found film's seal waits until its stub has been torn off. */
+.ct-seal { top: auto; bottom: 14px; right: 22px; width: 104px; height: 104px; padding: 0; border: 0; box-shadow: none; color: #8a5a1e; transform: rotate(-10deg); opacity: .85; visibility: hidden; }
+.ct-seal::before { content: none; }
+.ct-seal svg { width: 100%; height: 100%; font-family: var(--ct-sans); }
+.ta-is-admitted .ct-seal { visibility: visible; }
+.ta-fragments .ct-seal { display: none; }
+.ct-found.ct-full .ct-foot { min-height: 100px; align-content: start; padding-right: 130px; }
+
+/* ── Paper motions (shared/ui/movie-ticket) on this paper ─────────────── */
+.ta-fragment .ct, .ta-fragment .ct-paper { height: 100%; }
+.ct-entry .ta-history-entry { padding-bottom: 0; }
+.ct-entry .ta-ticket-stage { margin-inline: 0; }
+/* The paper bridge ahead of the rip front matches this paper. */
+.ct-entry .ta-paper-bridge rect:nth-of-type(1) { fill: #f0e5ca; }
+.ct-entry .ta-paper-bridge rect:nth-of-type(2) { fill: #ebdfc1; }
+/* A fresh wrong ticket: the stamp comes down once the paper has ripped. */
+.ta-history-entry[data-fresh='true'][data-settled='false'] .ct-stamp:not(.ct-seal) { visibility: hidden; }
+.ta-history-entry[data-fresh='true'][data-settled='true'] .ct-stamp:not(.ct-seal) { animation: ct-slam .36s cubic-bezier(.5, 0, .75, 0) both; }
+@keyframes ct-slam { 0% { opacity: 0; transform: scale(2.6) rotate(-15deg); } 72% { opacity: .9; transform: scale(.92) rotate(-7deg); } 100% { opacity: .86; transform: rotate(-7deg); } }
+/* Found: the stub peels off along the perforation, drops below and turns gold. */
+.ct-entry .ta-history-entry[data-kind='correct'] .ta-ticket-stage { margin-bottom: 124px; }
+.ta-is-admitted .ta-source .ct-stub { z-index: 3; transform: translate3d(-8px, 106px, 28px) rotate(-1.5deg) scale(1.1); }
+.ta-is-admitted[data-phase='ripping'] .ta-source .ct-stub,
+.ta-is-admitted[data-phase='released'] .ta-source .ct-stub,
+.ta-is-admitted[data-phase='complete'] .ta-source .ct-stub { border-left-color: transparent; }
+.ta-is-admitted[data-phase='released'] .ta-source .ct-stub,
+.ta-is-admitted[data-phase='complete'] .ta-source .ct-stub { background: var(--ct-grain), linear-gradient(170deg, #f5d688, #e9bd62); box-shadow: inset 0 0 0 2px #fbe6a1; }
+.ta-is-admitted[data-phase='released'] .ta-source .ct-stub-number,
+.ta-is-admitted[data-phase='complete'] .ta-source .ct-stub-number { color: var(--ct-green); }
+.ta-is-admitted[data-phase='complete'] .ta-source .ct-main { transform: translate3d(0, 0, -12px) scale(.987); filter: brightness(.9) saturate(.8); }
+.ta-is-admitted .ct-paper::after { display: none; }
+.ct-win-glint { z-index: 1; }
+
+/* Info dot (how to read the ticket) at the top of the stub. */
+.ct-entry { --ct-stub: 132px; }
+.ct-entry .ta-ticket-stage > .md-info { right: calc(var(--ct-stub) / 2 - 17px); top: 18px; bottom: auto; }
+/* Once the stub has gone, the dot moves onto the ticket beside the score. */
+.ct-entry .ta-ticket-stage.ta-is-admitted > .md-info { right: calc(var(--ct-stub) + 22px); top: 22px; }
+.ct-entry .ta-is-admitted .ct-found.ct-full .ct-head { padding-right: 44px; }
+
+/* Older tickets: one row of the main clues, no chips, no footer. */
+.ct-compact, .ct-strip, .ct-entry-compact, .ct-entry-strip { --ct-stub: 108px; }
+.ct-compact .ct-paper, .ct-strip .ct-paper { filter: drop-shadow(0 10px 14px #0000008c) drop-shadow(0 1px 1px #0000004d); }
+.ct-compact .ct-head, .ct-strip .ct-head { padding: 18px 146px 10px 0; }
+.ct-compact.ct-found .ct-head, .ct-strip.ct-found .ct-head { padding-right: 0; }
+.ct-compact h3, .ct-strip h3 { font-size: 23px; letter-spacing: -.8px; }
+.ct-compact .ct-number, .ct-compact .ct-score, .ct-strip .ct-number, .ct-strip .ct-score { font-size: 19px; }
+.ct-compact.ct .ct-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); padding-bottom: 12px; }
+.ct-compact .ct-cell { gap: 3px; padding: 10px 12px 6px; }
+.ct-compact .ct-cell:first-child { padding-left: 0; }
+.ct-compact .ct-cell dt { font-size: 11px; }
+.ct-compact .ct-value { font-size: 14px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.ct-compact .ct-mark, .ct-strip .ct-mark { width: auto; height: auto; background: none !important; font-size: 14px; }
+.ct-compact .ct-match .ct-mark { color: var(--ct-green); }
+.ct-compact .ct-partial .ct-mark, .ct-compact .ct-arrow .ct-mark { color: #a8702a; }
+.ct-compact .ct-miss .ct-mark { color: #a83a2a; }
+.ct-compact .ct-unknown .ct-mark { color: #7a7a6e; }
+.ct-compact .ct-stub, .ct-strip .ct-stub { gap: 3px; padding-block: 16px; }
+.ct-compact .ct-stub-number { font-size: 42px; letter-spacing: -2px; }
+.ct-compact .ct-admit { font-size: 8px; letter-spacing: 1.4px; }
+.ct-compact .ct-pill, .ct-strip .ct-pill { font-size: 9px; padding: 2px 6px; letter-spacing: .6px; }
+.ct-compact .ct-stamp, .ct-strip .ct-stamp { top: 12px; right: 18px; padding: 4px 10px; font-size: 13px; }
+.ct-compact .ct-seal, .ct-strip .ct-seal { top: 4px; bottom: auto; width: 74px; height: 74px; padding: 0; }
+.ct-strip .ct-head { border-bottom: 0; padding-bottom: 16px; }
+.ct-strip .ct-stub { flex-direction: row; gap: 10px; padding-block: 12px; }
+.ct-strip .ct-stub-number { font-size: 28px; letter-spacing: -1px; }
+
+@media (max-width: 760px) {
+  .ct, .ct-entry { --ct-stub: 70px; }
+  .ct-main::after { inset: 8px 6px 8px 12px; }
+  .ct-stub::after { inset: 8px 6px 8px 4px; }
+  .ct-head { flex-wrap: wrap; margin: 0 14px 0 22px; padding: 18px 0 10px; }
+  .ct h3 { flex-basis: 100%; order: 3; font-size: 25px; letter-spacing: -.8px; }
+  .ct-number, .ct-score { font-size: 18px; }
+  .ct-score { margin-left: auto; }
+  .ct .ct-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0 14px 0 22px; }
+  .ct-cell { padding: 11px 10px 12px; }
+  .ct-cell:nth-child(odd) { padding-left: 0; border-left: 0; }
+  .ct-cell:nth-child(n + 3) { border-top: 1px solid var(--ct-rule); }
+  .ct-value { font-size: 15px; }
+  .ct-cell dd { gap: 4px; }
+  .ct-mark { width: 18px; height: 18px; font-size: 10px; }
+  /* Narrow cells: the mark moves up beside the label so a value gets the whole width. */
+  .ct-full .ct-cell { position: relative; }
+  .ct-full .ct-cell dt { padding-right: 22px; }
+  .ct-full .ct-mark { position: absolute; top: 9px; right: 6px; }
+  .ct-full .ct-cell:nth-child(odd) .ct-mark { right: 8px; }
+  .ct .ct-foot { flex-direction: column; min-height: 66px; margin: 0 14px 0 22px; padding-right: 112px; font-size: 8px; }
+  .ct-found.ct-full .ct-foot { min-height: 92px; padding-right: 96px; }
+  .ct-stub { padding: 16px 7px 16px 4px; }
+  .ct-stub-number { font-size: 38px; letter-spacing: -2px; }
+  .ct-admit { font-size: 7px; letter-spacing: .6px; }
+  .ct-pill { font-size: 8px; padding: 2px 3px; letter-spacing: 0; white-space: nowrap; }
+  /* Phones: the stamp lands on the blank foot; folded tickets rely on the stub pill. */
+  .ct-stamp { top: auto; bottom: 16px; right: 12px; padding: 4px 8px; font-size: 12px; }
+  .ct-compact .ct-stamp:not(.ct-seal), .ct-strip .ct-stamp:not(.ct-seal) { display: none; }
+  .ct-seal { width: 80px; height: 80px; bottom: 12px; right: 10px; }
+  .ct-entry .ta-ticket-stage.ta-is-admitted > .md-info { right: calc(var(--ct-stub) + 12px); top: 14px; }
+  .ct-entry .ta-is-admitted .ct-found.ct-full .ct-head { padding-right: 50px; }
+  .ct-compact, .ct-strip, .ct-entry-compact, .ct-entry-strip { --ct-stub: 62px; }
+  .ct-compact .ct-head, .ct-strip .ct-head { padding: 14px 0 8px; }
+  .ct-compact h3, .ct-strip h3 { font-size: 19px; }
+  .ct-compact.ct .ct-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ct-compact .ct-cell:nth-child(n) { padding: 8px 8px 6px; border-left: 1px solid var(--ct-rule); border-top: 0; }
+  .ct-compact .ct-cell:nth-child(3n + 1) { padding-left: 0; border-left: 0; }
+  .ct-compact .ct-cell:nth-child(n + 4) { border-top: 1px solid var(--ct-rule); }
+  .ct-compact .ct-value { font-size: 13px; }
+  .ct-compact .ct-stub-number { font-size: 28px; }
+  .ct-compact .ct-admit { font-size: 6px; letter-spacing: 0; }
+  .ct-compact .ct-pill, .ct-strip .ct-pill { font-size: 7.5px; padding: 2px 3px; letter-spacing: 0; }
+  .ct-compact .ct-seal, .ct-strip .ct-seal { top: 4px; bottom: auto; width: 54px; height: 54px; }
+  .ct-strip .ct-stub { flex-direction: column; gap: 2px; }
+}
+/* Same switch point as the motion's phone fall (paper narrower than 600px). */
+@media (max-width: 640px) {
+  .ta-is-admitted .ta-source .ct-stub { transform: translate3d(-3px, 110px, 25px) rotate(-.8deg) scale(1.1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ta-history-entry[data-fresh='true'][data-settled='true'] .ct-stamp:not(.ct-seal) { animation: none; }
+}
