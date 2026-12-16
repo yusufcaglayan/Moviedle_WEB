@@ -20,13 +20,19 @@ describe('uygulama yönlendirmesi', () => {
 
   it('Moviedle rotasını sunar, bilinmeyen ve gelecek oyun yollarını yakalar', () => {
     expect(matchRoutes(routes, '/moviedle')?.at(-1)?.route.path).toBe('/moviedle');
-    for (const path of ['/missing', '/actordle']) {
+    for (const path of ['/missing', '/time-attack']) {
       expect(matchRoutes(routes, path)?.at(-1)?.route.path).toBe('*');
     }
   });
   it('serves Cinema Grid XOX on its own route', () => {
     expect(matchRoutes(routes, '/filmtactoe')?.at(-1)?.route.path).toBe('/filmtactoe');
     expect(matchRoutes(routes, '/cinema-grid')?.at(-1)?.route.path).toBe('/cinema-grid');
+  });
+  it('serves Actordle on its own route', () => {
+    expect(matchRoutes(routes, '/actordle')?.at(-1)?.route.path).toBe('/actordle');
+  });
+  it('serves Blur Battle on its own route', () => {
+    expect(matchRoutes(routes, '/blur-battle')?.at(-1)?.route.path).toBe('/blur-battle');
   });
   it('provides a separate development playground route', () => {
     expect(matchRoutes(routes, '/dev/moviedle')?.at(-1)?.route.path).toBe('/dev/moviedle');

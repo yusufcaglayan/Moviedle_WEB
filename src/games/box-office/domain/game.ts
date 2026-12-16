@@ -9,6 +9,8 @@ export interface BoxOfficeFilm {
   readonly poster: string;
   readonly wikipedia: string;
   readonly sitelinks: number;
+  /** Directors' names, from the movie catalog (printed on the card). */
+  readonly directors?: readonly string[];
 }
 
 export type Guess = 'higher' | 'lower';

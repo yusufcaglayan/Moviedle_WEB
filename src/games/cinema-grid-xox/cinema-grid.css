@@ -56,7 +56,7 @@
 /* ── Intro ──────────────────────────────────────────────── */
 .cg-main { flex: 1; width: 100%; max-width: 1360px; margin: 0 auto; padding: 56px 32px 64px; }
 .cg-intro { text-align: center; margin-bottom: 44px; }
-.cg-eyebrow { font: 700 16px/1 var(--mono); letter-spacing: .2em; text-transform: uppercase; color: #b9b2a4; }
+.cg-eyebrow { margin-top: 14px !important; font: 500 15px/1 Inter, 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #b9b2a4; }
 .cg-title { margin-top: 16px !important; font: 700 clamp(56px, 7vw, 92px)/1 var(--serif); letter-spacing: -.035em; color: #f6efe0; text-shadow: 0 4px 30px #0008; }
 .cg-title em { color: var(--gold); font-style: italic; letter-spacing: -.02em; }
 .cinema-grid .cg-sub { max-width: 720px; margin: 18px auto 0; font-size: 19px; color: var(--soft); }
@@ -286,7 +286,7 @@
   .cg-tools { grid-column: 3; grid-row: 1; }
   .cg-main { padding: 30px 14px 48px; }
   .cg-intro { margin-bottom: 26px; }
-  .cg-eyebrow { font-size: 13px; }
+  .cg-eyebrow { font-size: 12px; letter-spacing: .1em; }
   .cinema-grid .cg-sub { font-size: 17px; }
   .cg-player { grid-template-columns: minmax(0, 1fr) 40px; min-height: 128px; }
   .cg-player-name { font-size: clamp(14px, 4.1vw, 24px); }

@@ -8,6 +8,30 @@ export type Kind = 'wrong' | 'correct';
 export interface Run { readonly id: number; readonly reducedMotion: boolean }
 export interface TicketFeature { readonly key: string; readonly label: string; readonly value: string; readonly status: 'match' | 'partial' | 'miss' | 'unknown'; readonly direction?: 'up' | 'down' }
 export interface TicketGuess { readonly id: string; readonly title: string; readonly number: string; readonly features: readonly TicketFeature[] }
+/** What a custom paper must wire up so the tear and stub motions can work on it. */
+export interface PaperSlots {
+  readonly admitted: boolean;
+  /** The part left of the perforation. */
+  readonly mainRef?: RefObject<HTMLDivElement | null>;
+  /** The stub right of the perforation (torn off when the film is found). */
+  readonly couponRef?: RefObject<HTMLElement | null>;
+  /** The winner's stamp, shown once the stub is torn off. */
+  readonly stampRef?: RefObject<HTMLDivElement | null>;
+  /** An element whose vertical centre (top + 20px) is where a wrong ticket rips. */
+  readonly guideRef?: RefObject<HTMLDivElement | null>;
+  /** clip-path ids for the opening perforation, applied to main and stub. */
+  readonly mainCut?: string;
+  readonly couponCut?: string;
+}
+export type PaperRenderer = (slots: PaperSlots) => ReactNode;
+
+/** Light torn fibres along the perforation, inside main and stub while the stub tears off. */
+export function MainFibres() {
+  return <svg className="ta-admitted-fibres" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true"><path d={mainPerforationEdge} fill="none" stroke="#fff9e9" strokeWidth="3" vectorEffect="non-scaling-stroke" /><path d={mainPerforationEdge} fill="none" stroke="#eadbc0" strokeWidth="1" strokeDasharray="1 3 2 4" vectorEffect="non-scaling-stroke" /></svg>;
+}
+export function CouponFibres() {
+  return <svg className="ta-admitted-fibres" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true"><path d={couponPerforationEdge} fill="none" stroke="#fff9e9" strokeWidth="3" vectorEffect="non-scaling-stroke" /><path d={couponPerforationEdge} fill="none" stroke="#eadbc0" strokeWidth="1" strokeDasharray="2 2 1 4" vectorEffect="non-scaling-stroke" /></svg>;
+}
 function Paper({ guess, language, admitted = false, couponRef, stampRef, mainRef, guideRef, mainCut, couponCut, screening = '0248' }: {
   guess: TicketGuess;
   screening?: string;
@@ -42,7 +66,8 @@ function Paper({ guess, language, admitted = false, couponRef, stampRef, mainRef
 }
 
 /** `overlay` is drawn on top of the ticket stage (outside the torn paper copies), e.g. an info button over the stub. */
-export function AnimatedMovieTicket({ kind, run, onComplete, language, guess, restored = false, screening = 'DAILY', overlay }: { kind: Kind; run: Run | null; onComplete: (kind: Kind) => void; language: PreviewLanguage; guess: TicketGuess; restored?: boolean; screening?: string; overlay?: ReactNode }) {
+/** `paper` swaps in a different ticket design; the tear (wrong) and stub (correct) motions stay the same. */
+export function AnimatedMovieTicket({ kind, run, onComplete, language, guess, restored = false, screening = 'DAILY', overlay, paper }: { kind: Kind; run: Run | null; onComplete: (kind: Kind) => void; language: PreviewLanguage; guess: TicketGuess; restored?: boolean; screening?: string; overlay?: ReactNode; paper?: PaperRenderer }) {
   const id = `tear-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
   const source = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
@@ -137,14 +162,15 @@ export function AnimatedMovieTicket({ kind, run, onComplete, language, guess, re
   const wrongActive = kind === 'wrong' && (run !== null || restored);
   const correctActive = kind === 'correct' && (run !== null || restored);
   const variables = { '--ta-top-clip': `url(#${id}-top)`, '--ta-bottom-clip': `url(#${id}-bottom)` } as CSSProperties;
-  return <article className="ta-history-entry" data-kind={kind} data-played={run !== null || restored} data-settled={settled} aria-label={`${guess.title} ${t('ticket', 'bileti')}`}>
+  const drawPaper = (slots: PaperSlots) => paper ? paper(slots) : <Paper screening={screening} guess={guess} language={language} {...slots} />;
+  return <article className="ta-history-entry" data-kind={kind} data-played={run !== null || restored} data-fresh={run !== null} data-settled={settled} aria-label={`${guess.title} ${t('ticket', 'bileti')}`}>
     <div className="ta-entry-label"><span>{guess.number} / {kind === 'wrong' ? t('TICKET DESTROYED', 'BİLET YIRTILDI') : t('TICKET ADMITTED', 'BİLET GEÇERLİ')}</span><span>{run || restored ? settled ? kind === 'wrong' ? t('TORN · SAVED IN HISTORY', 'YIRTILMIŞ · GEÇMİŞTE SAKLI') : t('ADMITTED · FILM FOUND', 'GİRİŞ ONAYLANDI · FİLM BULUNDU') : t('TEARING IN PROGRESS', 'KÂĞIT YIRTILIYOR') : t('READY TO TEST', 'TEST BEKLİYOR')}</span></div>
     <div ref={stage} data-phase={restored ? 'complete' : undefined} className={`ta-ticket-stage${wrongActive ? ' ta-is-torn' : ''}${correctActive ? ' ta-is-admitted' : ''}`} style={variables}>
       <svg className="ta-definitions" aria-hidden="true" width="0" height="0"><defs><clipPath id={`${id}-top`} clipPathUnits="objectBoundingBox"><path ref={topPath} /></clipPath><clipPath id={`${id}-bottom`} clipPathUnits="objectBoundingBox"><path ref={bottomPath} /></clipPath><clipPath id={`${id}-main`} clipPathUnits="objectBoundingBox"><path d={mainPerforation} /></clipPath><clipPath id={`${id}-coupon`} clipPathUnits="objectBoundingBox"><path d={couponPerforation} /></clipPath><clipPath id={`${id}-bridge`} clipPathUnits="objectBoundingBox"><rect ref={bridgeClip} x="0" y="0" width="1" height="1" /></clipPath></defs></svg>
-      <div ref={source} className="ta-source"><Paper screening={screening} guess={guess} language={language} admitted={kind === 'correct' && settled} couponRef={coupon} stampRef={stamp} mainRef={main} guideRef={guide} {...(correctActive ? { mainCut: `${id}-main`, couponCut: `${id}-coupon` } : {})} /></div>
+      <div ref={source} className="ta-source">{drawPaper({ admitted: kind === 'correct' && settled, couponRef: coupon, stampRef: stamp, mainRef: main, guideRef: guide, ...(correctActive ? { mainCut: `${id}-main`, couponCut: `${id}-coupon` } : {}) })}</div>
       <div className="ta-fragments" aria-hidden="true">
-        <div className="ta-fragment ta-fragment-top" ref={top}><Paper screening={screening} guess={guess} language={language} /><svg className="ta-fibre-edge" viewBox="0 0 1 1" preserveAspectRatio="none"><path ref={topEdge} fill="none" stroke="#fff8e8" strokeWidth="1.8" vectorEffect="non-scaling-stroke" /><path ref={fibres} fill="none" stroke="#fff8e8" strokeWidth=".7" vectorEffect="non-scaling-stroke" /></svg></div>
-        <div className="ta-fragment ta-fragment-bottom" ref={bottom}><Paper screening={screening} guess={guess} language={language} /><svg className="ta-fibre-edge" viewBox="0 0 1 1" preserveAspectRatio="none"><path ref={bottomEdge} fill="none" stroke="#c4b491" strokeWidth="1.4" vectorEffect="non-scaling-stroke" /></svg></div>
+        <div className="ta-fragment ta-fragment-top" ref={top}>{drawPaper({ admitted: false })}<svg className="ta-fibre-edge" viewBox="0 0 1 1" preserveAspectRatio="none"><path ref={topEdge} fill="none" stroke="#fff8e8" strokeWidth="1.8" vectorEffect="non-scaling-stroke" /><path ref={fibres} fill="none" stroke="#fff8e8" strokeWidth=".7" vectorEffect="non-scaling-stroke" /></svg></div>
+        <div className="ta-fragment ta-fragment-bottom" ref={bottom}>{drawPaper({ admitted: false })}<svg className="ta-fibre-edge" viewBox="0 0 1 1" preserveAspectRatio="none"><path ref={bottomEdge} fill="none" stroke="#c4b491" strokeWidth="1.4" vectorEffect="non-scaling-stroke" /></svg></div>
       </div>
       <svg className="ta-paper-bridge" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true"><g ref={bridge} clipPath={`url(#${id}-bridge)`}><rect ref={bridgePaper} fill="#f0e8d7" /><rect ref={bridgeCoupon} fill="#e6deca" /><path ref={bridgePerforation} fill="none" stroke="#a4a18a" strokeWidth="1" strokeDasharray="2 3" vectorEffect="non-scaling-stroke" /></g></svg>
       {overlay}

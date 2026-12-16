@@ -22,12 +22,12 @@
 .moviedle button { font-family: inherit; }
 
 /* ── Intro ──────────────────────────────────────────────── */
-.md-main { flex: 1; width: 100%; max-width: 1240px; margin: 0 auto; padding: 56px 32px 64px; }
-.md-intro { display: flex; flex-direction: column; align-items: center; text-align: center; margin-bottom: 44px; }
-.md-eyebrow { font: 700 16px/1 var(--mono); letter-spacing: .2em; text-transform: uppercase; color: #b9b2a4; }
+.md-main { flex: 1; width: 100%; max-width: 1440px; margin: 0 auto; padding: 56px 32px 64px; }
+.md-intro { display: flex; flex-direction: column; align-items: center; text-align: center; margin-bottom: 52px; }
+.md-eyebrow { font: 500 16px/1.3 ui-monospace, 'Cascadia Mono', Consolas, 'Courier New', monospace; letter-spacing: .1em; text-transform: uppercase; color: #b9b2a4; }
 .moviedle .md-title { margin-top: 16px; font: 700 clamp(56px, 7vw, 92px)/1 var(--serif); letter-spacing: -.035em; color: #f6efe0; text-shadow: 0 4px 30px #0008; }
 .md-title em { color: var(--gold); font-style: italic; letter-spacing: -.02em; }
-.moviedle .md-sub { max-width: 640px; margin-top: 18px; font-size: 19px; color: var(--soft); }
+.moviedle .md-sub { max-width: 720px; margin-top: 18px; font-size: 19px; color: var(--soft); }
 
 /* Countdown: a cream admit-one stub, the same paper as the FilmTacToe player cards. */
 .md-session { position: relative; display: grid; grid-template-columns: auto auto auto; align-items: center; margin-top: 28px; color: var(--ink); filter: drop-shadow(0 10px 18px #0009); transform: rotate(-1deg); }
@@ -44,23 +44,39 @@
 .md-dev-link a { color: var(--gold-2); text-decoration: underline; text-underline-offset: 4px; }
 .md-empty-day { max-width: 720px; margin: 0 auto; padding: 22px; border: 1px solid var(--line-2); border-radius: 8px; background: var(--panel); text-align: center; font-size: 19px; color: var(--soft); }
 
-/* ── Layout: guess + tickets | side cards ───────────────── */
-/* Tickets run the full page width below, as wide as the original ticket design. */
-.md-layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; grid-template-areas: 'play side' 'tickets tickets'; column-gap: 36px; align-items: start; }
-.md-play { grid-area: play; display: grid; gap: 14px; }
-.md-side { grid-area: side; display: flex; flex-direction: column; gap: 22px; min-width: 0; }
-.md-collection { grid-area: tickets; min-width: 0; margin-top: 44px; }
+/* ── Layout: current screening panel | ticket collection ── */
+.md-layout { display: grid; grid-template-columns: minmax(330px, 390px) minmax(0, 1fr); grid-template-areas: 'play tickets'; column-gap: 44px; align-items: start; }
+.md-play { grid-area: play; min-width: 0; }
+.md-collection { grid-area: tickets; min-width: 0; }
+
+/* One panel holds everything you act with: search, the usher, today's numbers. */
+.md-panel { overflow: hidden; border: 1px solid #4a463f; border-radius: 9px; background: #1d1b18; box-shadow: 0 30px 70px #0007, inset 0 1px 0 #ffffff08; }
+.md-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 17px 24px; border-bottom: 1px solid #3f3b35; background: linear-gradient(#26231f, #211f1b); }
+.moviedle .md-panel-head h2 { font-size: 19px; font-weight: 600; letter-spacing: .03em; text-transform: uppercase; color: #efe8db; }
+.md-panel-chip { flex: none; padding: 4px 10px; border: 1px solid #6a645a; border-radius: 4px; background: #2c2a26; color: #e0d8c9; font-size: 14px; font-weight: 500; letter-spacing: .05em; text-transform: uppercase; font-variant-numeric: tabular-nums; }
+.is-won .md-panel-chip { border-color: #6d8e6e; color: var(--ok); }
+.is-revealed .md-panel-chip { border-color: #8b4a3c; color: var(--bad); }
+.md-panel-body { display: grid; gap: 16px; padding: 20px 24px 24px; }
+.md-panel-body > .md-usher, .md-panel-body > .md-stats { padding-top: 20px; border-top: 1px solid #3b3833; }
+.md-usher-head { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 14px; }
+.md-usher-icon { flex: none; width: 46px; height: 46px; }
+.md-usher-cap, .md-usher-coat { fill: #8a6a3e; }
+.md-usher-brim { fill: #5c452a; }
+.md-usher-face { fill: #e9c9a0; }
+.md-usher-trim { fill: none; stroke: #e8bf78; stroke-width: 1.6; stroke-linecap: round; }
+.moviedle .md-usher-head h2 { font-size: 17px; font-weight: 600; letter-spacing: .03em; text-transform: uppercase; color: #efe8db; }
+.moviedle .md-usher-head p { margin-top: 2px; font-size: 15px; line-height: 1.45; color: #b9b1a3; }
 
 /* ── Guess box ──────────────────────────────────────────── */
-.moviedle .md-guess { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 14px; padding: 24px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); box-shadow: 0 30px 70px #0007; }
+.moviedle .md-guess { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 14px; }
 .moviedle .movie-search { position: relative; min-width: 0; }
-.moviedle .movie-search label { display: block; margin-bottom: 12px; font-weight: 600; font-size: 16px; line-height: 1.5; color: #e0cfb7; }
+.moviedle .movie-search label { display: block; margin-bottom: 10px; font-weight: 600; font-size: 15px; line-height: 1.5; letter-spacing: .03em; text-transform: uppercase; color: #d8d0c2; }
 .movie-search-field { position: relative; }
-.movie-search-icon { position: absolute; z-index: 1; left: 18px; top: 22px; width: 20px; height: 20px; fill: none; stroke: var(--gold-2); stroke-width: 1.7; stroke-linecap: round; pointer-events: none; }
-.moviedle .movie-search input { width: 100%; height: 64px; min-height: 0; padding: 0 18px 0 50px; border: 1px solid #a58b62; border-radius: 5px; background: var(--field); color: #f6f0e4; font: inherit; font-size: 19px; box-shadow: inset 0 1px 0 #ffffff05; transition: border-color .2s, box-shadow .2s; }
+.movie-search-icon { position: absolute; z-index: 1; left: 16px; top: 17px; width: 20px; height: 20px; fill: none; stroke: #c3b9a9; stroke-width: 1.7; stroke-linecap: round; pointer-events: none; }
+.moviedle .movie-search input { width: 100%; height: 54px; min-height: 0; padding: 0 16px 0 46px; border: 1px solid #6d675d; border-radius: 6px; background: #24221f; color: #f6f0e4; font: inherit; font-size: 18px; box-shadow: inset 0 1px 2px #0000004d; transition: border-color .2s, box-shadow .2s; }
 .moviedle .movie-search input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; width: 18px; height: 18px; cursor: pointer;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23d7cbb9' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='m3 3 10 10M13 3 3 13'/%3E%3C/svg%3E") center / contain no-repeat; }
-.moviedle .movie-search input::placeholder { color: #8f8677; }
+.moviedle .movie-search input::placeholder { color: #a39b8e; }
 .moviedle .movie-search input:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px #d9a35b33; }
 .moviedle .movie-search input:disabled { opacity: .55; cursor: not-allowed; }
 .moviedle .movie-search [role='listbox'] { position: absolute; z-index: 15; top: calc(100% + 8px); left: 0; right: 0; max-height: min(22rem, 50dvh); margin: 0; padding: 5px; overflow-y: auto; overscroll-behavior: contain; list-style: none; border: 1px solid #827057; border-radius: 5px; background: var(--field); color: #f5eddf; box-shadow: 0 18px 44px #0009, 0 2px 8px #0006; scrollbar-width: thin; scrollbar-color: #89704f var(--field); }
@@ -68,15 +84,15 @@
 .moviedle .movie-search [role='option'] { display: flex; align-items: center; min-height: 52px; padding: 12px 14px; border: 1px solid transparent; border-bottom: 0; border-radius: 3px; font-size: 17px; font-weight: 500; line-height: 1.4; cursor: pointer; overflow-wrap: anywhere; }
 .moviedle .movie-search [role='option'] + [role='option'] { box-shadow: 0 -1px 0 #ffffff0d; }
 .moviedle .movie-search [role='option'][aria-selected='true'] { border-color: #a5885d; background: #4a3b27; color: #fff5e2; box-shadow: none; }
-.moviedle .movie-search .search-help, .moviedle .movie-search [role='status'] { margin-top: 10px; font: inherit; font-size: 15px; line-height: 1.5; color: #b4aa9b; }
+.moviedle .movie-search .search-help, .moviedle .movie-search [role='status'] { margin-top: 10px; font: inherit; font-size: 14px; line-height: 1.5; color: #b9b1a3; }
 .moviedle .movie-search [role='status'] { color: #d6c6ab; }
-.moviedle .md-submit { align-self: start; height: 64px; margin-top: 36px; padding: 0 32px; border: 0; border-radius: 5px; background: var(--paper); color: var(--ink); font-size: 18px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; cursor: pointer; box-shadow: 0 3px 0 #a89a7c; transition: transform .15s, box-shadow .15s, opacity .2s, background .2s; }
+.moviedle .md-submit { align-self: start; order: 2; width: 100%; height: 52px; margin-top: 0; padding: 0 32px; border: 0; border-radius: 6px; background: #f3e7cb; color: #231d15; font-size: 19px; font-weight: 600; letter-spacing: .03em; text-transform: uppercase; white-space: nowrap; cursor: pointer; box-shadow: 0 2px 0 #a89a7c, 0 6px 18px #0000004d; transition: transform .15s, box-shadow .15s, opacity .2s, background .2s; }
 .moviedle .md-submit:not(:disabled):hover { background: #fff6e2; transform: translateY(-1px); box-shadow: 0 4px 0 #a89a7c, 0 0 24px #f1e9d644; }
 .moviedle .md-submit:not(:disabled):active { transform: translateY(2px); box-shadow: 0 1px 0 #a89a7c; }
 .moviedle .md-submit.is-ready { animation: md-ready .4s ease-out; }
-.moviedle .md-submit:disabled { opacity: .4; cursor: not-allowed; box-shadow: none; }
+.moviedle .md-submit:disabled { color: #7d7262; cursor: not-allowed; box-shadow: 0 6px 18px #0000004d; }
 @keyframes md-ready { 40% { transform: scale(1.05); box-shadow: 0 3px 0 #a89a7c, 0 0 28px #f1e9d688; } }
-.moviedle .md-rules { padding-inline: 4px; font-size: 15px; color: var(--muted); }
+.moviedle .md-rules { margin-top: -4px; font-size: 14px; color: #a39b8e; }
 .moviedle .md-toast { min-height: 0; font-size: 17px; color: var(--soft); }
 .moviedle .md-toast.is-visible { padding: 12px 16px; border-left: 3px solid var(--ok); background: #ffffff08; color: #c3dcc6; animation: md-rise .3s ease-out both; }
 .moviedle .md-toast.md-toast-error { border-left-color: var(--bad); color: #f0b9ad; }
@@ -89,14 +105,16 @@
 .md-result-win small { color: var(--gold); }
 
 /* ── Side cards ─────────────────────────────────────────── */
-.md-card { padding: 20px 22px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
-.moviedle .md-card h2 { padding-bottom: 12px; margin-bottom: 16px; border-bottom: 1px solid var(--line); font-size: 15px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--soft); }
+.moviedle .md-stats h2 { margin-bottom: 14px; font-size: 16px; font-weight: 600; letter-spacing: .03em; text-transform: uppercase; color: #e3dccf; }
 .md-stats dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-.md-stats dl > div { display: grid; gap: 4px; justify-items: center; padding: 12px 4px; border-radius: 8px; background: #ffffff06; }
-.md-stats dt { font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
-.md-stats dd { font: 700 28px/1 Inter, 'Segoe UI', system-ui, sans-serif; color: var(--text); font-variant-numeric: tabular-nums; }
-.md-stats dd small { font-size: 18px; color: var(--muted); }
-.moviedle .md-stats .md-stat-state { padding-top: 7px; font: 700 16px/1.2 Inter, 'Segoe UI', system-ui, sans-serif; color: var(--gold-2); text-align: center; }
+/* Each number sits on a little dark stub: a dashed perforation near its right end, notched top and bottom. */
+.md-stats dl > div { position: relative; display: grid; align-content: start; gap: 4px; padding: 10px 26px 11px 12px; border: 1px solid #514b42; border-radius: 4px; background: #282521; }
+.md-stats dl > div::after { content: ''; position: absolute; top: 7px; bottom: 7px; right: 12px; border-left: 1px dashed #6b6457; }
+.md-stats dl > div::before { content: ''; position: absolute; top: -5px; bottom: -5px; right: 8px; width: 9px; background: radial-gradient(circle at 50% 0, #1d1b18 4px, #514b42 4.5px, #0000 5.5px) top / 9px 9px no-repeat, radial-gradient(circle at 50% 100%, #1d1b18 4px, #514b42 4.5px, #0000 5.5px) bottom / 9px 9px no-repeat; }
+.md-stats dt { font-size: 14px; font-weight: 400; color: #cfc8bb; }
+.md-stats dd { font: 600 21px/1.15 Inter, 'Segoe UI', system-ui, sans-serif; color: #efe8db; font-variant-numeric: tabular-nums; }
+.md-stats dd small { font-size: 16px; color: var(--muted); }
+.moviedle .md-stats .md-stat-state { padding-top: 3px; font: 700 17px/1.2 Inter, 'Segoe UI', system-ui, sans-serif; color: var(--gold-2); }
 .is-won .md-stat-state { color: var(--ok) !important; }
 .is-revealed .md-stat-state { color: var(--bad) !important; }
 
@@ -134,15 +152,20 @@
 /* Usher: gold call button with three punch holes, cream note cards. */
 .moviedle .live-hints { margin: 0; }
 .moviedle .usher-call { display: grid; gap: 12px; padding: 0; }
-.moviedle .usher-ask { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; min-height: 56px; padding: 14px 20px; border: 0; border-radius: 5px; background: linear-gradient(#e8bf78, #d9a35b); color: #2d2211; box-shadow: 0 3px 0 #8a6427, inset 0 1px 0 #f9e3b4; font-family: Inter, 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif; font-weight: 700; font-size: 16px; line-height: 1.3; letter-spacing: .1em; cursor: pointer; transition: filter .2s, transform .15s; }
-.moviedle .usher-ask:not(:disabled):hover { filter: brightness(1.07); transform: translateY(-1px); }
-.moviedle .usher-ask:active:not(:disabled) { box-shadow: 0 1px 0 #8a6427, inset 0 2px 3px #654a2b66; }
-.moviedle .usher-ask:disabled { background: #4a4235; color: #b5aa96; box-shadow: none; opacity: 1; cursor: not-allowed; }
-.moviedle .usher-punches { gap: 9px; padding-left: 16px; border-left: 1px solid #6e542d55; }
-.moviedle .usher-punches i { width: 12px; height: 12px; background: #fbf1d6; }
-.moviedle .usher-punches i.is-spent { background: #6b5634; opacity: .5; }
-.moviedle .usher-ask:disabled .usher-punches { border-left-color: #ffffff1a; }
-.moviedle .usher-help .usher-policy, .moviedle .usher-help .usher-instruction { font: inherit; font-size: 15px; line-height: 1.5; color: var(--muted); }
+.moviedle .usher-ask { position: relative; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 58px; padding: 10px 18px 10px 16px; border: 0; border-radius: 0; color: #2a2219; text-align: left; cursor: pointer; transition: transform .15s, filter .2s;
+  background: radial-gradient(ellipse 70% 120% at 10% 0%, #fffbeecc, #fffbee00 65%), linear-gradient(170deg, #f3e9d0, #eadcbd);
+  box-shadow: inset 0 0 0 5px #0000, inset 0 0 0 6px #c9b48c;
+  -webkit-mask: radial-gradient(circle at 0 50%, #0000 4.5px, #000 5px) left / 51% 12px repeat-y, radial-gradient(circle at 100% 50%, #0000 4.5px, #000 5px) right / 51% 12px repeat-y;
+  mask: radial-gradient(circle at 0 50%, #0000 4.5px, #000 5px) left / 51% 12px repeat-y, radial-gradient(circle at 100% 50%, #0000 4.5px, #000 5px) right / 51% 12px repeat-y; }
+.moviedle .usher-call { filter: drop-shadow(0 6px 12px #00000080); }
+.moviedle .usher-ask:not(:disabled):hover { transform: translateY(-1px); filter: brightness(1.04); }
+.moviedle .usher-ask:disabled { filter: grayscale(.5) brightness(.62); cursor: not-allowed; }
+.usher-ask-icon { flex: none; width: 30px; height: 30px; }
+.usher-ask-label { flex: 1; min-width: 0; font-size: 16px; font-weight: 600; line-height: 1.2; letter-spacing: .02em; }
+/* The stub end of the hint ticket: perforation, punch holes, hints left. */
+.usher-left { position: relative; display: flex; align-items: center; gap: 8px; padding: 5px 9px; margin-left: 10px; border: 1px solid #c9a56a; border-radius: 3px; background: #ecd3a0; color: #85561b; font-size: 13px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; }
+.usher-left::before { content: ''; position: absolute; left: -12px; top: -12px; bottom: -12px; border-left: 1.5px dashed #b9a47c; }
+.moviedle .usher-help .usher-policy, .moviedle .usher-help .usher-instruction { font: inherit; font-size: 15px; line-height: 1.5; color: #a39b8e; }
 .moviedle .usher-help .usher-instruction { margin-top: 10px; color: var(--soft); }
 /* Notes pile up like post-its: each new one lands lower and on top; older ones
    show their heading strip and come to the front on hover or focus. */
@@ -152,11 +175,12 @@
 .moviedle .usher-notes > li:nth-child(3) { margin-top: 92px; margin-left: 36px; }
 .moviedle .usher-notes > li:nth-child(n+4) { margin-top: 138px; margin-left: 54px; }
 .moviedle .usher-notes:empty { display: none; }
-.moviedle .usher-note { z-index: 1; padding: 16px 18px; border: 0; border-radius: 3px; background: var(--paper); color: var(--ink); box-shadow: 0 -2px 10px #0006, 0 8px 18px #0008; cursor: default; transition: transform .25s cubic-bezier(.2, .9, .3, 1.2), box-shadow .25s; animation: md-land .45s cubic-bezier(.2, .9, .3, 1.2) both; }
+.moviedle .usher-note { z-index: 1; padding: 0; border: 0; background: none; color: #2a2219; box-shadow: none; filter: drop-shadow(0 -2px 6px #0006) drop-shadow(0 8px 12px #0009); cursor: default; transition: transform .25s cubic-bezier(.2, .9, .3, 1.2), filter .25s; animation: md-land .45s cubic-bezier(.2, .9, .3, 1.2) both; }
 .moviedle .usher-note:nth-child(even) { margin-inline-end: 0; }
 
-.moviedle .usher-note:not(:last-child) { background: #e9dfc7; }
-.moviedle .usher-note:hover, .moviedle .usher-note:focus-visible { z-index: 5; background: var(--paper); transform: rotate(0deg) translateY(-3px) scale(1.02); box-shadow: 0 16px 30px #000a; outline: none; }
+.moviedle .usher-note:not(:last-child) .usher-note-paper { filter: brightness(.94); }
+.moviedle .usher-note:hover, .moviedle .usher-note:focus-visible { z-index: 5; transform: rotate(0deg) translateY(-3px) scale(1.02); filter: drop-shadow(0 16px 18px #000a); outline: none; }
+.moviedle .usher-note:hover .usher-note-paper, .moviedle .usher-note:focus-visible .usher-note-paper { filter: none; }
 /* Hovering an older note pulls it out to the left from under the pile, then lays it on top. */
 .moviedle .usher-note:not(:last-child):hover, .moviedle .usher-note:not(:last-child):focus-visible { animation: md-note-pull .5s cubic-bezier(.3, .7, .3, 1) both; }
 @keyframes md-note-pull {
@@ -165,11 +189,22 @@
   41% { z-index: 5; }
   100% { z-index: 5; transform: rotate(0deg) translateY(-3px) scale(1.02); }
 }
-.moviedle .usher-note:focus-visible { box-shadow: 0 0 0 2px var(--gold), 0 16px 30px #000a; }
-.moviedle .usher-note::after { background: linear-gradient(225deg, var(--panel) 0 49%, #d9ccb0 51%); }
-.moviedle .usher-note-heading { padding-bottom: 10px; font: 700 13px/1.4 var(--mono); letter-spacing: .08em; color: #7a5a24; }
-.moviedle .usher-help .usher-note-label { margin: 10px 0 2px; font: 600 14px/1.4 Inter, 'Segoe UI', system-ui, sans-serif; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-soft); }
-.moviedle .usher-help .usher-note-value { font: 700 21px/1.3 var(--serif); color: var(--ink); }
+.moviedle .usher-note:focus-visible .usher-note-paper { box-shadow: inset 0 0 0 2px var(--gold); }
+.moviedle .usher-note::before, .moviedle .usher-note::after { content: none; }
+/* Each usher note is a miniature of the guess tickets: scalloped cream paper, printed frame, numbered stub. */
+.usher-note-paper { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 62px;
+  background: radial-gradient(ellipse 70% 90% at 12% 0%, #fffbeecc, #fffbee00 65%), linear-gradient(170deg, #f3e9d0, #eadcbd);
+  -webkit-mask: radial-gradient(circle at 0 50%, #0000 4px, #000 4.5px) left / 51% 11px repeat-y, radial-gradient(circle at 100% 50%, #0000 4px, #000 4.5px) right / 51% 11px repeat-y;
+  mask: radial-gradient(circle at 0 50%, #0000 4px, #000 4.5px) left / 51% 11px repeat-y, radial-gradient(circle at 100% 50%, #0000 4px, #000 4.5px) right / 51% 11px repeat-y; }
+.usher-note-main { position: relative; min-width: 0; padding: 14px 12px 14px 20px; }
+.usher-note-main::after, .usher-note-stub::after { content: ''; position: absolute; inset: 6px 5px 6px 11px; border: 1px solid #cdb994; pointer-events: none; }
+.usher-note-stub::after { inset: 6px 9px 6px 6px; }
+.usher-note-stub { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border-left: 1.5px dashed #b9a47c; padding-right: 4px; }
+.usher-note-stub b { font: 700 26px/1 Georgia, 'Times New Roman', serif; color: #a83a2a; }
+.usher-note-stub span { font: 700 9px/1.2 'Courier New', monospace; letter-spacing: .08em; text-transform: uppercase; color: #76674f; }
+.moviedle .usher-note-heading { padding-bottom: 8px; border-bottom-color: #cdb994; font: 700 12px/1.4 var(--mono); letter-spacing: .08em; color: #8a5a1e; }
+.moviedle .usher-help .usher-note-label { margin: 8px 0 3px; font: 12px/1.3 'Courier New', Courier, monospace; letter-spacing: .1px; text-transform: uppercase; color: #3d4536; }
+.moviedle .usher-help .usher-note-value { font: 600 17px/1.35 Arial, Helvetica, sans-serif; color: #174b35; overflow-wrap: break-word; }
 
 /* Ticket legend keys (shown in the info popover on each ticket) */
 .md-key { display: inline-grid; place-items: center; flex-shrink: 0; min-width: 30px; height: 30px; padding: 0 5px; border-radius: 6px; background: var(--paper); font: 700 17px/1 Inter, 'Segoe UI', system-ui, sans-serif; }
@@ -180,7 +215,7 @@
 .md-key-arrow { color: var(--ink); font-size: 15px; letter-spacing: -.1em; }
 
 /* Give up */
-.moviedle .usher-giveup { margin: 0; padding: 0; border: 0; text-align: center; }
+.moviedle .usher-giveup { margin: 4px 0 0; padding: 0; border: 0; text-align: center; }
 .moviedle .usher-giveup-link { min-height: 48px; padding: 10px 16px; border: 1px solid var(--line-2); border-radius: 5px; background: transparent; color: var(--soft); font-family: Inter, 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif; font-weight: 700; font-size: 16px; line-height: 1.4; text-decoration: none; cursor: pointer; width: 100%; transition: color .2s, border-color .2s; }
 .moviedle .usher-giveup-link:not(:disabled):hover { border-color: var(--bad); color: #f0b9ad; }
 .moviedle .usher-giveup-link:disabled { opacity: .4; cursor: not-allowed; }
@@ -192,50 +227,32 @@
 .moviedle .usher-reveal-dialog .usher-confirm-reveal { border-color: #8b3428; background: #8b3428; color: #fff3df; }
 
 /* ── Ticket collection ──────────────────────────────────── */
-.moviedle .md-collection h2 { display: flex; align-items: center; gap: 14px; padding-bottom: 14px; border-bottom: 1px solid var(--line); font: 700 30px/1.2 var(--serif); letter-spacing: -.01em; color: var(--text); }
-.md-collection h2 > span { display: inline-grid; place-items: center; min-width: 38px; height: 32px; padding: 0 10px; border-radius: 999px; background: var(--gold); color: #2d2211; font: 700 17px/1 Inter, 'Segoe UI', system-ui, sans-serif; }
+.md-collection-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 18px; padding: 18px 0 14px; border-bottom: 1px solid var(--line); }
+.moviedle .md-collection h2 { font-size: 21px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #f0e6d4; }
+.md-collection-head > span { font-size: 14px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 .md-empty { display: grid; justify-items: center; gap: 10px; margin-top: 26px; padding: 40px 24px; border: 2px dashed var(--line-2); border-radius: 6px; text-align: center; }
 .md-empty > span { font: 700 15px/1 var(--mono); letter-spacing: .3em; color: var(--gold); }
 .moviedle .md-empty p { font: italic 22px/1.4 var(--serif); color: var(--soft); }
-/* Ticket deck: the newest ticket sits on top; each older one lies a step lower
-   underneath, showing a tab with its number and film. Hovering (or focusing) a
-   ticket brings it to the front in place, so the pointer never loses it. */
-.moviedle .md-deck { --step: 58px; position: relative; z-index: 0; isolation: isolate; display: grid; margin: 26px 0 0; padding: 0 0 calc((var(--count) - 1) * var(--step)) calc((var(--count) - 1) * var(--shift, 24px)); list-style: none; }
-.moviedle .md-deck > li { position: relative; grid-area: 1 / 1; align-self: start; min-width: 0; z-index: calc(100 - var(--depth)); transform: translate(calc(var(--depth) * var(--shift, 24px) * -1), calc(var(--depth) * var(--step))); transition: transform .5s cubic-bezier(.2, .8, .3, 1), filter .25s; outline: none; }
-.moviedle .md-deck > li:not(.is-front) { filter: brightness(.86) sepia(.25) drop-shadow(-4px 0 6px #0006); cursor: zoom-in; }
-.moviedle .md-deck .ta-coupon::before, .moviedle .md-deck .ta-coupon::after { display: none; }
-/* In the deck the paper speaks for itself: no caption lines between stacked tickets. */
-.moviedle .md-deck .ta-entry-status { display: none; }
-.moviedle .md-deck > li:not(.is-front) .ta-entry-label { visibility: hidden; }
-.moviedle .md-deck > li:not(.is-front):hover, .moviedle .md-deck > li:not(.is-front):focus-within { z-index: 200; filter: drop-shadow(0 18px 30px #000b); cursor: default; animation: md-raise .6s both; }
-/* Swap animation: the hovered ticket slides out to the left from under the deck,
-   passes over it, and settles on top; the old top ticket sinks back a little. The
-   <li> box never moves, so the pointer keeps the hover. */
-@keyframes md-raise { 0%, 42% { z-index: calc(100 - var(--depth)); } 43%, 100% { z-index: 200; } }
-.moviedle .md-deck > li:not(.is-front):hover .ta-history-entry, .moviedle .md-deck > li:not(.is-front):focus-within .ta-history-entry { animation: md-pull .6s cubic-bezier(.3, .7, .3, 1) both; }
-@keyframes md-pull { 0% { transform: none; } 42% { transform: translate(-70px, 10px) rotate(-2.5deg); } 100% { transform: translateY(-4px); } }
-.moviedle .md-deck .ta-history-entry { transition: transform .35s cubic-bezier(.2, .8, .3, 1), filter .35s; }
-.moviedle .md-deck:has(> li:not(.is-front):hover, > li:not(.is-front):focus-within) > li.is-front .ta-history-entry { transform: translateY(10px) scale(.99); filter: brightness(.7); }
-/* Under the top ticket the deck stays neat: older tickets lie whole, not in torn halves. */
-/* Every ticket in the deck has the same height, so the steps line up. */
-.moviedle .md-deck .ta-paper { min-height: var(--paper-h, 0px); }
-/* The winner's box must not reserve room for its dropped stub: that empty space would
-   sit over the tickets below and steal their hover. The deck pads for it instead. */
-.moviedle .md-deck > li .ta-history-entry[data-kind='correct'] .ta-ticket-stage { margin-bottom: 0; }
-.moviedle .md-deck:has(> li.is-front [data-kind='correct']) { padding-bottom: calc((var(--count) - 1) * var(--step) + 120px); }
-/* Torn tickets lie in the deck with their halves pushed back together (the tear line
-   still shows); the halves part again when a ticket is pulled to the top. */
-.moviedle .md-deck .ta-fragment { transition: transform .45s cubic-bezier(.2, .8, .3, 1); }
-.moviedle .md-deck > li:not(.is-front):not(:hover):not(:focus-within) .ta-is-torn .ta-fragment { transform: none; }
-.moviedle .md-deck > li:focus-visible .ta-ticket-stage { outline: 2px solid var(--gold); outline-offset: 6px; }
-.md-deck-tab { position: absolute; left: 22px; bottom: 14px; display: flex; align-items: center; gap: 10px; max-width: calc(100% - 180px); padding: 6px 12px; border-radius: 4px; background: #191816e6; color: var(--text); font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
-.md-deck-tab b { color: var(--gold-2); font: 700 13px/1 var(--mono); letter-spacing: .08em; }
-.md-deck > li:hover .md-deck-tab, .md-deck > li:focus-within .md-deck-tab { opacity: 0; }
+/* Ticket collection: oldest at the top, the newest ticket lies in front at the
+   bottom. Older tickets are folded to one row of clues, each a little narrower and
+   tucked under the next; clicking one opens it in place. */
+.moviedle .md-deck { display: flex; flex-direction: column; margin: 26px 0 0; padding: 0; list-style: none; }
+.moviedle .md-deck > li { position: relative; z-index: calc(100 - var(--depth)); min-width: 0; margin-inline: calc(min(var(--depth), 3) * 20px); transition: margin .4s cubic-bezier(.2, .8, .3, 1); }
+.moviedle .md-deck > li + li { margin-top: -10px; }
+.moviedle .md-deck > li.is-open { margin-inline: 0; }
+.moviedle .md-deck > li:not(.is-front) .ct-entry { transition: transform .25s cubic-bezier(.2, .8, .3, 1); }
+/* Captions belong to the paper preview; in the deck the tickets speak for themselves. */
+.moviedle .md-deck .ta-entry-label, .moviedle .md-deck .ta-entry-status { display: none; }
+/* Only the newest torn ticket lies with its halves apart; older ones are pushed back together, the rip still showing. */
+.moviedle .md-deck > li:not(.is-front) .ta-is-torn .ta-fragment { transform: none; }
+.moviedle .md-deck > li:not(.is-front):not(.is-open) .ct-paper { filter: brightness(calc(1 - min(var(--depth), 5) * .035)); }
+.moviedle .md-deck > li:not(.is-front):hover .ct-entry, .moviedle .md-deck > li:not(.is-front):focus-within .ct-entry { transform: translateY(-5px); }
+.moviedle .md-deck-toggle { position: absolute; z-index: 3; inset: 0; padding: 0; border: 0; background: transparent; cursor: pointer; }
+.moviedle .md-deck-toggle:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; border-radius: 4px; }
 .moviedle .md-deck-help { margin-top: 18px; text-align: center; font-size: 15px; color: var(--muted); }
 
 /* Info dot over the barcode on every ticket stub. */
-.md-info { position: absolute; z-index: 6; right: 49px; bottom: 112px; }
-.ta-history-entry[data-kind='correct'] .md-info { right: 57px; bottom: 46px; }
+.md-info { position: absolute; z-index: 6; }
 .moviedle .md-info-dot { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 2px solid #f8e6bd; border-radius: 50%; background: var(--gold); color: #2d2211; font: italic 700 17px/1 var(--serif); cursor: help; box-shadow: 0 2px 8px #0007; animation: md-info-pulse 2.4s ease-in-out 3; }
 @keyframes md-info-pulse { 50% { box-shadow: 0 2px 8px #0007, 0 0 0 7px #d9a35b44; } }
 .md-info-tip { position: absolute; right: -10px; bottom: calc(100% + 12px); z-index: 10; display: grid; gap: 12px; width: min(380px, calc(100vw - 40px)); padding: 18px 20px; border: 1px solid var(--line-2); border-radius: 10px; background: #211e1a; color: var(--text); box-shadow: 0 24px 60px #000c; text-align: left; opacity: 0; visibility: hidden; transform: translateY(6px); transition: opacity .18s, transform .18s, visibility .18s; pointer-events: none; }
@@ -252,27 +269,13 @@
 .md-info-tip small { font-size: 13px; line-height: 1.45; color: var(--muted); }
 
 /* Docked guess box: follows under the header once the page scrolls past it. */
-.moviedle .md-guess.is-docked { position: fixed; z-index: 35; top: var(--md-dock-top, 86px); left: 50%; width: min(760px, calc(100vw - 28px)); padding: 12px; gap: 10px; transform: translateX(-50%); border-color: #6b5a40; background: #1f1c18; box-shadow: 0 18px 50px #000c, 0 0 0 1px #00000080; animation: md-dock .3s cubic-bezier(.2, .9, .3, 1) both; }
+.moviedle .md-guess.is-docked { position: fixed; z-index: 35; top: var(--md-dock-top, 86px); left: 50%; grid-template-columns: minmax(0, 1fr) auto; width: min(760px, calc(100vw - 28px)); padding: 12px; gap: 10px; border: 1px solid; border-radius: 12px; transform: translateX(-50%); border-color: #6b5a40; background: #1f1c18; box-shadow: 0 18px 50px #000c, 0 0 0 1px #00000080; animation: md-dock .3s cubic-bezier(.2, .9, .3, 1) both; }
 .moviedle .md-guess.is-docked .movie-search label, .moviedle .md-guess.is-docked .search-help { display: none; }
 .moviedle .md-guess.is-docked .movie-search input, .moviedle .md-guess.is-docked .md-submit { height: 54px; }
-.moviedle .md-guess.is-docked .md-submit { margin-top: 0; padding: 0 22px; font-size: 16px; }
+.moviedle .md-guess.is-docked .md-submit { width: auto; margin-top: 0; padding: 0 22px; font-size: 16px; }
 .moviedle .md-guess.is-docked .movie-search-icon { top: 17px; }
 .moviedle .md-guess.is-docked [role='status'] { display: none; }
 @keyframes md-dock { from { opacity: 0; transform: translate(-50%, -14px); } }
-/* Text around each ticket: readable sans instead of tiny typewriter print. */
-.moviedle .ta-entry-label { margin-block: 0 14px; font: 700 13px/1.4 var(--mono); letter-spacing: .1em; color: var(--muted); }
-.moviedle .ta-entry-label > span:last-child { color: var(--gold-2); }
-.moviedle .ta-entry-status { margin-top: 14px; font: inherit; font-size: 16px; line-height: 1.5; color: var(--soft); }
-.moviedle .ta-win-message { color: #bcd3b5; }
-.moviedle .ta-coupon::before, .moviedle .ta-coupon::after { background: var(--bg); }
-.moviedle .ta-paper-top, .moviedle .ta-film-title > span { font-size: 11px; letter-spacing: .08em; }
-.moviedle .ta-film-title p { font-size: 14px; }
-.moviedle .ta-coupon-admit, .moviedle .ta-coupon-note, .moviedle .ta-coupon-serial { font-size: 10px; letter-spacing: .1em; }
-.moviedle .ta-paper-top { gap: 8px; }
-.moviedle .ta-paper-bottom > span { overflow-wrap: anywhere; }
-.moviedle .tp-unknown { color: #4c514b; }
-.moviedle .tp-unknown dd { border-color: #888d81; }
-
 /* ── Footer ─────────────────────────────────────────────── */
 .md-footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 22px 36px; border-top: 1px solid var(--line); font-size: 16px; color: var(--muted); }
 .md-footer a { display: inline-flex; align-items: center; min-height: 44px; }
@@ -284,18 +287,13 @@
 /* Clue strip: only inside the docked box on phones. */
 .md-clues { display: none; }
 @media (prefers-reduced-motion: reduce) {
-  .md-session, .md-result, .md-toast, .usher-note, .md-submit, .md-deck > li, .md-deck .ta-history-entry { animation: none !important; transition: none !important; }
+  .md-session, .md-result, .md-toast, .usher-note, .md-submit, .md-deck > li, .md-deck .ct-entry { animation: none !important; transition: none !important; }
 }
 
 /* ── Smaller screens ────────────────────────────────────── */
 @media (max-width: 1100px) {
-  /* One column: guess, today's numbers, the usher, then the tickets; reference cards last. */
-  .md-layout { display: flex; flex-direction: column; align-items: stretch; gap: 22px; }
-  .md-side { display: contents; }
-  .md-play { order: 1; }
-  .md-usher { order: 3; }
-  .md-collection { order: 4; margin-top: 18px; }
-  .md-side .usher-giveup { order: 6; }
+  /* One column: the screening panel, then the tickets. */
+  .md-layout { display: flex; flex-direction: column; align-items: stretch; gap: 30px; }
 }
 @media (max-width: 760px) {
   .md-main { padding: 30px 14px 48px; }
@@ -306,8 +304,17 @@
   .md-session-label { padding-left: 14px; font-size: 12px; letter-spacing: .06em; }
   .md-session strong { padding-right: 12px; font-size: 22px; }
   .md-session-stub { padding: 0 10px; font-size: 11px; }
-  .moviedle .md-guess { grid-template-columns: minmax(0, 1fr); padding: 16px; gap: 12px; }
-  .moviedle .md-submit { width: 100%; margin-top: 0; height: 56px; }
+  .moviedle .md-guess { gap: 12px; }
+  .moviedle .md-submit { height: 56px; }
+  .md-panel-head { padding: 14px 16px; }
+  .moviedle .md-panel-head h2 { font-size: 16px; }
+  .md-panel-chip { font-size: 12px; }
+  .md-panel-body { padding: 16px; }
+  .moviedle .md-collection h2 { font-size: 18px; }
+  .md-collection-head > span { font-size: 12px; }
+  .md-stats dl > div { padding: 9px 22px 9px 9px; }
+  .md-stats dt { font-size: 12px; }
+  .md-stats dd { font-size: 20px; }
   .moviedle .md-guess.is-docked { grid-template-columns: minmax(0, 1fr) auto; padding: 8px; }
   .moviedle .md-guess.is-docked .md-submit { width: auto; height: 48px; padding: 0 14px; font-size: 14px; letter-spacing: .04em; }
   .moviedle .md-guess.is-docked .movie-search input { height: 48px; font-size: 17px; }
@@ -328,25 +335,12 @@
   .md-clue-partial { border-color: #b08742; color: #69430a; }
   .md-clue-unknown { border-color: #888d81; color: #4c514b; }
   /* Phones: no stacking. Tickets form a plain list, newest first, nothing overlapping. */
-  .moviedle .md-deck, .moviedle .md-deck:has(> li.is-front [data-kind='correct']) { display: flex; flex-direction: column-reverse; gap: 30px; padding: 0; }
-  .moviedle .md-deck > li, .moviedle .md-deck > li:not(.is-front), .moviedle .md-deck > li:not(.is-front):hover, .moviedle .md-deck > li:not(.is-front):focus-within { z-index: auto; transform: none; filter: none; cursor: default; animation: none; }
-  .moviedle .md-deck > li .ta-history-entry, .moviedle .md-deck > li:not(.is-front):hover .ta-history-entry, .moviedle .md-deck > li:not(.is-front):focus-within .ta-history-entry,
-  .moviedle .md-deck:has(> li:not(.is-front):hover, > li:not(.is-front):focus-within) > li.is-front .ta-history-entry { transform: none; filter: none; animation: none; }
-  .moviedle .md-deck > li:not(.is-front) .ta-is-torn .ta-fragment { transform: none !important; }
-  .moviedle .md-deck .ta-paper { min-height: 0; }
-  .moviedle .md-deck > li:not(.is-front) .ta-entry-label { display: none; }
-  .moviedle .md-deck > li:not(.is-front) .md-info, .md-deck-tab, .moviedle .md-deck-help, .moviedle .search-help, .moviedle .md-rules { display: none; }
-  .moviedle .md-deck > li:focus-visible .ta-ticket-stage { outline: none; }
+  .moviedle .md-deck { flex-direction: column-reverse; gap: 16px; }
+  .moviedle .md-deck > li, .moviedle .md-deck > li + li { margin: 0; }
+  .moviedle .md-deck-help, .moviedle .search-help, .moviedle .md-rules { display: none; }
   /* The docked box tucks away while scrolling down through the tickets and comes back on scroll up. */
   .moviedle .md-guess.is-docked { transition: transform .25s ease, opacity .25s ease; }
   .moviedle .md-guess-slot.is-tucked .md-guess.is-docked { transform: translate(-50%, calc(-100% - 20px)); opacity: 0; pointer-events: none; }
-  .md-info { right: 20px; bottom: 142px; }
-  .ta-history-entry[data-kind='correct'] .md-info { right: 25px; bottom: 86px; }
-  .md-deck-tab { max-width: calc(100% - 100px); font-size: 14px; }
   .moviedle .md-result { font-size: 26px; }
-  .moviedle .md-collection h2 { font-size: 25px; }
   .md-footer { padding: 18px 14px; font-size: 14px; }
-  .moviedle .ta-paper-top, .moviedle .ta-film-title > span { font-size: 9px; letter-spacing: .04em; }
-  .moviedle .ta-coupon-admit, .moviedle .ta-coupon-note, .moviedle .ta-coupon-serial { font-size: 8px; letter-spacing: .04em; }
-  .moviedle .ta-features .tp-feature dd { font-size: 15px; }
 }

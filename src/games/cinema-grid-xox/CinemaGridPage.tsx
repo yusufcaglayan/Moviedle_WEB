@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent }
 import type { Movie, MovieRepository } from '../../data/movies';
 import { translator, useGameLanguage } from '../../shared/ui/movie-ticket/language';
 import { GameHeader } from '../../shared/ui/game-header/GameHeader';
+import { GameBadge } from '../../shared/ui/game-header/GameBadge';
 import { playMiss, playStamp } from '../../shared/ui/reel-change/sound';
 import { GridMovieSearch } from './components/GridMovieSearch';
 import { InkFilter, Mark } from './components/Marks';
@@ -243,6 +244,7 @@ export function CinemaGridPage({ repository, movies, categories, seed }: Props) 
 
       <main className="cg-main">
         <section className="cg-intro">
+          <GameBadge number={2} name={GAME_NAME} />
           <p className="cg-eyebrow">{t('Double feature · one screen', 'Çifte gösterim · tek perde')}</p>
           <h1 className="cg-title" aria-label={GAME_NAME}><span aria-hidden="true">Film<em>TacToe</em></span></h1>
           <p className="cg-sub">{t('Name a film that fits the row and the column to claim the square. Three in a row wins.', 'Satıra ve sütuna uyan bir film yaz, kareyi kap. Üçünü yan yana dizen kazanır.')}</p>

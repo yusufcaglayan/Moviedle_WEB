@@ -6,11 +6,10 @@ import { GiveUpControl } from './GiveUpControl';
 
 const target = { ...syntheticMovie, castHints: ['TEST ONLY: Actor'] };
 describe('Usher hint presentation', () => {
-  it('shows three punch marks and appends readable notes in usage order', () => {
+  it('shows the hints left on the usher ticket and appends readable notes in usage order', () => {
     const html = renderToStaticMarkup(<HintPanel target={target} guesses={[]} used={['actor', 'releaseYear']} completed={false} language="en" onHint={() => {}} />);
     expect(html).toContain('ASK THE USHER');
-    expect(html.match(/<i\b/g)).toHaveLength(3);
-    expect(html.match(/class="is-spent"/g)).toHaveLength(2);
+    expect(html).toContain('1 hint left');
     expect(html.indexOf('USHER’S NOTE 1/3')).toBeLessThan(html.indexOf('USHER’S NOTE 2/3'));
     expect(html).toContain('1 hint remaining');
     expect(html).toContain('Hints don’t increase your guess count.');

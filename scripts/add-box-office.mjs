@@ -141,6 +141,7 @@ const films = withGross
     poster: images[enwiki[movie.id]],
     wikipedia: `https://en.wikipedia.org/wiki/${encodeURIComponent(enwiki[movie.id].replaceAll(' ', '_'))}`,
     sitelinks: movie.popularity?.wikimediaSitelinks ?? 0,
+    directors: movie.directors ?? [],
   }))
   .sort((a, b) => b.worldwideGrossUsd - a.worldwideGrossUsd);
 
