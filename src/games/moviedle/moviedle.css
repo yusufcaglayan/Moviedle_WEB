@@ -15,8 +15,18 @@
   color: var(--text);
   font-family: Inter, 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif;
   font-size: 17px; line-height: 1.5; -webkit-font-smoothing: antialiased;
+  /* Layering inside the page: content < film grain < pinned guess box (35) <
+     sticky header (40). The grain overlay therefore sits below the pinned box
+     and the header so it never washes over them. Nothing else on the page may
+     carry a z-index above the grain: any stacking context (a positioned or
+     transformed panel) would trap the docked guess box underneath the tickets. */
+  position: relative; isolation: isolate; overflow-x: clip;
 }
-.moviedle::after { z-index: 30; opacity: .05; }
+.moviedle::after { z-index: 2; opacity: .05; }
+/* The panel carries a decorative shadow, so it is a stacking context of its own:
+   give it a value above the grain overlay but below the docked guess box, so the
+   tickets stay underneath the search bar when it pins to the top of the screen. */
+.moviedle .md-panel { z-index: 5; }
 .moviedle :focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
 .moviedle h1, .moviedle h2, .moviedle p, .moviedle ol, .moviedle ul, .moviedle dl, .moviedle dd { margin: 0; }
 .moviedle button { font-family: inherit; }
@@ -48,9 +58,13 @@
 .md-layout { display: grid; grid-template-columns: minmax(330px, 390px) minmax(0, 1fr); grid-template-areas: 'play tickets'; column-gap: 44px; align-items: start; }
 .md-play { grid-area: play; min-width: 0; }
 .md-collection { grid-area: tickets; min-width: 0; }
+/* The stacked tickets use z-index up to 100 among themselves; trap them in their own
+   stacking context below the play panel (5), so they never rise over the sticky
+   header or the docked guess box. */
+.moviedle .md-collection { position: relative; z-index: 1; isolation: isolate; }
 
 /* One panel holds everything you act with: search, the usher, today's numbers. */
-.md-panel { overflow: hidden; border: 1px solid #4a463f; border-radius: 9px; background: #1d1b18; box-shadow: 0 30px 70px #0007, inset 0 1px 0 #ffffff08; }
+.md-panel { position: relative; overflow: hidden; border: 1px solid #4a463f; border-radius: 9px; background: #1d1b18; box-shadow: 0 30px 70px #0007, inset 0 1px 0 #ffffff08; }
 .md-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 17px 24px; border-bottom: 1px solid #3f3b35; background: linear-gradient(#26231f, #211f1b); }
 .moviedle .md-panel-head h2 { font-size: 19px; font-weight: 600; letter-spacing: .03em; text-transform: uppercase; color: #efe8db; }
 .md-panel-chip { flex: none; padding: 4px 10px; border: 1px solid #6a645a; border-radius: 4px; background: #2c2a26; color: #e0d8c9; font-size: 14px; font-weight: 500; letter-spacing: .05em; text-transform: uppercase; font-variant-numeric: tabular-nums; }
@@ -340,7 +354,7 @@
   .moviedle .md-deck-help, .moviedle .search-help, .moviedle .md-rules { display: none; }
   /* The docked box tucks away while scrolling down through the tickets and comes back on scroll up. */
   .moviedle .md-guess.is-docked { transition: transform .25s ease, opacity .25s ease; }
-  .moviedle .md-guess-slot.is-tucked .md-guess.is-docked { transform: translate(-50%, calc(-100% - 20px)); opacity: 0; pointer-events: none; }
+  .moviedle .md-guess.is-docked.is-tucked { transform: translate(-50%, calc(-100% - 20px)); opacity: 0; pointer-events: none; }
   .moviedle .md-result { font-size: 26px; }
   .md-footer { padding: 18px 14px; font-size: 14px; }
 }
