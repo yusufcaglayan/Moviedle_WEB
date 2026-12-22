@@ -28,6 +28,19 @@ async function readCatalog() {
 const needsRating = (movie) => movie.externalIds?.imdb && movie.imdbRating == null && !movie.ratingSources?.imdb;
 const found = new Map();
 
+/** Windows refuses the rename while another program (the dev server) is reading the catalog. */
+async function replaceCatalog() {
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      await rename(outputUrl, catalogUrl);
+      return;
+    } catch (error) {
+      if (attempt === 10) throw error;
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+    }
+  }
+}
+
 /** Re-reads the catalog first, so ratings the dev server added meanwhile survive. */
 async function save() {
   if (!found.size) return;
@@ -39,7 +52,7 @@ async function save() {
     movie.imdbRating = source.rating;
   }
   await writeFile(outputUrl, `${JSON.stringify(movies, null, 2)}\n`);
-  await rename(outputUrl, catalogUrl);
+  await replaceCatalog();
   if (fromTemp) await rm(devServerTempUrl, { force: true });
 }
 
