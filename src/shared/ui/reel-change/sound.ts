@@ -73,3 +73,138 @@ export const playTwoPop = () => tone(1000, .045, .18);
 export const playStamp = () => tone(95, .14, .5, 'triangle');
 /** Wrong answer: a low buzz. */
 export const playMiss = () => tone(130, .28, .12, 'sawtooth');
+
+function click(frequency: number, seconds: number, level: number, instrument: OscillatorType) {
+  const ctx = audio();
+  if (!ctx) return;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = instrument; osc.frequency.value = frequency;
+  const now = ctx.currentTime;
+  gain.gain.setValueAtTime(0, now);
+  gain.gain.linearRampToValueAtTime(level, now + .002);
+  gain.gain.exponentialRampToValueAtTime(.001, now + seconds);
+  osc.connect(gain).connect(ctx.destination);
+  osc.start(now); osc.stop(now + seconds);
+}
+
+/** A small paper rustle (hovering a ticket): a short, soft, band-limited hiss. */
+export function playRustle(level = 1) {
+  const ctx = audio();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  const seconds = .1 + Math.random() * .05;
+  const source = ctx.createBufferSource();
+  source.buffer = noiseBuffer(ctx, seconds);
+  const band = ctx.createBiquadFilter();
+  band.type = 'bandpass';
+  band.frequency.value = 2200 + Math.random() * 1400;
+  band.Q.value = 1.4;
+  const gain = ctx.createGain();
+  gain.gain.setValueAtTime(0, now);
+  gain.gain.linearRampToValueAtTime(.07 * level, now + .012);
+  gain.gain.exponentialRampToValueAtTime(.001, now + seconds);
+  source.connect(band).connect(gain).connect(ctx.destination);
+  source.start(now);
+}
+
+/** A paper ticket tearing across (a wrong guess landing). */
+export function playTear() {
+  const ctx = audio();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  const source = ctx.createBufferSource();
+  source.buffer = noiseBuffer(ctx, .34);
+  const band = ctx.createBiquadFilter();
+  band.type = 'bandpass';
+  band.frequency.setValueAtTime(3800, now);
+  band.frequency.exponentialRampToValueAtTime(1400, now + .22);
+  band.Q.value = 2.2;
+  const gain = ctx.createGain();
+  gain.gain.setValueAtTime(0, now);
+  gain.gain.linearRampToValueAtTime(.22, now + .03);
+  gain.gain.setValueAtTime(.22, now + .09);
+  gain.gain.exponentialRampToValueAtTime(.001, now + .32);
+  // The rip crackles: step the gain down a few times while it runs.
+  for (let step = 0; step < 6; step += 1) {
+    const t = now + .1 + step * .035;
+    gain.gain.setValueAtTime(.22 - step * .033, t);
+  }
+  source.connect(band).connect(gain).connect(ctx.destination);
+  source.start(now);
+}
+
+/**
+ * One mechanical snap of a plastic torch switch: a sharp, bright transient from the
+ * contact, a tiny spring "tick" a few milliseconds later, and a short hollow thump
+ * from the casing. No tones, so it reads as a physical click rather than a beep.
+ */
+function switchSnap(ctx: AudioContext, at: number, level: number, brightness: number) {
+  const snap = (start: number, seconds: number, freq: number, q: number, peak: number) => {
+    const source = ctx.createBufferSource();
+    source.buffer = noiseBuffer(ctx, seconds);
+    const band = ctx.createBiquadFilter();
+    band.type = 'bandpass'; band.frequency.value = freq; band.Q.value = q;
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0, start);
+    gain.gain.linearRampToValueAtTime(peak, start + .0008);
+    gain.gain.exponentialRampToValueAtTime(.0008, start + seconds);
+    source.connect(band).connect(gain).connect(ctx.destination);
+    source.start(start); source.stop(start + seconds + .01);
+  };
+  // The contact: a very short, bright crack.
+  snap(at, .012, 3400 * brightness, 1.1, .5 * level);
+  // The spring settling a moment later: smaller and higher.
+  snap(at + .006, .008, 5200 * brightness, 2.5, .18 * level);
+  // The casing: a hollow, quickly damped body knock.
+  const body = ctx.createOscillator();
+  const bodyGain = ctx.createGain();
+  body.type = 'sine';
+  body.frequency.setValueAtTime(260 * brightness, at);
+  body.frequency.exponentialRampToValueAtTime(150 * brightness, at + .03);
+  bodyGain.gain.setValueAtTime(0, at);
+  bodyGain.gain.linearRampToValueAtTime(.22 * level, at + .001);
+  bodyGain.gain.exponentialRampToValueAtTime(.0008, at + .035);
+  body.connect(bodyGain).connect(ctx.destination);
+  body.start(at); body.stop(at + .04);
+}
+
+/** The usher clicking a torch: the switch pressed down, then released a beat later. */
+export function playFlashlight() {
+  const ctx = audio();
+  if (!ctx) return;
+  const now = ctx.currentTime + .005;
+  switchSnap(ctx, now, 1, 1);
+  switchSnap(ctx, now + .11 + Math.random() * .03, .6, 1.18);
+}
+
+/** A short wooden tick: a mouse or key click on buttons and fields. */
+export const playClick = () => click(420, .05, .16, 'triangle');
+/** A small rise-and-settle chime: a hint is revealed. */
+export function playHint() {
+  click(740, .16, .18, 'sine');
+  window.setTimeout(() => click(1110, .22, .14, 'sine'), 90);
+}
+
+let lastHover = 0;
+/** Soft hover swish for buttons, throttled so sweeping the pointer does not machine-gun it. */
+export function playHover() {
+  const now = performance.now();
+  if (now - lastHover < 120) return;
+  lastHover = now;
+  const ctx = audio();
+  if (!ctx) return;
+  const t = ctx.currentTime;
+  const source = ctx.createBufferSource();
+  source.buffer = noiseBuffer(ctx, .08);
+  const band = ctx.createBiquadFilter();
+  band.type = 'bandpass';
+  band.frequency.value = 1100;
+  band.Q.value = 1.1;
+  const gain = ctx.createGain();
+  gain.gain.setValueAtTime(0, t);
+  gain.gain.linearRampToValueAtTime(.035, t + .015);
+  gain.gain.exponentialRampToValueAtTime(.001, t + .075);
+    source.connect(band).connect(gain).connect(ctx.destination);
+  source.start(t);
+}

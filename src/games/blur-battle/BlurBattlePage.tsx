@@ -47,9 +47,12 @@ export function BlurBattlePage({ films, repository, random = Math.random }: Prop
         const gameRect = game?.getBoundingClientRect();
         const headerBottom = document.querySelector('.game-header')?.getBoundingClientRect().bottom ?? 0;
         const visible = gameRect ? gameRect.bottom > headerBottom && gameRect.top < window.innerHeight : false;
-        if (stage && visible && current < lastScrollYRef.current) {
+        // Grow back only at the very top: shrinking the poster shortens the page, and the
+        // browser's resulting scroll shift would otherwise read as "scrolling up" and
+        // grow it again, making the poster pulse in a loop.
+        if (stage && current <= 4) {
           stage.style.removeProperty('--bb-poster-fit-width');
-        } else if (stage && visible && current > lastScrollYRef.current) {
+        } else if (stage && visible && current - lastScrollYRef.current > 2 && !stage.style.getPropertyValue('--bb-poster-fit-width')) {
           const width = posterFitWidth(stage);
           if (width !== null) stage.style.setProperty('--bb-poster-fit-width', `${width}px`);
         }
