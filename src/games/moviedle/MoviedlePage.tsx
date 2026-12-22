@@ -15,6 +15,7 @@ import { isCompleted, isWon, revealAnswer, submitGuess } from './domain/game';
 import { MAX_HINTS, nextHint } from './domain/hints';
 import { browserStorage, loadSession, type GameSession } from './session';
 import { saveProgress, storageKey, type ProgressStorage } from './storage';
+import { playFlashlight, playHover, playRustle, playStamp, playTear } from '../../shared/ui/reel-change/sound';
 // Page base (box sizing, film grain, screen-reader helper) shared with the ticket previews.
 import '../../shared/ui/movie-ticket/ticket-preview.css';
 import './moviedle.css';
@@ -24,6 +25,25 @@ function screeningDate(day: string, language: TicketLanguage): string {
   const date = new Date(`${day}T00:00:00Z`);
   if (Number.isNaN(date.getTime())) return day;
   return new Intl.DateTimeFormat(language === 'tr' ? 'tr-TR' : 'en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }).format(date);
+}
+
+const reducedMotion = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+/** Scroll the newest ticket into the band left free by the sticky header and the docked guess box. */
+function revealNewest(deck: HTMLElement | null, slot: HTMLElement | null, behavior: ScrollBehavior) {
+  const ticket = deck?.querySelector<HTMLElement>('.is-front');
+  if (!ticket) return;
+  const header = document.querySelector('.game-header');
+  const sticky = header && getComputedStyle(header).position === 'sticky';
+  const gap = 14;
+  const top = (sticky ? header.getBoundingClientRect().bottom : 0) + (slot?.offsetHeight ?? 0) + 18 + gap;
+  const bottom = window.innerHeight - gap;
+  const rect = ticket.getBoundingClientRect();
+  // Slightly overlapping the clear band is not reason enough to move the page again.
+  if (rect.top >= top - 64 && rect.bottom <= bottom + 8) return;
+  // If the ticket is taller than the free band (a full ticket on a short
+  // screen), its heading goes under the overlay: that still shows its clues.
+  const offset = rect.bottom <= bottom ? rect.top - top : rect.bottom - bottom;
+  window.scrollBy({ top: offset, behavior });
 }
 
 export interface MoviedlePageProps { repository: MovieRepository; manifest: DailyManifest; progressStorage?: ProgressStorage | null }
@@ -97,12 +117,14 @@ function PuzzleGame({ puzzle, repository, refreshDay, language, storage }: { puz
     return next;
   });
   const [docked, setDocked] = useState(false);
+  const [tucked, setTucked] = useState(false);
   const quietUntil = useRef(0);
+  const deckRef = useRef<HTMLOListElement>(null);
   // Once the guess box scrolls away under the header it docks there, so a new
   // guess never needs a scroll back up. The slot keeps its height meanwhile.
   useEffect(() => {
     const element = slot.current;
-    if (!loaded || completedNow || !element) { setDocked(false); return; }
+    if (!loaded || completedNow || !element) { setDocked(false); setTucked(false); return; }
     let height = 0;
     let lastY = window.scrollY;
     const update = () => {
@@ -114,14 +136,16 @@ function PuzzleGame({ puzzle, repository, refreshDay, language, storage }: { puz
       element.style.minHeight = past ? `${height}px` : '';
       element.style.setProperty('--md-dock-top', `${headerBottom + 10}px`);
       element.classList.toggle('is-docked', past);
-      // Phones: while scrolling down through the tickets the docked box tucks away;
-      // scrolling up, focusing it, or a fresh guess brings it back.
+      // Phones: while scrolling down through the tickets the docked box tucks
+      // away; scrolling up, focusing it, or a fresh guess brings it back.
       const y = window.scrollY;
       const phone = window.matchMedia?.('(max-width: 760px)').matches ?? false;
-      if (!past || !phone || element.contains(document.activeElement) || performance.now() < quietUntil.current || y < lastY - 8) element.classList.remove('is-tucked');
-      else if (y > lastY + 8) element.classList.add('is-tucked');
+      const tuck = past && phone && !element.contains(document.activeElement)
+        && performance.now() >= quietUntil.current && y > lastY + 8;
+      element.classList.toggle('is-tucked', tuck);
       if (Math.abs(y - lastY) > 8) lastY = y;
       setDocked(past);
+      setTucked(tuck);
     };
     update();
     window.addEventListener('scroll', update, { passive: true });
@@ -133,6 +157,18 @@ function PuzzleGame({ puzzle, repository, refreshDay, language, storage }: { puz
       element.style.minHeight = '';
     };
   }, [loaded, completedNow]);
+  // A fresh guess adds a ticket at the bottom of the deck. The tear motion first
+  // puts the new ticket in the middle of the screen; once it has landed, scroll so
+  // the newest ticket sits fully in view, clear of the docked guess box.
+  const guessesLength = session?.guesses.length ?? 0;
+  useEffect(() => {
+    if (guessesLength === 0) return;
+    const reduce = reducedMotion();
+    const timer = window.setTimeout(() => {
+      revealNewest(deckRef.current, slot.current, reduce ? 'auto' : 'smooth');
+    }, reduce ? 0 : 1450);
+    return () => window.clearTimeout(timer);
+  }, [guessesLength]);
   useEffect(() => {
     let current = true;
     loadSession(repository, storage, puzzle).then((loaded) => {
@@ -149,12 +185,14 @@ function PuzzleGame({ puzzle, repository, refreshDay, language, storage }: { puz
   const won = isWon(session.progress, puzzle);
   function handleHint() {
     if (dayKey(new Date()) !== puzzle.date) { refreshDay(); return; }
-    if (!session || completed) return;
+        if (!session || completed) return;
     const hint = nextHint(session.target, session.guesses, session.progress.hintKeys ?? []);
     if (!hint) return;
     const progress = { ...session.progress, hintKeys: [...(session.progress.hintKeys ?? []), hint.key] };
     setSession({ ...session, progress });
     setStorageFailed(!saveProgress(storage, puzzle, progress));
+    playFlashlight();
+    window.setTimeout(playRustle, 130);
   }
   function handleReveal() {
     if (dayKey(new Date()) !== puzzle.date) { refreshDay(); return; }
@@ -183,6 +221,9 @@ function PuzzleGame({ puzzle, repository, refreshDay, language, storage }: { puz
       setRuns((previous) => new Map(previous).set(guess.id, { id: result.progress.guessIds.length, reducedMotion: false }));
       setSelected(null);
       setMessage(t(`Ticket added: ${guess.title}.`, `${guess.title} tahmini eklendi.`));
+      // The ticket lands with a thump: stamp, then the paper ripping as it tears.
+      playStamp();
+      window.setTimeout(playTear, 130);
     } finally {
       setHydrating(false);
     }
@@ -209,12 +250,13 @@ function PuzzleGame({ puzzle, repository, refreshDay, language, storage }: { puz
           <span className="md-panel-chip">{won ? t('Found', 'Bulundu') : completed ? t('Revealed', 'Açıklandı') : t(`Guess ${guessCount + 1}`, `Tahmin ${guessCount + 1}`)}</span>
         </header>
         <div className="md-panel-body">
-        <div className="md-guess-slot" ref={slot} onFocus={(event) => { if (event.target instanceof HTMLInputElement) dockForTyping(); }}><form className={`md-guess live-search-form${docked ? ' is-docked' : ''}`} onSubmit={handleSubmit}>
+                <div className={`md-guess-slot${tucked ? ' is-tucked' : ''}`} ref={slot} onFocus={(event) => { if (event.target instanceof HTMLInputElement) dockForTyping(); }}><form className={`md-guess live-search-form${docked ? ' is-docked' : ''}`} onSubmit={handleSubmit}>
           {docked && session.guesses.length > 0 && <ClueStrip language={language}
             ticket={movieTicketData(session.guesses.at(-1)!, session.target, session.guesses.length, language)} />}
           <MovieSearch key={session.progress.guessIds.length}
             repository={repository} language={language} guessedIds={session.progress.guessIds} disabled={completed || hydrating} onSelect={setSelected} />
-          <button className={`md-submit${selected ? ' is-ready' : ''}`} type="submit" disabled={completed || hydrating || !selected}>{t('Cast guess', 'Tahmin et')}</button>
+          <button className={`md-submit${selected ? ' is-ready' : ''}`} type="submit" disabled={completed || hydrating || !selected}
+            onMouseEnter={playHover}>{t('Cast guess', 'Tahmin et')}</button>
         </form></div>
         <p className="md-rules">{t('Unlimited guesses. Each film can be guessed once.', 'Sınırsız tahmin hakkı. Her film yalnızca bir kez tahmin edilebilir.')}</p>
         {won ? <div className="md-result md-result-win" role="status" aria-live="polite"><small>{t('Film found', 'Film bulundu')}</small>{session.target.title}<span>{t(`Found in ${guessCount} guesses. See you at the next screening.`, `${guessCount} tahminde bildin. Yeni seansta görüşürüz.`)}</span></div>
@@ -248,12 +290,13 @@ function PuzzleGame({ puzzle, repository, refreshDay, language, storage }: { puz
           <span>{t(`${guessCount} collected`, `${guessCount} bilet`)}{!completed && <> · {t('Unlimited attempts', 'Sınırsız hak')}</>}</span>
         </div>
         {session.guesses.length === 0 ? <div className="md-empty"><span aria-hidden="true">ADMIT ONE</span><p>{t('Your first ticket is waiting. Search for a film above.', 'İlk biletin seni bekliyor. Yukarıdan bir film ara.')}</p></div> : (<>
-          <ol className="md-deck" style={{ '--count': session.guesses.length } as CSSProperties}>
+                    <ol ref={deckRef} className="md-deck" style={{ '--count': session.guesses.length } as CSSProperties}>
             {session.guesses.map((guess, index) => {
               const depth = session.guesses.length - 1 - index;
               const ticket = movieTicketData(guess, session.target, index + 1, language);
               const open = depth === 0 || opened.has(guess.id);
-              return <li key={guess.id} className={depth === 0 ? 'is-front' : open ? 'is-open' : undefined} style={{ '--depth': depth } as CSSProperties}>
+              return <li key={guess.id} className={depth === 0 ? 'is-front' : open ? 'is-open' : undefined} style={{ '--depth': depth } as CSSProperties}
+                onMouseEnter={() => playRustle(depth === 0 ? .7 : 1)}>
                 <ClueTicket kind={guess.id === session.target.id ? 'correct' : 'wrong'} variant={open ? 'full' : depth > 4 ? 'strip' : 'compact'}
                   run={runs.get(guess.id) ?? null} restored={!runs.has(guess.id)} onComplete={onAnimationComplete} language={language} guess={ticket} screening={puzzle.date}
                   overlay={depth === 0 ? <TicketInfo language={language} /> : undefined} />

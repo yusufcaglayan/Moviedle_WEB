@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { translator, type TicketLanguage } from '../movie-ticket/language';
 import { ReelLink } from '../reel-change/ReelLink';
-import { useSound } from '../reel-change/sound';
+import { playClick, playHover, useSound } from '../reel-change/sound';
 import './game-header.css';
 
 type Game = 'moviedle' | 'filmtactoe' | 'box-office' | 'blur-battle' | 'actordle' | 'trivia';
@@ -25,6 +25,36 @@ function GameIcon({ game }: { game: Game }) {
 
 /** Controls where Enter already does something: leave those alone. */
 const INTERACTIVE = 'input, textarea, select, button, a[href], summary, [contenteditable=""], [contenteditable="true"], [role="button"], [role="option"], [role="menuitemradio"], dialog[open]';
+
+/**
+ * One delegated listener gives every button, ticket and search field on the page a
+ * small click (and a soft hover swish) while the projector sound is on. Components
+ * that want a different sound (a stamp on a guess, a rustle on a ticket) still call
+ * their own effect; the click below only fires when the element has no data-sound.
+ */
+function useButtonSounds() {
+  useEffect(() => {
+    const target = (event: Event) => (event.target instanceof Element ? event.target.closest<HTMLElement>('button, a[href], [role="option"], [role="radio"], input[type="checkbox"], input[type="radio"], summary') : null);
+    function onClick(event: MouseEvent) {
+      const element = target(event);
+      if (!element || element.hasAttribute('data-silent') || (element instanceof HTMLButtonElement && element.disabled)) return;
+      playClick();
+    }
+    function onOver(event: MouseEvent) {
+      const element = target(event);
+      if (!element || element.hasAttribute('data-silent') || (element instanceof HTMLButtonElement && element.disabled)) return;
+      // Only when the pointer really entered this element, not a child of it.
+      if (event.relatedTarget instanceof Node && element.contains(event.relatedTarget)) return;
+      playHover();
+    }
+    document.addEventListener('click', onClick);
+    document.addEventListener('mouseover', onOver);
+    return () => {
+      document.removeEventListener('click', onClick);
+      document.removeEventListener('mouseover', onOver);
+    };
+  }, []);
+}
 
 /**
  * Enter anywhere on the page jumps into the game's search box, so nobody has to reach
@@ -57,6 +87,7 @@ export function GameHeader({ activeGame, language, onLanguageChange, help }: Pro
   const helpRef = useRef<HTMLDialogElement>(null);
   const id = useId();
   useEnterToSearch();
+  useButtonSounds();
   return <header className="game-header">
     <ReelLink className="gh-brand" to="/moviedle" reelTitle="Moviedle" reel={1}>guessit<span>.</span></ReelLink>
     <nav className="gh-nav" aria-label={t('Games', 'Oyunlar')}>

@@ -175,6 +175,12 @@ function ActordleDay({ data, now }: { data: ActorData; now: Date }) {
     playCurtain();
   }
 
+  /** DEV only: forget today's guesses on this device so the daily star can be played again. */
+  function resetToday() {
+    try { window.localStorage.removeItem(progressKey(day)); } catch { /* storage blocked */ }
+    window.location.reload();
+  }
+
   const label = { correct: t('right', 'doğru'), partial: t('close', 'yakın'), incorrect: t('wrong', 'yanlış') };
   const genderText = (actor: Actor) => actor.gender === 'male' ? t('Male', 'Erkek') : t('Female', 'Kadın');
   const statusText = (actor: Actor) => actor.alive ? t('Alive', 'Hayatta') : t('Deceased', 'Vefat etti');
@@ -308,6 +314,11 @@ function ActordleDay({ data, now }: { data: ActorData; now: Date }) {
           <button type="button" className={`ad-giveup${confirmGiveUp ? ' is-confirming' : ''}`} onClick={giveUp} onBlur={() => setConfirmGiveUp(false)} disabled={revealing}>
             {confirmGiveUp ? t('Sure? Reveal today\'s star', 'Emin misin? Yıldızı göster') : t('Give up?', 'Pes mi ediyorsun?')}
           </button>
+        )}
+        {import.meta.env.DEV && (
+          <p className="ad-dev">
+            <button type="button" onClick={resetToday}>{t('Reset today’s game (dev)', 'Bugünkü oyunu sıfırla (test)')}</button>
+          </p>
         )}
       </main>
 

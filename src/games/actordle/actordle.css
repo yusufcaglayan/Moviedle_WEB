@@ -14,7 +14,7 @@
   background: radial-gradient(ellipse 55% 40% at 50% 0%, #2e2619 0%, #0000 70%), radial-gradient(ellipse 80% 60% at 50% 100%, #1f1a12 0%, #0000 70%), var(--bg);
   color: var(--text); font-family: var(--sans); font-size: 17px; line-height: 1.5; -webkit-font-smoothing: antialiased;
 }
-.actordle::after { content: ''; position: absolute; inset: 0; z-index: 30; pointer-events: none; opacity: .05;
+.actordle::after { content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: .05;
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.92' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' opacity='.7' filter='url(%23n)'/%3E%3C/svg%3E"); }
 .actordle *, .actordle *::before, .actordle *::after { box-sizing: border-box; }
 .actordle a { color: inherit; }
@@ -25,6 +25,8 @@
 
 /* ── Intro ──────────────────────────────────────────────── */
 .ad-main { flex: 1; width: 100%; max-width: 1100px; margin: 0 auto; padding: 36px 20px 56px; display: flex; flex-direction: column; align-items: center; }
+/* Content sits above the film-grain overlay (z-index 2) but below docked boxes (35) and the header (40). */
+.actordle .ad-main, .actordle .ad-footer { position: relative; z-index: 5; }
 .ad-intro { display: flex; flex-direction: column; align-items: center; text-align: center; }
 .ad-eyebrow { margin-top: 14px !important; font: 400 16px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: #b9b2a4; }
 .ad-title { margin-top: 14px !important; font: 700 clamp(48px, 6.2vw, 80px)/1.05 var(--serif); letter-spacing: -.035em; color: #f6efe0; text-shadow: 0 4px 30px #0008; }
@@ -166,6 +168,10 @@
 .ad-giveup { margin-top: 14px; padding: 4px 8px; border: 0; background: none; cursor: pointer; font-size: 14px !important; color: var(--muted) !important; text-decoration: underline; text-underline-offset: 3px; }
 .ad-giveup:hover { color: var(--gold-2) !important; }
 .ad-giveup.is-confirming { color: #ef8f7d !important; font-weight: 600 !important; }
+/* Dev only: reset today's progress so the daily star can be replayed. */
+.ad-dev { margin-top: 18px; text-align: center; }
+.actordle .ad-dev button { min-height: 40px; padding: 0 16px; border: 1px dashed var(--gold); border-radius: 5px; background: transparent; color: var(--gold-2); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+.actordle .ad-dev button:hover { background: #d9a35b1a; }
 .ad-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 24px; padding: 22px 32px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }
 .ad-footer a { text-decoration: none; }
 .ad-footer a:hover { color: var(--gold-2); }

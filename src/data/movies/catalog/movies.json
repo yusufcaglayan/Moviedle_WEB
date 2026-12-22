@@ -95,7 +95,13 @@
         "retrievedAt": "2026-12-15T07:31:21.538Z",
         "license": "OMDb API Terms"
       },
-      "letterboxd": null
+      "letterboxd": {
+        "provider": "Letterboxd",
+        "rating": 4.19,
+        "url": "https://letterboxd.com/film/forrest-gump/",
+        "retrievedAt": "2026-12-16T07:39:23.189Z",
+        "license": "Letterboxd Terms of Use"
+      }
     },
     "releaseYear": 1994,
     "runtimeMinutes": 142,
@@ -129,7 +135,8 @@
     },
     "originalLanguages": [
       "English"
-    ]
+    ],
+    "letterboxdRating": 4.19
   },
   {
     "id": "Q44578",
@@ -158,7 +165,13 @@
         "retrievedAt": "2026-12-15T07:17:17.465Z",
         "license": "OMDb API Terms"
       },
-      "letterboxd": null
+      "letterboxd": {
+        "provider": "Letterboxd",
+        "rating": 3.84,
+        "url": "https://letterboxd.com/film/titanic-1997/",
+        "retrievedAt": "2026-12-17T13:29:20.162Z",
+        "license": "Letterboxd Terms of Use"
+      }
     },
     "releaseYear": 1997,
     "runtimeMinutes": 194,
@@ -194,7 +207,8 @@
     },
     "originalLanguages": [
       "English"
-    ]
+    ],
+    "letterboxdRating": 3.84
   },
   {
     "id": "Q40302",
@@ -452,7 +466,7 @@
         "provider": "Letterboxd",
         "rating": 3.78,
         "url": "https://letterboxd.com/film/avatar/",
-        "retrievedAt": "2026-12-17T01:21:07.096Z",
+        "retrievedAt": "2026-12-17T14:07:41.841Z",
         "license": "Letterboxd Terms of Use"
       }
     },
@@ -589,7 +603,13 @@
         "retrievedAt": "2026-12-15T08:43:21.820Z",
         "license": "OMDb API Terms"
       },
-      "letterboxd": null
+      "letterboxd": {
+        "provider": "Letterboxd",
+        "rating": 3.42,
+        "url": "https://letterboxd.com/film/snow-white-and-the-seven-dwarfs/",
+        "retrievedAt": "2026-12-17T14:07:45.404Z",
+        "license": "Letterboxd Terms of Use"
+      }
     },
     "releaseYear": 1937,
     "runtimeMinutes": 83,
@@ -625,7 +645,8 @@
     "originalLanguages": [
       "English"
     ],
-    "imdbRating": 7.6
+    "imdbRating": 7.6,
+    "letterboxdRating": 3.42
   },
   {
     "id": "Q171048",
@@ -655,7 +676,13 @@
         "retrievedAt": "2026-12-22T05:12:30.327Z",
         "license": "OMDb API Terms"
       },
-      "letterboxd": null
+      "letterboxd": {
+        "provider": "Letterboxd",
+        "rating": 4.11,
+        "url": "https://letterboxd.com/film/toy-story/",
+        "retrievedAt": "2026-12-17T16:08:13.879Z",
+        "license": "Letterboxd Terms of Use"
+      }
     },
     "releaseYear": 1995,
     "runtimeMinutes": 80,
@@ -688,7 +715,8 @@
       "English",
       "Spanish"
     ],
-    "imdbRating": 8.3
+    "imdbRating": 8.3,
+    "letterboxdRating": 4.11
   },
   {
     "id": "Q190135",
@@ -717,7 +745,13 @@
         "retrievedAt": "2026-12-15T07:21:10.490Z",
         "license": "OMDb API Terms"
       },
-      "letterboxd": null
+      "letterboxd": {
+        "provider": "Letterboxd",
+        "rating": 3.72,
+        "url": "https://letterboxd.com/film/the-little-mermaid/",
+        "retrievedAt": "2026-12-17T14:07:49.085Z",
+        "license": "Letterboxd Terms of Use"
+      }
     },
     "releaseYear": 1989,
     "runtimeMinutes": 83,
@@ -751,7 +785,8 @@
     },
     "originalLanguages": [
       "English"
-    ]
+    ],
+    "letterboxdRating": 3.72
   },
   {
     "id": "Q83495",
@@ -916,7 +951,13 @@
         "retrievedAt": "2026-12-15T07:21:15.768Z",
         "license": "OMDb API Terms"
       },
-      "letterboxd": null
+      "letterboxd": {
+        "provider": "Letterboxd",
+        "rating": 4.12,
+        "url": "https://letterboxd.com/film/shrek/",
+        "retrievedAt": "2026-12-17T16:08:16.092Z",
+        "license": "Letterboxd Terms of Use"
+      }
     },
     "releaseYear": 2001,
     "runtimeMinutes": 90,
@@ -950,7 +991,8 @@
     },
     "originalLanguages": [
       "English"
-    ]
+    ],
+    "letterboxdRating": 4.12
   },
   {
     "id": "Q155653",
@@ -982,7 +1024,13 @@
         "retrievedAt": "2026-12-15T08:43:23.635Z",
         "license": "OMDb API Terms"
       },
-      "letterboxd": null
+      "letterboxd": {
+        "provider": "Letterboxd",
+        "rating": 4.43,
+        "url": "https://letterboxd.com/film/spirited-away/",
+        "retrievedAt": "2026-12-17T16:08:18.358Z",
+        "license": "Letterboxd Terms of Use"
+      }
     },
     "releaseYear": 2001,
     "runtimeMinutes": 125,
@@ -1016,7 +1064,8 @@
     "originalLanguages": [
       "Japanese"
     ],
-    "imdbRating": 8.6
+    "imdbRating": 8.6,
+    "letterboxdRating": 4.43
   },
   {
     "id": "Q246283",
@@ -1045,7 +1094,13 @@
         "retrievedAt": "2026-12-15T08:44:37.798Z",
         "license": "OMDb API Terms"
       },
-      "letterboxd": null
+      "letterboxd": {
+        "provider": "Letterboxd",
+        "rating": 3.55,
+        "url": "https://letterboxd.com/film/frozen-2013/",
+        "retrievedAt": "2026-12-17T16:08:20.015Z",
+        "license": "Letterboxd Terms of Use"
+      }
     },
     "releaseYear": 2013,
     "runtimeMinutes": 101,
@@ -1080,7 +1135,8 @@
     "originalLanguages": [
       "English"
     ],
-    "imdbRating": 7.4
+    "imdbRating": 7.4,
+    "letterboxdRating": 3.55
   },
   {
     "id": "Q40895",
@@ -1318,7 +1374,13 @@
         "retrievedAt": "2026-12-22T05:12:30.922Z",
         "license": "OMDb API Terms"
       },
-      "letterboxd": null
+      "letterboxd": {
+        "provider": "Letterboxd",
+        "rating": 4.28,
+        "url": "https://letterboxd.com/film/casablanca/",
+        "retrievedAt": "2026-12-17T14:21:53.064Z",
+        "license": "Letterboxd Terms of Use"
+      }
     },
     "releaseYear": 1942,
     "runtimeMinutes": 102,
@@ -1351,7 +1413,8 @@
     "originalLanguages": [
       "English"
     ],
-    "imdbRating": 8.5
+    "imdbRating": 8.5,
+    "letterboxdRating": 4.28
   },
   {
     "id": "Q163872",
@@ -1580,7 +1643,13 @@
         "retrievedAt": "2026-12-22T05:12:31.515Z",
         "license": "OMDb API Terms"
       },
-      "letterboxd": null
+      "letterboxd": {
+        "provider": "Letterboxd",
+        "rating": 3.58,
+        "url": "https://letterboxd.com/film/cinderella/",
+        "retrievedAt": "2026-12-17T16:08:25.343Z",
+        "license": "Letterboxd Terms of Use"
+      }
     },
     "releaseYear": 1950,
     "runtimeMinutes": 74,
@@ -1616,7 +1685,8 @@
     "originalLanguages": [
       "English"
     ],
-    "imdbRating": 7.3
+    "imdbRating": 7.3,
+    "letterboxdRating": 3.58
   },
   {
     "id": "Q133654",
@@ -1646,7 +1716,13 @@
         "retrievedAt": "2026-12-15T08:43:24.110Z",
         "license": "OMDb API Terms"
       },
-      "letterboxd": null
+      "letterboxd": {
+        "provider": "Letterboxd",
+        "rating": 4.34,
+        "url": "https://letterboxd.com/film/the-silence-of-the-lambs/",
+        "retrievedAt": "2026-12-17T16:08:27.180Z",
+        "license": "Letterboxd Terms of Use"
+      }
     },
     "releaseYear": 1991,
     "runtimeMinutes": 118,
@@ -1684,7 +1760,8 @@
     "originalLanguages": [
       "English"
     ],
-    "imdbRating": 8.6
+    "imdbRating": 8.6,
+    "letterboxdRating": 4.34
   },
   {
     "id": "Q91540",
@@ -1713,7 +1790,13 @@
         "retrievedAt": "2026-12-15T08:44:37.967Z",
         "license": "OMDb API Terms"
       },
-      "letterboxd": null
+      "letterboxd": {
+        "provider": "Letterboxd",
+        "rating": 4.22,
+        "url": "https://letterboxd.com/film/back-to-the-future/",
+        "retrievedAt": "2026-12-17T16:08:29.151Z",
+        "license": "Letterboxd Terms of Use"
+      }
     },
     "releaseYear": 1985,
     "runtimeMinutes": 115,
@@ -1746,7 +1829,8 @@
     "originalLanguages": [
       "English"
     ],
-    "imdbRating": 8.5
+    "imdbRating": 8.5,
+    "letterboxdRating": 4.22
   },
   {
     "id": "Q172284",
@@ -1778,7 +1862,13 @@
         "retrievedAt": "2026-12-15T08:43:25.713Z",
         "license": "OMDb API Terms"
       },
-      "letterboxd": null
+      "letterboxd": {
+        "provider": "Letterboxd",
+        "rating": 3.64,
+        "url": "https://letterboxd.com/film/lady-and-the-tramp/",
+        "retrievedAt": "2026-12-17T16:08:33.424Z",
+        "license": "Letterboxd Terms of Use"
+      }
     },
     "releaseYear": 1955,
     "runtimeMinutes": 75,
@@ -1811,7 +1901,8 @@
     "originalLanguages": [
       "English"
     ],
-    "imdbRating": 7.3
+    "imdbRating": 7.3,
+    "letterboxdRating": 3.64
   },
   {
     "id": "Q190050",
@@ -1841,7 +1932,13 @@
         "retrievedAt": "2026-12-15T08:44:36.515Z",
         "license": "OMDb API Terms"
       },
-      "letterboxd": null
+      "letterboxd": {
+        "provider": "Letterboxd",
+        "rating": 4.27,
+        "url": "https://letterboxd.com/film/fight-club/",
+        "retrievedAt": "2026-12-17T16:08:31.794Z",
+        "license": "Letterboxd Terms of Use"
+      }
     },
     "releaseYear": 1999,
     "runtimeMinutes": 139,
@@ -1874,7 +1971,8 @@
     "originalLanguages": [
       "English"
     ],
-    "imdbRating": 8.8
+    "imdbRating": 8.8,
+    "letterboxdRating": 4.27
   },
   {
     "id": "Q483941",
@@ -3653,7 +3751,13 @@
         "retrievedAt": "2026-12-22T05:12:34.755Z",
         "license": "OMDb API Terms"
       },
-      "letterboxd": null
+      "letterboxd": {
+        "provider": "Letterboxd",
+        "rating": 3.94,
+        "url": "https://letterboxd.com/film/braveheart/",
+        "retrievedAt": "2026-12-17T12:28:04.861Z",
+        "license": "Letterboxd Terms of Use"
+      }
     },
     "releaseYear": 1995,
     "runtimeMinutes": 177,
@@ -3686,7 +3790,8 @@
     "originalLanguages": [
       "English"
     ],
-    "imdbRating": 8.3
+    "imdbRating": 8.3,
+    "letterboxdRating": 3.94
   },
   {
     "id": "Q188439",
@@ -5192,7 +5297,13 @@
         "retrievedAt": "2026-12-15T08:45:03.033Z",
         "license": "OMDb API Terms"
       },
-      "letterboxd": null
+      "letterboxd": {
+        "provider": "Letterboxd",
+        "rating": 4.59,
+        "url": "https://letterboxd.com/film/the-godfather-part-ii/",
+        "retrievedAt": "2026-12-17T16:01:24.018Z",
+        "license": "Letterboxd Terms of Use"
+      }
     },
     "releaseYear": 1974,
     "runtimeMinutes": null,
@@ -5235,7 +5346,8 @@
       "English",
       "Sicilian"
     ],
-    "imdbRating": 9
+    "imdbRating": 9,
+    "letterboxdRating": 4.59
   },
   {
     "id": "Q187278",
@@ -15357,7 +15469,13 @@
         "retrievedAt": "2026-12-22T05:13:18.027Z",
         "license": "OMDb API Terms"
       },
-      "letterboxd": null
+      "letterboxd": {
+        "provider": "Letterboxd",
+        "rating": 3.68,
+        "url": "https://letterboxd.com/film/indiana-jones-and-the-temple-of-doom/",
+        "retrievedAt": "2026-12-17T12:26:28.393Z",
+        "license": "Letterboxd Terms of Use"
+      }
     },
     "releaseYear": 1984,
     "runtimeMinutes": null,
@@ -15389,7 +15507,8 @@
     "originalLanguages": [
       "English"
     ],
-    "imdbRating": 7.5
+    "imdbRating": 7.5,
+    "letterboxdRating": 3.68
   },
   {
     "id": "Q18602670",
@@ -69877,7 +69996,13 @@
       "wikimediaSitelinks": 49
     },
     "ratingSources": {
-      "imdb": null,
+      "imdb": {
+        "provider": "IMDb",
+        "rating": 6.1,
+        "url": "https://www.omdbapi.com/",
+        "retrievedAt": "2026-12-17T12:30:06.636Z",
+        "license": "OMDb API Terms"
+      },
       "letterboxd": null
     },
     "releaseYear": 2007,
@@ -69912,7 +70037,8 @@
     },
     "originalLanguages": [
       "English"
-    ]
+    ],
+    "imdbRating": 6.1
   },
   {
     "id": "Q641061",
@@ -76493,12 +76619,18 @@
       "wikimediaSitelinks": 47
     },
     "ratingSources": {
-      "imdb": null,
+      "imdb": {
+        "provider": "IMDb",
+        "rating": 7.5,
+        "url": "https://www.omdbapi.com/",
+        "retrievedAt": "2026-12-17T12:26:16.941Z",
+        "license": "OMDb API Terms"
+      },
       "letterboxd": {
         "provider": "Letterboxd",
         "rating": 4.1,
         "url": "https://letterboxd.com/film/sinners-2025/",
-        "retrievedAt": "2026-12-17T00:00:02.124Z",
+        "retrievedAt": "2026-12-17T12:26:17.028Z",
         "license": "Letterboxd Terms of Use"
       }
     },
@@ -76532,7 +76664,8 @@
     "originalLanguages": [
       "English"
     ],
-    "letterboxdRating": 4.1
+    "letterboxdRating": 4.1,
+    "imdbRating": 7.5
   },
   {
     "id": "Q13562643",
@@ -124008,7 +124141,13 @@
       "wikimediaSitelinks": 40
     },
     "ratingSources": {
-      "imdb": null,
+      "imdb": {
+        "provider": "IMDb",
+        "rating": 6.2,
+        "url": "https://www.omdbapi.com/",
+        "retrievedAt": "2026-12-17T12:31:08.639Z",
+        "license": "OMDb API Terms"
+      },
       "letterboxd": null
     },
     "releaseYear": 1978,
@@ -124040,7 +124179,8 @@
     },
     "originalLanguages": [
       "English"
-    ]
+    ],
+    "imdbRating": 6.2
   },
   {
     "id": "Q380841",

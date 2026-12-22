@@ -3,6 +3,7 @@ import { languageName } from '../../../data/movies/languages';
 import { translator, type TicketLanguage } from '../../../shared/ui/movie-ticket/language';
 import { hintForKey, MAX_HINTS, nextHint, type HintKey } from '../domain/hints';
 import { UsherIcon } from './UsherIcon';
+import { playHover } from '../../../shared/ui/reel-change/sound';
 
 export function HintPanel({ target, guesses, used, completed, language, onHint }: {
   target: Movie; guesses: readonly Movie[]; used: readonly HintKey[]; completed: boolean; language: TicketLanguage;
@@ -17,7 +18,7 @@ export function HintPanel({ target, guesses, used, completed, language, onHint }
   const available = nextHint(target, guesses, used);
   const remaining = Math.max(0, MAX_HINTS - used.length);
   return <section className="live-hints usher-help" aria-label={t('Usher hints', 'Görevli ipuçları')}>
-    <div className="usher-call"><button className="usher-ask" type="button" disabled={completed || !available} onClick={(event) => {
+    <div className="usher-call"><button className="usher-ask" type="button" disabled={completed || !available} data-silent onMouseEnter={playHover} onClick={(event) => {
       if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches && typeof event.currentTarget.animate === 'function') event.currentTarget.animate([
         { transform: 'translateY(0) scale(1)' },
         { transform: 'translateY(2px) scale(.985)', offset: .35 },

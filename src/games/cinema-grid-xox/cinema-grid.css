@@ -17,7 +17,7 @@
   font-size: 17px; line-height: 1.5; -webkit-font-smoothing: antialiased;
 }
 .cinema-grid.turn-o { --turn: var(--o); }
-.cinema-grid::after { content: ''; position: absolute; inset: 0; z-index: 30; pointer-events: none; opacity: .05;
+.cinema-grid::after { content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: .05;
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.92' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' opacity='.7' filter='url(%23n)'/%3E%3C/svg%3E"); }
 .cinema-grid *, .cinema-grid *::before, .cinema-grid *::after { box-sizing: border-box; }
 .cinema-grid a { color: inherit; text-decoration: none; }
@@ -55,6 +55,8 @@
 
 /* ── Intro ──────────────────────────────────────────────── */
 .cg-main { flex: 1; width: 100%; max-width: 1360px; margin: 0 auto; padding: 56px 32px 64px; }
+/* Content sits above the film-grain overlay (z-index 2) but below docked boxes (35) and the header (40). */
+.cinema-grid .cg-main, .cinema-grid .cg-footer { position: relative; z-index: 5; }
 .cg-intro { text-align: center; margin-bottom: 44px; }
 .cg-eyebrow { margin-top: 14px !important; font: 500 15px/1 Inter, 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #b9b2a4; }
 .cg-title { margin-top: 16px !important; font: 700 clamp(56px, 7vw, 92px)/1 var(--serif); letter-spacing: -.035em; color: #f6efe0; text-shadow: 0 4px 30px #0008; }
