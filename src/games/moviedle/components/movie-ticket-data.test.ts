@@ -19,7 +19,7 @@ describe('real metadata to ticket', () => {
     expect(runtime?.direction).toBeUndefined();
   });
   it('shows eight fields with separate unavailable ratings and no synthetic replacements', () => {
-    const movie = movieCatalog.find((movie) => movie.id === 'Q1367548')!;
+    const movie = { ...movieCatalog.find((movie) => movie.id === 'Q1367548')!, imdbRating: null, letterboxdRating: null };
     const ticket = movieTicketData(movie, movie, 1, 'en');
     expect(ticket.title).toBe(movie.title);
     expect(ticket.features).toHaveLength(8);

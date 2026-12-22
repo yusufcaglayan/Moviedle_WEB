@@ -17,6 +17,7 @@ describe('Cinema Grid board generation', () => {
     expect(horror.matches(byId.get('Q186341')!)).toBe(true); // The Shining
     expect(categories.find((category) => category.id === 'director:Christopher Nolan')!.matches(byId.get('Q25188')!)).toBe(true); // Inception
     expect(categories.find((category) => category.id === 'rating:imdb-7.5')!.matches(byId.get('Q36479')!)).toBe(true); // The Lion King
+    for (const id of ['rating:imdb-7.5', 'genre:action']) expect(categories.find((category) => category.id === id)!.matches(byId.get('Q1757288')!)).toBe(true); // Mad Max: Fury Road
     expect(categories.find((category) => category.id === 'rating:imdb-7.5')!.matches({ ...byId.get('Q36479')!, imdbRating: imdbRating(7.5) })).toBe(true);
   });
 

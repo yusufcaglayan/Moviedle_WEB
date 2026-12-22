@@ -52,7 +52,7 @@ describe('kaynaklı yerel katalog', () => {
       } else {
         expect(movie.ratingSources?.imdb?.rating).toBe(movie.imdbRating);
         expect(movie.ratingSources?.imdb?.provider).toBe('IMDb');
-        expect(movie.ratingSources?.imdb?.url).toBe('https://www.omdbapi.com/');
+        expect(['https://www.omdbapi.com/', 'https://datasets.imdbws.com/title.ratings.tsv.gz']).toContain(movie.ratingSources?.imdb?.url);
       }
       if (movie.letterboxdRating === null) {
         expect(movie.ratingSources?.letterboxd).toBeNull();

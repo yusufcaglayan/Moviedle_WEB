@@ -99,8 +99,13 @@ Gerçek anahtarla entegrasyon henüz doğrulanmadı.
 
 [IMDb resmî veri setleri](https://developer.imdb.com/non-commercial-datasets/)
 kişisel/ticari olmayan koşullara bağlıdır; erişilebilir olmak bu oyunda yeniden
-yayımlama hakkı verildiği anlamına gelmez. Veri setleri indirilmedi; site scraping
-yapılmadı. Ticari/yeniden yayımlama izni alınmadan puanlar etkinleştirilmeyecek.
+yayımlama hakkı verildiği anlamına gelmez. 22 Aralık 2026'da eksik 2048 IMDb puanı
+resmî `title.ratings.tsv.gz` dosyasından, IMDb kimliğiyle (P345) eşleştirilerek bir
+kez eklendi; daha önce OMDb'den gelen puanlar değiştirilmedi. Her puanın kaynağı
+ratingSources.imdb içindedir. IMDb kimliği olmayan Nymphomaniac (Q3346699) puansızdır.
+Sonradan eklenen filmlerin puanını geliştirme sunucusu yine OMDb'den alır.
+IMDb sitesi taranmadı. Ticari kullanım veya yeniden yayımlama izni alınmadı;
+site ticari amaçla yayımlanmadan önce bu izin gerekir.
 
 [Letterboxd API](https://letterboxd.com/api-beta/access/) başvuru ve onaya bağlıdır;
 [koşulları](https://letterboxd.com/legal/terms-of-use/) ayrıca geçerlidir.
